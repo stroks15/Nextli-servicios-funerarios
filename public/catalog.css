@@ -229,3 +229,6 @@ body.worker-mode{padding-bottom:84px}
 .vinyl-message-field textarea{width:100%;min-height:62px;resize:vertical}
 .vinyl-message-field small{display:block;margin-top:4px;color:#687386;font-size:11px}
 @media(max-width:520px){.frame-icon-picker{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.frame-icon-option{min-height:72px}.frame-icon-option svg{width:30px;height:30px}.frame-icon-option span{font-size:9px}}
+
+/* Evita que los SVG pequeños de iconos hereden el tamaño completo del marco */
+.frame-preview-shell #plusFramePreview{width:100%;height:100%}.frame-preview-shell #frameDecorations svg{display:block;width:76px;height:76px;overflow:visible}
