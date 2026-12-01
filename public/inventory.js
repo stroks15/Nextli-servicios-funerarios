@@ -211,7 +211,7 @@
   function extras() {
     const built = BASE_EXTRAS.map(x => {
       const o = over.extras[x.id] || {};
-      return Object.assign({}, x, o, { defaultImg: x.img, img: o.img || x.img, price: o.price > 0 ? o.price : x.price, stock: Number.isFinite(o.stock) ? o.stock : null, soldOut: !!o.soldOut || (Number.isFinite(o.stock) && o.stock <= 0), edited: !!over.extras[x.id], custom: false });
+      return Object.assign({}, x, o, { defaultImg: x.img, img: o.img && o.img !== '/images/vinilo-premium.webp' ? o.img : x.img, price: o.price > 0 ? o.price : x.price, stock: Number.isFinite(o.stock) ? o.stock : null, soldOut: !!o.soldOut || (Number.isFinite(o.stock) && o.stock <= 0), edited: !!over.extras[x.id], custom: false });
     });
     return built.filter(x => !over.extras[x.id]?.deleted).concat(Object.values(over.customExtras || {}).map(x => Object.assign({}, x, { defaultImg: x.img, stock: Number.isFinite(x.stock) ? x.stock : null, soldOut: !!x.soldOut || (Number.isFinite(x.stock) && x.stock <= 0), custom: true })));
   }
