@@ -548,7 +548,7 @@ $('plusMessage').oninput = e => {
   if (e.target.value !== state.plusMessage) e.target.value = state.plusMessage;
   $('plusMessageCount').textContent = `${limited.length}/25 caracteres`;
 };
-$('next3').onclick = () => goTo(4);
+$('next3').onclick = () => { if (state.plus && state.frameIcons.length < 1) { alert('Selecciona al menos un icono y hasta un máximo de tres para el marco.'); $('frameIconPicker')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; } goTo(4); };
 document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => {
   const to = +b.dataset.back;
   goTo(to === 3 && isCom() ? 2 : to);
