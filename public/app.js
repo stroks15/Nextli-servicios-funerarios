@@ -273,9 +273,27 @@ function total() { return calcBase() + (isCom() ? 0 : INV.extras().reduce((sum, 
 function updateTotal() { $('runningTotal3').textContent = 'Total: ' + money(total()) + ' MXN'; updatePayNote(); }
 function extrasList() {
   if (isCom()) return [];
-  return [...INV.extras().filter(x => extraQty(x.id) > 0).map(x => `${extraQty(x.id)}x ${x.name} (+${money(extraQty(x.id) * x.price)} MXN)`), state.plus ? `Color del marco incluido: ${state.frame}` : null, state.plus ? `Vinilo premium de la urna incluida: ${state.color}` : null, state.plus && state.plusMessage.trim() ? `Mensaje personalizado: ${state.plusMessage.trim()}` : null, extraQty('vinilo-personalizado') > 0 ? `Color del vinilo del complemento: ${state.vinylExtraColor}` : null].filter(Boolean);
+  return [...INV.extras().filter(x => extraQty(x.id) > 0).map(x => `${extraQty(x.id)}x ${x.name} (+${money(extraQty(x.id) * x.price)} MXN)`), state.plus ? `Color del marco incluido: ${state.frame}` : null, state.plus && state.frameIcons.length ? `Iconos del marco: ${state.frameIcons.map(id => FRAME_ICON_OPTIONS.find(x => x.id === id)?.label || id).join(", ")}` : null, state.plus && state.frameIcons.length ? `Color de los iconos: ${state.frameIconColor}` : null, state.plus ? `Vinilo premium de la urna incluida: ${state.color}` : null, state.plus && state.plusMessage.trim() ? `Mensaje de la urna Plus: ${state.plusMessage.trim()}` : null, extraQty('vinilo-personalizado') > 0 ? `Color del vinilo del complemento: ${state.vinylExtraColor}` : null, extraQty('vinilo-personalizado') > 0 && state.vinylExtraMessage.trim() ? `Mensaje de la urna del complemento: ${state.vinylExtraMessage.trim()}` : null].filter(Boolean);
 }
 function colorHex(color) { return ({ Plateado: '#aeb4bd', Blanco: '#f7f5ef', Negro: '#171719', Dorado: '#c69a45' })[color] || '#aeb4bd'; }
+const FRAME_ICON_OPTIONS = [
+  ['perro','Perro'],['gato','Gato'],['conejo','Conejo'],['tortuga','Tortuga'],
+  ['pato','Pato'],['pajaro','Pájaro'],['pez','Pez'],['pollito','Pollito'],
+  ['huella','Huella'],['planta','Planta'],['rosa','Rosa'],['girasol','Girasol'],
+  ['hueso','Hueso'],['pelota','Pelota'],['moño','Moño'],['osito','Osito'],
+  ['corazon','Corazón'],['collar','Collar'],['plato','Plato'],['casita','Casita']
+].map(([id,label]) => ({id,label}));
+function renderFrameIconPicker() {
+  const picker = $('frameIconPicker'); if (!picker) return;
+  picker.innerHTML = FRAME_ICON_OPTIONS.map(icon => `<button type="button" class="frame-icon-option ${state.frameIcons.includes(icon.id)?'selected':''}" data-frame-icon="${icon.id}" aria-pressed="${state.frameIcons.includes(icon.id)}" aria-label="${icon.label}" title="${icon.label}"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="/frame-icons.svg#icon-${icon.id}"></use></svg><span>${icon.label}</span></button>`).join('');
+  const colors = $('frameIconColorRow');
+  if (colors) colors.querySelectorAll('[data-frame-icon-color]').forEach(b => {
+    const same = b.dataset.frameIconColor === state.frame;
+    const selected = b.dataset.frameIconColor === state.frameIconColor;
+    b.disabled = same; b.classList.toggle('selected',selected); b.classList.toggle('unavailable',same);
+    b.setAttribute('aria-pressed',String(selected)); b.setAttribute('aria-disabled',String(same));
+  });
+}
 function updatePersonalizationPreviews() {
   const frameShell = $('plusFramePreviewShell');
   const framePalette = {
@@ -290,14 +308,20 @@ function updatePersonalizationPreviews() {
     frameShell.style.setProperty('--frame-mid', tones[1]);
     frameShell.style.setProperty('--frame-dark', tones[2]);
   }
-  const plusTint = $('plusUrnTint');
-  if (plusTint) plusTint.style.backgroundColor = colorHex(state.color);
-  document.querySelectorAll('[data-vinyl-tint]').forEach(layer => {
-    layer.style.backgroundColor = colorHex(state.vinylExtraColor);
+  const vinylPalette = {Plateado:'#aeb4bd',Blanco:'#e9e6df',Negro:'#171719',Dorado:'#c69a45'};
+  document.querySelectorAll('.urn-preview-shell').forEach(shell => {
+    const isExtra = !!shell.closest('[data-vinyl-extra-config]');
+    shell.style.setProperty('--vinyl-color', vinylPalette[isExtra ? state.vinylExtraColor : state.color] || vinylPalette.Plateado);
   });
+  const frameGroup = $('frameDecorations');
+  if (frameGroup) {
+    const positions = state.frameIcons.length === 1 ? [210] : state.frameIcons.length === 2 ? [160,260] : [130,210,290];
+    frameGroup.innerHTML = state.frameIcons.map((id,i) => `<svg x="${positions[i]-38}" y="205" width="76" height="76" viewBox="0 0 100 100" style="color:${colorHex(state.frameIconColor)}"><use href="/frame-icons.svg#icon-${id}"></use></svg>`).join('');
+  }
   document.querySelectorAll('[data-frame-color]').forEach(b => { const on=b.dataset.frameColor===state.frame;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on)); });
   document.querySelectorAll('[data-color]').forEach(b => { const on=b.dataset.color===state.color;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on)); });
   document.querySelectorAll('[data-vinyl-extra-color]').forEach(b => { const on=b.dataset.vinylExtraColor===state.vinylExtraColor;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on)); });
+  renderFrameIconPicker();
 }
 function updatePriceLabels() {
   const all = getUrns().filter(u => !u.soldOut).flatMap(u => Object.values(u.prices));
