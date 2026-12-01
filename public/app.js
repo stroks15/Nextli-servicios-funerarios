@@ -14,7 +14,7 @@ const catSize = { Siamés: 'chico', Persa: 'chico', 'Maine Coon': 'mediano', Rag
 
 let workerMode = false, logoTaps = 0, workerUnlockArmed = false, workerUnlockTimer = null;
 const WORKER_UNLOCK_WINDOW = 3000;
-let state = { extraQuantities: {}, service: null, species: '', otherSpecies: '', breed: '', weight: '', weightConfirmed: false, urnId: null, plus: false, huella: false, cert: false, plusQty: 0, huellaQty: 0, certQty: 0, petColor: '', petColorOther: '', color: 'Plateado', frame: 'Plateado', plusMessage: '', vinylExtraColor: 'Plateado', paymentStatus: 'No pagado', paymentOther: '' };
+let state = { extraQuantities: {}, service: null, species: '', otherSpecies: '', breed: '', weight: '', weightConfirmed: false, urnId: null, plus: false, huella: false, cert: false, plusQty: 0, huellaQty: 0, certQty: 0, petColor: '', petColorOther: '', color: 'Plateado', frame: 'Plateado', frameIcons: [], frameIconColor: 'Negro', plusMessage: '', vinylExtraColor: 'Plateado', vinylExtraMessage: '', paymentStatus: 'No pagado', paymentOther: '' };
 
 const $ = id => document.getElementById(id);
 const val = id => (($(id)?.value || '').trim() || '—');
@@ -204,7 +204,7 @@ function buildExtraCards() {
       config.className = 'personalization-config';
       config.dataset.vinylExtraConfig = '';
       config.hidden = true;
-      config.innerHTML = '<h6>Personaliza el color del vinilo</h6><div class="urn-preview-shell"><img src="/images/urn-sample.webp" alt="Urna de muestra con diseño de vinilo premium" loading="lazy"><div class="vinyl-tint" data-vinyl-tint aria-hidden="true"></div></div><div class="vinyl-colors" role="group" aria-label="Color del vinilo del complemento">' + ['Plateado','Blanco','Negro','Dorado'].map(color => '<button type="button" class="color-swatch ' + (color === state.vinylExtraColor ? 'selected' : '') + '" data-vinyl-extra-color="' + color + '" aria-pressed="' + (color === state.vinylExtraColor) + '">' + color + '</button>').join('') + '</div>';
+      config.innerHTML = '<h6>Personaliza el color del vinilo</h6><div class="urn-preview-shell"><img src="/images/urna-clasica.jpg" alt="Urna clásica de muestra con diseño de vinilo" loading="lazy"><svg class="urn-vinyl-art" viewBox="0 0 512 288" aria-hidden="true"><g class="urn-vinyl-mark"><path d="M256 184c-12-16-37-14-43 3-5 15 8 28 23 28 8 0 14-4 20-10 6 6 12 10 20 10 15 0 28-13 23-28-6-17-31-19-43-3zM222 169c-8-8-19-4-20 7-1 9 7 15 15 12 7-2 9-12 5-19zm34-8c-8-10-21-7-22 5-1 9 6 16 14 15 9-1 14-12 8-20zm34 8c-4-9-15-11-21-4-6 8-2 18 7 20 10 2 18-7 14-16z"/><text x="256" y="237" text-anchor="middle" class="urn-vinyl-name">Max ♡</text><path d="M205 246 Q256 260 307 246" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><text x="256" y="270" text-anchor="middle" class="urn-vinyl-caption">Gracias por tanto</text></g></svg></div><div class="vinyl-colors" role="group" aria-label="Color del vinilo del complemento">' + ['Plateado','Blanco','Negro','Dorado'].map(color => '<button type="button" class="color-swatch ' + (color === state.vinylExtraColor ? 'selected' : '') + '" data-vinyl-extra-color="' + color + '" aria-pressed="' + (color === state.vinylExtraColor) + '">' + color + '</button>').join('') + '</div><div class="field vinyl-message-field"><label>Mensaje personalizado para la urna (opcional)</label><textarea data-vinyl-extra-message maxlength="25" rows="2" placeholder="Ej. Siempre en mi corazón…">' + esc(state.vinylExtraMessage) + '</textarea><small data-vinyl-extra-count>' + Array.from(state.vinylExtraMessage).length + '/25 caracteres</small></div>';
       c.querySelector('.pcard-body').appendChild(config);
       config.querySelectorAll('[data-vinyl-extra-color]').forEach(b => b.addEventListener('click', e => {
         e.stopPropagation();
@@ -212,6 +212,13 @@ function buildExtraCards() {
         updatePersonalizationPreviews();
         refreshExtraCards();
       }));
+      const extraMessage = config.querySelector('[data-vinyl-extra-message]');
+      extraMessage.addEventListener('input', () => {
+        const chars = Array.from(extraMessage.value).slice(0,25);
+        state.vinylExtraMessage = chars.join('');
+        if (extraMessage.value !== state.vinylExtraMessage) extraMessage.value = state.vinylExtraMessage;
+        config.querySelector('[data-vinyl-extra-count]').textContent = chars.length + '/25 caracteres';
+      });
     }
     const tog = () => toggleExtra(x.id);
     c.onclick = e => { if (e.target.closest('[data-qty-change],[data-vinyl-extra-color]')) return; tog(); };
@@ -243,6 +250,8 @@ function refreshExtraCards() {
     c.setAttribute('aria-pressed', qty > 0 ? 'true' : 'false');
     const config = c.querySelector('[data-vinyl-extra-config]'); if (config) config.hidden = !(qty > 0);
     c.querySelectorAll('[data-vinyl-extra-color]').forEach(b => { const selected = b.dataset.vinylExtraColor === state.vinylExtraColor; b.classList.toggle('selected', selected); b.setAttribute('aria-pressed', String(selected)); });
+    const extraMessage = c.querySelector('[data-vinyl-extra-message]'); if (extraMessage && extraMessage.value !== state.vinylExtraMessage) extraMessage.value = state.vinylExtraMessage;
+    const extraCount = c.querySelector('[data-vinyl-extra-count]'); if (extraCount) extraCount.textContent = Array.from(state.vinylExtraMessage).length + '/25 caracteres';
   });
   $('frameWrap').style.display = state.plus ? 'block' : 'none'; $('colorWrap').style.display = state.plus ? 'block' : 'none';
 }
