@@ -38,7 +38,7 @@
 
   const BASE_EXTRAS = [
     { id: 'plus', eyebrow: 'Homenaje especial', name: 'Paquete Plus — Un recuerdo que vivirá siempre contigo', desc: 'Conserva el amor y los recuerdos de quien siempre formará parte de tu corazón. Incluye una urna personalizada con vinilo premium y un cuadro con la fotografía de tu compañero, con marco en el color que elijas.', img: '/images/plus-premium.webp', price: 500 },
-    { id: 'vinilo-personalizado', eyebrow: 'Personalización', name: 'Personalización de vinil', desc: 'Añade un acabado de vinilo premium a una urna, eligiendo entre cuatro colores.', img: '/images/vinilo-premium.webp', price: 100, personalization: { type: 'vinyl-color', colors: ['Plateado', 'Blanco', 'Negro', 'Dorado'] } },
+    { id: 'vinilo-personalizado', eyebrow: 'Personalización', name: 'Personalización de vinil', desc: 'Añade un acabado de vinilo premium a una urna, eligiendo entre cuatro colores.', img: '/images/urna-clasica.jpg', price: 100, personalization: { type: 'vinyl-color', colors: ['Plateado', 'Blanco', 'Negro', 'Dorado'] } },
     { id: 'huella', eyebrow: 'Recuerdo', name: 'Huella con su pelo', desc: 'Un recuerdo íntimo y delicado, hecho con un poco de su pelo.', img: '/images/thumb-huella.jpg', price: 200 },
     { id: 'cert', eyebrow: 'Documento', name: 'Certificado físico adicional', desc: 'Una copia impresa de su certificado, para guardarla con cariño.', img: '/images/thumb-certificado.jpg', price: 50 }
   ];
