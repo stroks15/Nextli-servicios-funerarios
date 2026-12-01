@@ -515,16 +515,35 @@ $('weightRange').onchange = e => {
 $('manualWeightBtn').onclick = () => { $('weightRange').focus(); };
 $('confirmWeightBtn').onclick = () => { if (!state.weight) return; state.weightConfirmed = true; updatePetFlow(); applyServiceUI(); };
 $('next2').onclick = () => goTo(isCom() ? 4 : 3);
-document.querySelectorAll('[data-frame-color]').forEach(x => x.onclick = () => { document.querySelectorAll('[data-frame-color]').forEach(y => { y.classList.remove('selected'); y.setAttribute('aria-pressed','false'); }); x.classList.add('selected'); x.setAttribute('aria-pressed','true'); state.frame = x.dataset.frameColor; updatePersonalizationPreviews(); });
+renderFrameIconPicker();
+document.querySelectorAll('[data-frame-color]').forEach(x => x.onclick = () => {
+  state.frame = x.dataset.frameColor;
+  if (state.frameIconColor === state.frame) state.frameIconColor = ({Plateado:'Negro',Blanco:'Negro',Negro:'Blanco',Dorado:'Negro'})[state.frame];
+  updatePersonalizationPreviews();
+});
+$('frameIconPicker')?.addEventListener('click', e => {
+  const button = e.target.closest('[data-frame-icon]'); if (!button) return;
+  const id = button.dataset.frameIcon, index = state.frameIcons.indexOf(id);
+  if (index >= 0) state.frameIcons.splice(index,1);
+  else if (state.frameIcons.length >= 3) { if (window.NEXTLI_TOAST) window.NEXTLI_TOAST('Puedes elegir máximo tres iconos.'); else alert('Puedes elegir máximo tres iconos.'); return; }
+  else state.frameIcons.push(id);
+  updatePersonalizationPreviews();
+});
+$('frameIconColorRow')?.addEventListener('click', e => {
+  const button = e.target.closest('[data-frame-icon-color]'); if (!button || button.disabled) return;
+  state.frameIconColor = button.dataset.frameIconColor;
+  updatePersonalizationPreviews();
+});
 document.querySelectorAll('[data-color]').forEach(x => x.onclick = () => { document.querySelectorAll('[data-color]').forEach(y => { y.classList.remove('selected'); y.setAttribute('aria-pressed','false'); }); x.classList.add('selected'); x.setAttribute('aria-pressed','true'); state.color = x.dataset.color; updatePersonalizationPreviews(); });
 $('plusMessage').oninput = e => {
   const raw = String(e.target.value || '');
   const parts = typeof Intl !== 'undefined' && Intl.Segmenter
     ? Array.from(new Intl.Segmenter('es', { granularity: 'grapheme' }).segment(raw), part => part.segment)
     : Array.from(raw);
-  state.plusMessage = parts.slice(0,60).join('');
+  const limited = parts.slice(0,25);
+  state.plusMessage = limited.join('');
   if (e.target.value !== state.plusMessage) e.target.value = state.plusMessage;
-  $('plusMessageCount').textContent = `${parts.length > 60 ? 60 : parts.length}/60 caracteres`;
+  $('plusMessageCount').textContent = `${limited.length}/25 caracteres`;
 };
 $('next3').onclick = () => goTo(4);
 document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => {
