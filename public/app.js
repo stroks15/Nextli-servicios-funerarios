@@ -315,8 +315,8 @@ function updatePersonalizationPreviews() {
   });
   const frameGroup = $('frameDecorations');
   if (frameGroup) {
-    const positions = state.frameIcons.length === 1 ? [210] : state.frameIcons.length === 2 ? [160,260] : [130,210,290];
-    frameGroup.innerHTML = state.frameIcons.map((id,i) => `<svg x="${positions[i]-38}" y="205" width="76" height="76" viewBox="0 0 100 100" style="color:${colorHex(state.frameIconColor)}"><use href="/frame-icons.svg#icon-${id}"></use></svg>`).join('');
+    const positions = state.frameIcons.length === 1 ? [210] : state.frameIcons.length === 2 ? [195,225] : [180,210,240];
+    frameGroup.innerHTML = state.frameIcons.map((id,i) => `<svg x="${positions[i]-13}" y="470" width="26" height="26" viewBox="0 0 100 100" style="color:${colorHex(state.frameIconColor)}"><use href="/frame-icons.svg#icon-${id}"></use></svg>`).join('');
   }
   document.querySelectorAll('[data-frame-color]').forEach(b => { const on=b.dataset.frameColor===state.frame;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on)); });
   document.querySelectorAll('[data-color]').forEach(b => { const on=b.dataset.color===state.color;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on)); });
