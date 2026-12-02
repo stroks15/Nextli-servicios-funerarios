@@ -231,7 +231,7 @@ body.worker-mode{padding-bottom:84px}
 @media(max-width:520px){.frame-icon-picker{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.frame-icon-option{min-height:72px}.frame-icon-option svg{width:30px;height:30px}.frame-icon-option span{font-size:9px}}
 
 /* Evita que los SVG pequeños de iconos hereden el tamaño completo del marco */
-.frame-preview-shell #plusFramePreview{width:100%;height:100%}.frame-preview-shell #frameDecorations svg{display:block;width:26px;height:26px;overflow:visible}
+.frame-preview-shell #plusFramePreview{width:100%;height:100%}.frame-preview-shell #frameDecorations svg{display:block;width:34px;height:34px;overflow:visible}
 
 
 /* Diálogos de compatibilidad entre la personalización individual y Paquete Plus */
