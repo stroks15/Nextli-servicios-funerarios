@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nextli-configurator-v2-icons-vinyl25';
+const CACHE_NAME = 'nextli-configurator-v3-note-pdf-icons';
 const CORE = [
   '/',
   '/?modo=trabajador',
