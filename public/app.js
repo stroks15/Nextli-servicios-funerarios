@@ -225,9 +225,9 @@ function buildExtraCards() {
       });
     }
     const tog = () => toggleExtra(x.id);
-    c.onclick = e => { if (e.target.closest('[data-qty-change],[data-vinyl-extra-color]')) return; tog(); };
+    c.onclick = e => { if (e.target.closest('.personalization-config,[data-qty-change],[data-vinyl-extra-color]')) return; tog(); };
     c.querySelectorAll('[data-qty-change]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); changeExtraQty(x.id, Number(b.dataset.qtyChange)); }));
-    c.onkeydown = e => { if (!e.target.closest('[data-qty-change],[data-vinyl-extra-color]')) cardKey(e, tog); };
+    c.onkeydown = e => { if (!e.target.closest('.personalization-config,[data-qty-change],[data-vinyl-extra-color]')) cardKey(e, tog); };
     track.appendChild(c);
   });
   track.scrollLeft = left; extrasDirty = false; updatePersonalizationPreviews();
