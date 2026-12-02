@@ -724,11 +724,11 @@ function safe(s) { return String(s).replace(/[\/:*?"<>|]+/g, '-').replace(/\s+/g
 let remisionCanvas = null;
 function remisionRows() {
   const rows = [];
-  if (isCom()) rows.push({label:'Cremación comunitaria',amount:money(calcBase())+' MXN'});
-  else rows.push({label:'Urna seleccionada: '+(getUrn(state.urnId)?.name||'—'),amount:money(calcBase())+' MXN'});
+  if (isCom()) rows.push({label:'Cremación comunitaria',qty:1,unit:money(calcBase())+' MXN',amount:money(calcBase())+' MXN'});
+  else rows.push({label:'Urna seleccionada: '+(getUrn(state.urnId)?.name||'—'),qty:1,unit:money(calcBase())+' MXN',amount:money(calcBase())+' MXN'});
   if (state.plus) {
     const plus=getExtra('plus');
-    rows.push({label:'Paquete Plus — cuadro con fotografía y marco incluido',amount:money((plus?.price||0)*extraQty('plus'))+' MXN'});
+    rows.push({label:'Paquete Plus — cuadro con fotografía y marco incluido',qty:extraQty('plus'),unit:money(plus?.price||0)+' MXN',amount:money((plus?.price||0)*extraQty('plus'))+' MXN'});
     rows.push({label:'Color del marco',detail:state.frame});
     rows.push({label:'Iconos del marco',detail:state.frameIcons.map(id=>FRAME_ICON_OPTIONS.find(x=>x.id===id)?.label||id).join(', ')||'Sin iconos'});
     if(state.frameIcons.length) rows.push({label:'Color de los iconos',detail:state.frameIconColor});
@@ -737,11 +737,11 @@ function remisionRows() {
   }
   if(extraQty('vinilo-personalizado')>0) {
     const vinyl=getExtra('vinilo-personalizado');
-    rows.push({label:'Personalización de vinil en la misma urna',amount:money((vinyl?.price||100)*extraQty('vinilo-personalizado'))+' MXN'});
+    rows.push({label:'Personalización de vinil en la misma urna',qty:extraQty('vinilo-personalizado'),unit:money(vinyl?.price||100)+' MXN',amount:money((vinyl?.price||100)*extraQty('vinilo-personalizado'))+' MXN'});
     rows.push({label:'Color del vinilo',detail:state.vinylExtraColor});
     if(state.vinylExtraMessage.trim()) rows.push({label:'Mensaje personalizado de la urna',detail:state.vinylExtraMessage.trim()});
   }
-  INV.extras().filter(x=>!['plus','vinilo-personalizado'].includes(x.id)&&extraQty(x.id)>0).forEach(x=>rows.push({label:extraQty(x.id)+' × '+x.name,amount:money(extraQty(x.id)*x.price)+' MXN'}));
+  INV.extras().filter(x=>!['plus','vinilo-personalizado'].includes(x.id)&&extraQty(x.id)>0).forEach(x=>rows.push({label:x.name,qty:extraQty(x.id),unit:money(x.price)+' MXN',amount:money(extraQty(x.id)*x.price)+' MXN'}));
   return rows;
 }
 function roundedBox(ctx,x,y,w,h,r,fill,stroke) {
@@ -778,22 +778,23 @@ async function buildRemisionCanvas() {
   ctx.font='15px Arial';ctx.fillStyle=ink;ctx.fillText('NEXTLI · Cremación de mascotas con acompañamiento y respeto',M+18,198);
   ctx.textAlign='right';ctx.fillText('WhatsApp: '+WA_NUMBER.replace(/^52/,'+52 '),W-M-18,198);ctx.textAlign='left';
   // Tarjetas de datos: tutor y compañero.
-  const cardY=236, cardW=(W-2*M-22)/2, cardH=222;
+  const cardY=236, cardW=(W-2*M-22)/2, cardH=252;
   const card=(x,title,items)=>{roundedBox(ctx,x,cardY,cardW,cardH,12,'#fffdf8',line);roundedBox(ctx,x,cardY,cardW,43,12,ink,null);ctx.fillStyle='#fff';ctx.font='bold 19px Arial';ctx.textAlign='center';ctx.fillText(title,x+cardW/2,cardY+28);ctx.textAlign='left';let yy=cardY+73;items.forEach(([k,v])=>{ctx.font='bold 14px Arial';ctx.fillStyle=muted;ctx.fillText(k,x+18,yy);ctx.font='16px Arial';ctx.fillStyle=ink;yy=wrapCanvasText(ctx,v,x+18,yy+22,cardW-36,19,2)+3;});};
   card(M,'DATOS DEL TUTOR',[['Nombre completo',val('ownerName')],['Teléfono / WhatsApp',val('ownerPhone')],['Dirección',val('ownerAddress')]]);
   card(M+cardW+22,'DATOS DEL COMPAÑERO',[['Nombre de la mascota',val('petName')],['Especie / raza',speciesLabel()+(state.breed?' / '+state.breed:'')],['Servicio / tamaño', (isCom()?'Cremación comunitaria':'Cremación individual')+' · '+(SIZE_LABEL[state.weight]||'—')],['Fecha de defunción',fmtDate()]]);
   // Tabla de conceptos y personalización.
-  let y=490;ctx.font='bold 21px Arial';ctx.fillStyle=ink;ctx.fillText('CONCEPTOS Y PERSONALIZACIÓN',M,y);
+  let y=520;ctx.font='bold 21px Arial';ctx.fillStyle=ink;ctx.fillText('CONCEPTOS Y PERSONALIZACIÓN',M,y);
   y+=20;const tableX=M,tableW=W-2*M,headerH=42;roundedBox(ctx,tableX,y,tableW,headerH,8,ink,null);
-  const col=[tableX,tableX+70,tableX+800,tableX+990,tableX+tableW];
+  const col=[tableX,tableX+70,tableX+760,tableX+960,tableX+tableW];
   ctx.fillStyle='#fff';ctx.font='bold 15px Arial';ctx.fillText('Cant.',col[0]+12,y+27);ctx.fillText('Descripción del servicio / personalización',col[1]+12,y+27);ctx.textAlign='right';ctx.fillText('Precio unit.',col[3]-12,y+27);ctx.fillText('Importe',col[4]-12,y+27);ctx.textAlign='left';y+=headerH;
   rows.forEach((row,i)=>{
     const isDetail=!!row.detail, h=isDetail?34:48;
-    ctx.fillStyle=i%2?'#f4f2eb':'#fffdf8';ctx.fillRect(tableX,y,tableW,h);ctx.strokeStyle=line;ctx.lineWidth=1;ctx.strokeRect(tableX,y,tableW,h);
-    ctx.strokeRect(col[1],y,col[2]-col[1],h);ctx.strokeRect(col[3],y,col[4]-col[3],h);
+    ctx.fillStyle=i%2?'#f4f2eb':'#fffdf8';ctx.fillRect(tableX,y,tableW,h);ctx.strokeStyle=line;ctx.lineWidth=1;
+    for(let ci=0;ci<4;ci++)ctx.strokeRect(col[ci],y,col[ci+1]-col[ci],h);
     ctx.fillStyle=isDetail?muted:ink;ctx.font=isDetail?'14px Arial':'bold 15px Arial';
-    if(!isDetail)ctx.fillText('1',col[0]+28,y+30);
+    if(!isDetail)ctx.fillText(String(row.qty||1),col[0]+28,y+30);
     wrapCanvasText(ctx,isDetail?row.label+': '+row.detail:row.label,col[1]+12,y+(isDetail?22:29),col[2]-col[1]-24,isDetail?17:18,2);
+    if(row.unit){ctx.textAlign='right';ctx.font='14px Arial';ctx.fillStyle=ink;ctx.fillText(row.unit,col[3]-12,y+29);ctx.textAlign='left';}
     if(row.amount){ctx.textAlign='right';ctx.font='bold 14px Arial';ctx.fillStyle=ink;ctx.fillText(row.amount,col[4]-12,y+29);ctx.textAlign='left';}
     y+=h;
   });
@@ -847,7 +848,7 @@ async function sendRemisionToClient(){
   const btn=$('sendRemisionToClient');btn.disabled=true;
   try{
     const phone=normalizePhone(val('ownerPhone'));
-    if(!/^52\\d{10}$|^\\d{11,15}$/.test(phone)){alert('Revisa el teléfono del cliente antes de compartir la nota.');return;}
+    if(!/^52\d{10}$|^\d{11,15}$/.test(phone)){alert('Revisa el teléfono del cliente antes de compartir la nota.');return;}
     if(!confirm('Se abrirá el chat de WhatsApp de '+val('ownerName')+' (+'+phone+'). El PDF se descargará para que lo adjuntes en ese chat. ¿Continuar?'))return;
     const file=await createRemisionFile();
     const blobUrl=URL.createObjectURL(file),a=document.createElement('a');
