@@ -386,14 +386,14 @@ function updatePersonalizationPreviews() {
   const frameGroup = $('frameDecorations');
   if (frameGroup) {
     const layouts = {
-      1: [{x:193,y:10}],
-      2: [{x:38,y:242},{x:348,y:242}],
-      3: [{x:42,y:30},{x:348,y:235},{x:42,y:450}]
+      1: [{x:190,y:8}],
+      2: [{x:22,y:230},{x:358,y:230}],
+      3: [{x:190,y:8},{x:358,y:230},{x:190,y:472}]
     };
     const slots = layouts[state.frameIcons.length] || [];
     frameGroup.innerHTML = state.frameIcons.map((id,i) => {
       const p = slots[i];
-      return p ? `<g transform="translate(${p.x} ${p.y}) scale(.34)" fill="${colorHex(state.frameIconColor)}">${FRAME_ICON_SVGS[id]||''}</g>` : '';
+      return p ? `<g transform="translate(${p.x} ${p.y}) scale(.40)" fill="${colorHex(state.frameIconColor)}">${FRAME_ICON_SVGS[id]||''}</g>` : '';
     }).join('');
   }
   document.querySelectorAll('[data-frame-color]').forEach(b => { const on=b.dataset.frameColor===state.frame;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on)); });
