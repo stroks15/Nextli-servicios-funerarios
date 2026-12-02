@@ -204,7 +204,7 @@ function buildExtraCards() {
       config.className = 'personalization-config';
       config.dataset.vinylExtraConfig = '';
       config.hidden = true;
-      config.innerHTML = '<h6>Personaliza el color del vinilo</h6><div class="urn-preview-shell"><img src="/images/urna-clasica.jpg" alt="Urna clásica de muestra con diseño de vinilo" loading="lazy"><svg class="urn-vinyl-art" viewBox="0 0 512 288" aria-hidden="true"><g class="urn-vinyl-mark"><text x="256" y="237" text-anchor="middle" class="urn-vinyl-name">Luna ♡</text><path d="M205 246 Q256 260 307 246" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><text x="256" y="270" text-anchor="middle" class="urn-vinyl-caption">Siempre en mi corazón</text></g></svg></div><div class="vinyl-colors" role="group" aria-label="Color del vinilo del complemento">' + ['Plateado','Blanco','Negro','Dorado'].map(color => '<button type="button" class="color-swatch ' + (color === state.vinylExtraColor ? 'selected' : '') + '" data-vinyl-extra-color="' + color + '" aria-pressed="' + (color === state.vinylExtraColor) + '">' + color + '</button>').join('') + '</div><div class="field vinyl-message-field"><label>Mensaje personalizado para la urna (opcional)</label><textarea data-vinyl-extra-message maxlength="25" rows="2" placeholder="Ej. Siempre en mi corazón…">' + esc(state.vinylExtraMessage) + '</textarea><small data-vinyl-extra-count>' + Array.from(state.vinylExtraMessage).length + '/25 caracteres</small></div>';
+      config.innerHTML = '<h6>Personaliza el vinilo de la misma urna</h6><div class="urn-preview-shell"><img src="/images/urna-clasica.jpg" alt="Muestra de personalización de vinilo aplicada a la misma urna" loading="lazy"><svg class="urn-vinyl-art" viewBox="0 0 512 288" aria-hidden="true"><g class="urn-vinyl-mark"><text x="256" y="237" text-anchor="middle" class="urn-vinyl-name">Luna ♡</text><path d="M205 246 Q256 260 307 246" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><text x="256" y="270" text-anchor="middle" class="urn-vinyl-caption">Siempre en mi corazón</text></g></svg></div><div class="vinyl-colors" role="group" aria-label="Color del vinilo del complemento">' + ['Plateado','Blanco','Negro','Dorado'].map(color => '<button type="button" class="color-swatch ' + (color === state.vinylExtraColor ? 'selected' : '') + '" data-vinyl-extra-color="' + color + '" aria-pressed="' + (color === state.vinylExtraColor) + '">' + color + '</button>').join('') + '</div><div class="field vinyl-message-field"><label>Mensaje personalizado para la urna (opcional)</label><textarea data-vinyl-extra-message maxlength="25" rows="2" placeholder="Ej. Siempre en mi corazón…">' + esc(state.vinylExtraMessage) + '</textarea><small data-vinyl-extra-count>' + Array.from(state.vinylExtraMessage).length + '/25 caracteres</small></div>';
       c.querySelector('.pcard-body').appendChild(config);
       config.querySelectorAll('[data-vinyl-extra-color]').forEach(b => b.addEventListener('click', e => {
         e.stopPropagation();
@@ -229,14 +229,55 @@ function buildExtraCards() {
   track.scrollLeft = left; extrasDirty = false; updatePersonalizationPreviews();
 }
 function extraQty(id) { return Math.max(0, Math.floor(Number(state.extraQuantities?.[id] ?? state[id + 'Qty']) || 0)); }
-function setExtraQty(id, qty) {
-  const x = getExtra(id); if (!x || x.soldOut) { if (x && x.soldOut) INV.toast('Este detalle está agotado por ahora.'); return; }
-  const max = x.id === 'vinilo-personalizado' ? 1 : (Number.isFinite(x.stock) ? Math.max(0, x.stock) : 99);
-  const next = Math.max(0, Math.min(max, 99, Math.floor(Number(qty) || 0)));
+function showSelectionNotice(title, message, confirmText = 'Aceptar', cancelText = '') {
+  return new Promise(resolve => {
+    const dialog = document.createElement('dialog');
+    dialog.className = 'nx-choice-dialog';
+    const heading = document.createElement('h3'); heading.textContent = title;
+    const body = document.createElement('p'); body.textContent = message;
+    const actions = document.createElement('div'); actions.className = 'nx-choice-dialog-actions';
+    const closeWith = value => { if (dialog.open) dialog.close(); dialog.remove(); resolve(value); };
+    if (cancelText) {
+      const no = document.createElement('button'); no.type = 'button'; no.className = 'btn btn-outline'; no.textContent = cancelText;
+      no.addEventListener('click', () => closeWith(false)); actions.appendChild(no);
+    }
+    const yes = document.createElement('button'); yes.type = 'button'; yes.className = 'btn btn-dark'; yes.textContent = confirmText;
+    yes.addEventListener('click', () => closeWith(true)); actions.appendChild(yes);
+    dialog.append(heading, body, actions);
+    dialog.addEventListener('cancel', e => { e.preventDefault(); closeWith(false); }, { once: true });
+    dialog.addEventListener('click', e => { if (e.target === dialog) closeWith(false); });
+    document.body.appendChild(dialog);
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else { dialog.remove(); resolve(cancelText ? window.confirm(message) : (window.alert(message), true)); }
+  });
+}
+function commitExtraQty(id, next) {
   state.extraQuantities = state.extraQuantities || {}; state.extraQuantities[id] = next;
   if (['plus','huella','cert'].includes(id)) state[id + 'Qty'] = next;
   state[id] = next > 0;
   refreshExtraCards(); updatePersonalizationPreviews(); updateTotal();
+}
+function setExtraQty(id, qty) {
+  const x = getExtra(id); if (!x || x.soldOut) { if (x && x.soldOut) INV.toast('Este detalle está agotado por ahora.'); return; }
+  const max = x.id === 'vinilo-personalizado' ? 1 : (Number.isFinite(x.stock) ? Math.max(0, x.stock) : 99);
+  const next = Math.max(0, Math.min(max, 99, Math.floor(Number(qty) || 0)));
+  if (id === 'vinilo-personalizado' && next > 0 && extraQty('plus') > 0) {
+    showSelectionNotice('Tu Paquete Plus ya incluye la personalización', 'El Paquete Plus ya contempla el vinilo premium en esta misma urna. No necesitas agregar “Personalización de vinil” por separado; así evitamos duplicar el concepto y cobrarlo dos veces.', 'Aceptar');
+    return;
+  }
+  if (id === 'plus' && next > 0 && extraQty('vinilo-personalizado') > 0) {
+    showSelectionNotice('¿Deseas mejorar al Paquete Plus?', 'La personalización de vinil que elegiste se aplica a esta misma urna. El Paquete Plus también la incluye y suma el cuadro con la fotografía de tu compañero y su marco. Si eliges “Sí”, cambiaremos tu selección actual por el Paquete Plus y retiraremos el cargo independiente de $100. Si eliges “No”, conservarás únicamente la personalización de vinil.', 'Sí, elegir Paquete Plus', 'No, conservar solo vinil').then(accepted => {
+      if (!accepted) return;
+      state.extraQuantities = state.extraQuantities || {};
+      state.extraQuantities['vinilo-personalizado'] = 0;
+      state['vinilo-personalizado'] = false;
+      state.vinylExtraColor = 'Plateado';
+      state.vinylExtraMessage = '';
+      commitExtraQty('plus', next);
+    });
+    return;
+  }
+  commitExtraQty(id, next);
 }
 function changeExtraQty(id, delta) { setExtraQty(id, extraQty(id) + delta); }
 function refreshExtraCards() {
@@ -315,8 +356,16 @@ function updatePersonalizationPreviews() {
   });
   const frameGroup = $('frameDecorations');
   if (frameGroup) {
-    const positions = state.frameIcons.length === 1 ? [210] : state.frameIcons.length === 2 ? [195,225] : [180,210,240];
-    frameGroup.innerHTML = state.frameIcons.map((id,i) => `<svg x="${positions[i]-13}" y="470" width="26" height="26" viewBox="0 0 100 100" style="color:${colorHex(state.frameIconColor)}"><use href="/frame-icons.svg#icon-${id}"></use></svg>`).join('');
+    const layouts = {
+      1: [{x:193,y:10}],
+      2: [{x:38,y:242},{x:348,y:242}],
+      3: [{x:42,y:30},{x:348,y:235},{x:42,y:450}]
+    };
+    const slots = layouts[state.frameIcons.length] || [];
+    frameGroup.innerHTML = state.frameIcons.map((id,i) => {
+      const p = slots[i];
+      return p ? `<svg x="${p.x}" y="${p.y}" width="34" height="34" viewBox="0 0 100 100" style="color:${colorHex(state.frameIconColor)}"><use href="/frame-icons.svg#icon-${id}"></use></svg>` : '';
+    }).join('');
   }
   document.querySelectorAll('[data-frame-color]').forEach(b => { const on=b.dataset.frameColor===state.frame;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on)); });
   document.querySelectorAll('[data-color]').forEach(b => { const on=b.dataset.color===state.color;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on)); });
@@ -439,7 +488,7 @@ function renderSummary() {
   const colorSelect = (field, label, selected) => `<div class="summary-line summary-edit-line"><span>${label}</span><select data-summary-field="${field}" aria-label="${label}">${['Plateado','Blanco','Negro','Dorado'].map(c => `<option value="${c}" ${c===selected?'selected':''}>${c}</option>`).join('')}</select></div>`;
   const editLine = (field, label, type='text') => `<div class="summary-line summary-edit-line"><span>${label}</span><input data-summary-field="${field}" type="${type}" value="${esc($(field)?.value||'')}" aria-label="${label}" ${type==='tel'?'inputmode="tel"':''}></div>`;
   const plusLines = state.plus ? line('Paquete Plus', (plus?.name || 'Paquete Plus') + ' (+' + money((plus?.price || 0) * extraQty('plus')) + ' MXN)') + line('Cuadro con fotografía y marco', 'Incluido') + colorSelect('frame','Color del marco',state.frame) + line('Iconos elegidos para el marco',state.frameIcons.map(id => FRAME_ICON_OPTIONS.find(x=>x.id===id)?.label || id).join(', ') || 'Sin iconos') + line('Color de los iconos',state.frameIcons.length ? state.frameIconColor : '—') + colorSelect('color','Vinilo premium de la urna',state.color) + '<div class="summary-edit-message"><label for="summaryPlusMessage">Mensaje personalizado de la urna (máximo 25 caracteres)</label><textarea id="summaryPlusMessage" data-summary-field="plusMessage" maxlength="25" rows="2">' + esc(state.plusMessage) + '</textarea><small><span id="summaryPlusCount">' + Array.from(state.plusMessage).length + '</span>/25 caracteres</small></div>' : '';
-  const vinylLines = extraQty('vinilo-personalizado') > 0 ? line('Complemento extra', (vinyl?.name || 'Personalización de vinil') + ' (+' + money((vinyl?.price || 100) * extraQty('vinilo-personalizado')) + ' MXN)') + colorSelect('vinylExtraColor','Color del vinilo del complemento',state.vinylExtraColor) + '<div class="summary-edit-message"><label>Mensaje de la urna del complemento (máximo 25 caracteres)</label><textarea data-summary-field="vinylExtraMessage" maxlength="25" rows="2">' + esc(state.vinylExtraMessage) + '</textarea><small><span id="summaryExtraMessageCount">' + Array.from(state.vinylExtraMessage).length + '</span>/25 caracteres</small></div>' : '';
+  const vinylLines = extraQty('vinilo-personalizado') > 0 ? line('Personalización de vinil en la misma urna', (vinyl?.name || 'Personalización de vinil') + ' (+' + money((vinyl?.price || 100) * extraQty('vinilo-personalizado')) + ' MXN)') + colorSelect('vinylExtraColor','Color del vinilo del complemento',state.vinylExtraColor) + '<div class="summary-edit-message"><label>Mensaje de la urna del complemento (máximo 25 caracteres)</label><textarea data-summary-field="vinylExtraMessage" maxlength="25" rows="2">' + esc(state.vinylExtraMessage) + '</textarea><small><span id="summaryExtraMessageCount">' + Array.from(state.vinylExtraMessage).length + '</span>/25 caracteres</small></div>' : '';
   const otherExtras = INV.extras().filter(x => !['plus','vinilo-personalizado'].includes(x.id) && extraQty(x.id) > 0).map(x => line('Complemento', `${extraQty(x.id)}x ${x.name} (+${money(extraQty(x.id) * x.price)} MXN)`)).join('');
   $('summaryBox').innerHTML = `<div class="summary-box"><h4>Resumen de tu solicitud</h4>${line('Servicio', isCom() ? 'Cremación Comunitaria' : 'Cremación Individual')}${editLine('petName','Mascota')}${line('Especie / raza', speciesLabel() + (state.breed ? ' / ' + state.breed : ''))}${line('Color', petColorLabel())}${line('Tamaño / peso', SIZE_LABEL[state.weight] || '—')}${isCom() ? '' : line('Urna', urn?.name || '—')}${plusLines}${vinylLines}${otherExtras}${editLine('ownerName','Propietario')}${editLine('ownerPhone','Teléfono del cliente','tel')}${editLine('ownerAddress','Dirección')}${workerMode ? line('Pago', paymentLabel()) + line('Saldo pendiente', money(paymentInfo().balance) + ' MXN') : ''}<div class="summary-total"><span>Total estimado</span><span>${money(total())} MXN</span></div></div>`;
   $('summaryBox').querySelectorAll('[data-summary-field]').forEach(control => {
@@ -672,7 +721,7 @@ function buildRemisionCanvas() {
   else{const urn=getUrn(state.urnId);drawRow(urn?.name||'Urna seleccionada',money(calcBase())+' MXN');}
   if(state.plus){const plus=getExtra('plus');drawRow('Paquete Plus — cuadro con fotografía y marco incluido',money((plus?.price||0)*extraQty('plus'))+' MXN');drawRow('Color del marco: '+state.frame,'',true);if(state.frameIcons.length){drawRow('Iconos elegidos para el marco: '+state.frameIcons.map(id=>FRAME_ICON_OPTIONS.find(x=>x.id===id)?.label||id).join(', '),'',true);drawRow('Color de los iconos: '+state.frameIconColor,'',true);}drawRow('Color del vinilo premium de la urna: '+state.color,'',true);if(state.plusMessage.trim())drawRow('Mensaje de la urna: '+state.plusMessage.trim(),'',true);}
   INV.extras().filter(x=>!['plus','vinilo-personalizado'].includes(x.id)&&extraQty(x.id)>0).forEach(x=>drawRow(extraQty(x.id)+' × '+x.name,money(extraQty(x.id)*x.price)+' MXN'));
-  if(extraQty('vinilo-personalizado')>0){const vinyl=getExtra('vinilo-personalizado');drawRow('Complemento: Personalización de vinil',money((vinyl?.price||100)*extraQty('vinilo-personalizado'))+' MXN');drawRow('Color del vinilo del complemento: '+state.vinylExtraColor,'',true);if(state.vinylExtraMessage.trim())drawRow('Mensaje de la urna del complemento: '+state.vinylExtraMessage.trim(),'',true);}
+  if(extraQty('vinilo-personalizado')>0){const vinyl=getExtra('vinilo-personalizado');drawRow('Personalización de vinil en la misma urna',money((vinyl?.price||100)*extraQty('vinilo-personalizado'))+' MXN');drawRow('Color del vinilo del complemento: '+state.vinylExtraColor,'',true);if(state.vinylExtraMessage.trim())drawRow('Mensaje de la urna del complemento: '+state.vinylExtraMessage.trim(),'',true);}
   ctx.fillStyle=gold;ctx.fillRect(90,Math.min(y+12,1080),1420,3);const totalY=Math.min(y+72,1130);
   ctx.font='bold 32px Arial';ctx.fillStyle=ink;ctx.fillText('TOTAL',90,totalY);ctx.textAlign='right';ctx.fillText(money(total())+' MXN',1510,totalY);ctx.textAlign='left';
   ctx.font='italic 20px Georgia';ctx.fillStyle=muted;ctx.fillText('Gracias por permitirnos honrar la vida de tu compañero. Estamos contigo.',90,1205);
