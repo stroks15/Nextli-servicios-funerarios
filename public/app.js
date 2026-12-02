@@ -1000,7 +1000,7 @@ async function loadRemisionFrameIcon(id) {
 }
 async function buildRemisionCanvas() {
   const W=1240, M=72, canvas=document.createElement('canvas');
-  const rows=remisionRows(), extraHeight=Math.max(0,rows.length-8)*42;
+  const rows=remisionRows(), extraHeight=Math.max(0,rows.length-8)*42 + (state.additionalNote.trim() ? Math.max(0,Math.ceil(state.additionalNote.length/90)-2)*20 : 0);
   canvas.width=W;canvas.height=1760+extraHeight;
   const ctx=canvas.getContext('2d'), ink='#17263a', muted='#687386', gold='#b8944d', paper='#fbf8f0', sage='#e7eee7', line='#d8d6cc';
   ctx.fillStyle=paper;ctx.fillRect(0,0,W,canvas.height);
@@ -1030,7 +1030,7 @@ async function buildRemisionCanvas() {
   const col=[tableX,tableX+70,tableX+760,tableX+960,tableX+tableW];
   ctx.fillStyle='#fff';ctx.font='bold 15px Arial';ctx.fillText('Cant.',col[0]+12,y+27);ctx.fillText('Descripción del servicio / personalización',col[1]+12,y+27);ctx.textAlign='right';ctx.fillText('Precio unit.',col[3]-12,y+27);ctx.fillText('Importe',col[4]-12,y+27);ctx.textAlign='left';y+=headerH;
   rows.forEach((row,i)=>{
-    const isDetail=!!row.detail, hasIcons=Array.isArray(row.iconIds)&&row.iconIds.length>0, h=hasIcons?56:isDetail?34:48;
+    const isDetail=!!row.detail, hasIcons=Array.isArray(row.iconIds)&&row.iconIds.length>0, isLongNote=row.label==='Nota adicional del pedido', h=hasIcons?56:isLongNote?Math.max(52,Math.ceil(String(row.detail||'').length/90)*20+18):isDetail?34:48;
     ctx.fillStyle=i%2?'#f4f2eb':'#fffdf8';ctx.fillRect(tableX,y,tableW,h);ctx.strokeStyle=line;ctx.lineWidth=1;
     for(let ci=0;ci<4;ci++)ctx.strokeRect(col[ci],y,col[ci+1]-col[ci],h);
     ctx.fillStyle=isDetail?muted:ink;ctx.font=isDetail?'14px Arial':'bold 15px Arial';
@@ -1040,7 +1040,7 @@ async function buildRemisionCanvas() {
       let ix=col[1]+300;
       row.iconIds.forEach((id,index)=>{const iconImg=frameIconImages[index];if(iconImg){ctx.drawImage(iconImg,ix,y+8,38,38);ix+=46;}});
     } else {
-      wrapCanvasText(ctx,isDetail?row.label+': '+row.detail:row.label,col[1]+12,y+(isDetail?22:29),col[2]-col[1]-24,isDetail?17:18,2);
+      wrapCanvasText(ctx,isDetail?row.label+': '+row.detail:row.label,col[1]+12,y+(isDetail?22:29),col[2]-col[1]-24,isDetail?17:18,isLongNote?Math.max(2,Math.ceil(String(row.detail||'').length/90)):2);
     }
     if(row.unit){ctx.textAlign='right';ctx.font='14px Arial';ctx.fillStyle=ink;ctx.fillText(row.unit,col[3]-12,y+29);ctx.textAlign='left';}
     if(row.amount){ctx.textAlign='right';ctx.font='bold 14px Arial';ctx.fillStyle=ink;ctx.fillText(row.amount,col[4]-12,y+29);ctx.textAlign='left';}
@@ -1048,14 +1048,14 @@ async function buildRemisionCanvas() {
   });
   // Frase y bloque de cobro.
   y+=24;const boxY=y, leftW=tableW*.48, rightX=tableX+leftW+20, rightW=tableW-leftW-20;
-  roundedBox(ctx,tableX,boxY,leftW,168,10,'#fffdf8',line);ctx.fillStyle=ink;ctx.font='bold 17px Arial';ctx.fillText('FRASE DE DESPEDIDA / OBSERVACIONES',tableX+16,boxY+29);
+  roundedBox(ctx,tableX,boxY,leftW,210,10,'#fffdf8',line);ctx.fillStyle=ink;ctx.font='bold 17px Arial';ctx.fillText('FRASE DE DESPEDIDA / OBSERVACIONES',tableX+16,boxY+29);
   ctx.font='italic 18px Georgia';ctx.fillStyle=muted;wrapCanvasText(ctx,val('farewellPhrase'),tableX+16,boxY+64,leftW-32,27,3);
-  const pay=paymentInfo();roundedBox(ctx,rightX,boxY,rightW,168,10,'#fffdf8',line);
+  const pay=paymentInfo();roundedBox(ctx,rightX,boxY,rightW,210,10,'#fffdf8',line);
   ctx.fillStyle=sage;ctx.fillRect(rightX,boxY,rightW,42);ctx.fillStyle=ink;ctx.font='bold 17px Arial';ctx.fillText('RESUMEN DE PAGO',rightX+16,boxY+27);
   const payLines=[['Subtotal',money(subtotal())+' MXN'],...(appliedDiscount()>0?[['Descuento','-'+money(appliedDiscount())+' MXN']]:[]),['Total',money(total())+' MXN'],['Anticipo',money(pay.paid)+' MXN'],['Estado',pay.label],['Saldo pendiente',money(pay.balance)+' MXN']];
   let py=boxY+68;payLines.forEach(([k,v])=>{ctx.font='15px Arial';ctx.fillStyle=muted;ctx.fillText(k,rightX+16,py);ctx.textAlign='right';ctx.font='bold 15px Arial';ctx.fillStyle=ink;ctx.fillText(v,rightX+rightW-16,py);ctx.textAlign='left';py+=26;});
   // Total destacado, firmas y pie.
-  y=boxY+194;roundedBox(ctx,tableX,y,tableW,62,10,sage,null);ctx.font='bold 25px Arial';ctx.fillStyle=ink;ctx.fillText('TOTAL A PAGAR',tableX+20,y+40);ctx.textAlign='right';ctx.fillText(money(total())+' MXN',tableX+tableW-20,y+40);ctx.textAlign='left';
+  y=boxY+236;roundedBox(ctx,tableX,y,tableW,62,10,sage,null);ctx.font='bold 25px Arial';ctx.fillStyle=ink;ctx.fillText('TOTAL A PAGAR',tableX+20,y+40);ctx.textAlign='right';ctx.fillText(money(total())+' MXN',tableX+tableW-20,y+40);ctx.textAlign='left';
   y+=102;ctx.strokeStyle='#6d7480';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(tableX+18,y);ctx.lineTo(tableX+tableW*.43,y);ctx.moveTo(tableX+tableW*.57,y);ctx.lineTo(tableX+tableW-18,y);ctx.stroke();
   ctx.font='14px Arial';ctx.fillStyle=muted;ctx.fillText('Firma de conformidad del tutor',tableX+18,y+24);ctx.fillText('Recibido / entregado por NEXTLI',tableX+tableW*.57,y+24);
   ctx.font='italic 18px Georgia';ctx.textAlign='center';ctx.fillStyle=muted;ctx.fillText('Gracias por permitirnos honrar la vida de tu compañero. Estamos contigo.',W/2,canvas.height-42);ctx.textAlign='left';
