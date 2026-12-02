@@ -141,7 +141,10 @@ function selectAnimalColor(image, color) {
   state.petColor = color;
   state.petColorOther = '';
   $('petColor').value = color;
+  $('petColorOther').value = '';
+  $('petColorOther').style.display = 'none';
   $('petColorChoices').querySelectorAll('.animal-color-option').forEach(b => b.classList.toggle('selected', b.dataset.animalImage === image));
+  updatePetFlow();
   refreshRemisionPreview();
 }
 
@@ -231,7 +234,7 @@ function cardKey(e, fn) { if (e.key === 'Enter' || e.key === ' ') { e.preventDef
 /* ---------- Urnas ---------- */
 let urnsDirty = true;
 function hasValidUrn() { const u = getUrn(state.urnId); return !!(u && !u.soldOut && state.weight && u.prices[state.weight]); }
-function hasValidSelection() { return !!state.weightConfirmed && (isCom() ? !!(state.weight && comPrice()[state.weight]) : hasValidUrn()); }
+function hasValidSelection() { return !!state.weightConfirmed && hasPetColor() && (isCom() ? !!(state.weight && comPrice()[state.weight]) : hasValidUrn()); }
 function syncUrnControls() { $('next2').disabled = !hasValidSelection(); updateTotal(); }
 
 function buildUrnCards() {
@@ -306,15 +309,21 @@ function applyServiceUI() {
 }
 
 function revealStepField(id, visible) { const el = $(id); if (!el) return; el.style.display = visible ? '' : 'none'; if (visible) el.classList.add('step-reveal'); else el.classList.remove('step-reveal'); }
+function hasPetColor() {
+  return !!state.petColor && (state.petColor !== 'Otro' || !!state.petColorOther.trim()) && (state.petColor !== 'Otro' ? !!state.animalImage : true);
+}
 function updatePetFlow() {
-  const ready = state.animalKey ? true : state.species === 'otro' ? !!(state.otherSpecies || '').trim() : !!state.breed;
+  const ready = state.animalKey ? true : state.breed === 'No especificada' ? !!(state.otherSpecies || '').trim() : state.species === 'otro' ? !!(state.otherSpecies || '').trim() : !!state.breed;
+  const colorReady = ready && !!state.species;
   revealStepField('breedField', !!state.species);
   revealStepField('catBreedField', false);
   revealStepField('otherSpeciesField', false);
-  revealStepField('weightField', !!state.species && ready);
-  revealStepField('manualWeightAction', !!(breedSize[state.breed] || catSize[state.breed]));
-  revealStepField('confirmWeightBtn', !!state.weight && !!state.species && ready && !state.weightConfirmed);
-  revealStepField('urnPickerWrap', !isCom() && !!state.weightConfirmed && !!state.species && ready);
+  revealStepField('petColorField', colorReady);
+  revealStepField('weightField', colorReady && hasPetColor());
+  revealStepField('manualWeightAction', colorReady && hasPetColor() && !!(breedSize[state.breed] || catSize[state.breed]));
+  revealStepField('confirmWeightBtn', colorReady && hasPetColor() && !!state.weight && !state.weightConfirmed);
+  revealStepField('urnPickerWrap', !isCom() && colorReady && hasPetColor() && !!state.weightConfirmed);
+  syncUrnControls();
 }
 function autoWeight() {
   const s = state.species === 'perro' ? breedSize[state.breed] : state.species === 'gato' ? catSize[state.breed] : null;
@@ -723,24 +732,30 @@ $('species').onchange = e => {
   state.species = e.target.value;
   state.breed = ''; state.otherSpecies = ''; state.animalKey = ''; state.animalImage = ''; state.petColor = ''; state.petColorOther = '';
   state.weight = ''; state.weightConfirmed = false; state.urnId = null;
-  $('breed').value = ''; $('weightRange').value = '';
-  $('petColorOther').style.display = 'none';
+  $('breed').value = ''; $('weightRange').value = ''; $('petColor').value = '';
+  $('petColorOther').value = ''; $('petColorOther').style.display = 'none';
   renderAnimalChoices(); updatePetFlow(); autoWeight();
 };
 $('breed').onchange = e => updateAnimalSelection(e.target.value);
 $('customAnimalName').oninput = e => {
   state.otherSpecies = e.target.value.trim(); state.breed = state.otherSpecies ? 'No especificada' : '';
-  state.weight = ''; state.weightConfirmed = false; updatePetFlow(); refreshRemisionPreview();
+  state.weight = ''; state.weightConfirmed = false; state.petColor = ''; state.petColorOther = ''; state.animalImage = '';
+  $('petColor').value = ''; $('petColorOther').value = ''; $('petColorOther').style.display = 'none';
+  updatePetFlow(); refreshRemisionPreview();
 };
 $('petColor').onchange = e => {
   state.petColor = e.target.value;
   const chosen = selectedAnimalImages().find(x => x.color === e.target.value);
   state.animalImage = chosen ? chosen.image : '';
-  state.petColorOther = ''; $('petColorOther').style.display = e.target.value === 'Otro' ? 'block' : 'none';
+  state.petColorOther = '';
+  $('petColorOther').value = '';
+  $('petColorOther').style.display = e.target.value === 'Otro' ? 'block' : 'none';
+  $('petColorChoices').querySelectorAll('.animal-color-option').forEach(b => b.classList.toggle('selected', !!chosen && b.dataset.animalImage === chosen.image));
   if(e.target.value === 'Otro') $('petColorOther').focus();
+  updatePetFlow();
   refreshRemisionPreview();
 };
-$('petColorOther').oninput = e => { state.petColorOther = e.target.value; refreshRemisionPreview(); };
+$('petColorOther').oninput = e => { state.petColorOther = e.target.value; updatePetFlow(); refreshRemisionPreview(); };
 $('petColorChoices').addEventListener('click', e => {
   const b = e.target.closest('[data-animal-image]'); if (b) selectAnimalColor(b.dataset.animalImage,b.dataset.animalColor);
 });
@@ -758,8 +773,8 @@ $('weightRange').onchange = e => {
   renderUrns(); applyServiceUI();
 };
 $('manualWeightBtn').onclick = () => { $('weightRange').focus(); };
-$('confirmWeightBtn').onclick = () => { if (!state.weight) return; state.weightConfirmed = true; updatePetFlow(); applyServiceUI(); };
-$('next2').onclick = () => goTo(isCom() ? 4 : 3);
+$('confirmWeightBtn').onclick = () => { if (!state.weight || !hasPetColor()) return; state.weightConfirmed = true; updatePetFlow(); applyServiceUI(); };
+$('next2').onclick = () => { if (!hasValidSelection()) { alert('Selecciona el color de tu compañero y confirma su peso para continuar.'); return; } goTo(isCom() ? 4 : 3); };
 renderFrameIconPicker();
 document.querySelectorAll('[data-frame-color]').forEach(x => x.onclick = () => {
   state.frame = x.dataset.frameColor;
@@ -891,7 +906,7 @@ function remisionRows() {
     const plus=getExtra('plus');
     rows.push({label:'Paquete Plus — cuadro con fotografía y marco incluido',qty:extraQty('plus'),unit:money(plus?.price||0)+' MXN',amount:money((plus?.price||0)*extraQty('plus'))+' MXN'});
     rows.push({label:'Color del marco',detail:state.frame});
-    rows.push({label:'Iconos del marco',detail:state.frameIcons.map(id=>FRAME_ICON_OPTIONS.find(x=>x.id===id)?.label||id).join(', ')||'Sin iconos'});
+    rows.push({label:'Iconos del marco',detail:state.frameIcons.map(id=>FRAME_ICON_OPTIONS.find(x=>x.id===id)?.label||id).join(', ')||'Sin iconos',iconIds:[...state.frameIcons]});
     if(state.frameIcons.length) rows.push({label:'Color de los iconos',detail:state.frameIconColor});
     rows.push({label:'Color del vinilo premium de la misma urna',detail:state.color});
     if(state.plusMessage.trim()) rows.push({label:'Mensaje personalizado de la urna',detail:state.plusMessage.trim()});
@@ -915,11 +930,24 @@ function wrapCanvasText(ctx,text,x,y,maxWidth,lineHeight,maxLines=3) {
   if(line&&count<maxLines)ctx.fillText(line,x,y);
   return y+lineHeight;
 }
-async function loadRemisionLogo() {
-  return new Promise(resolve=>{
-    const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>resolve(null);img.src='/images/nextli-logo.png';
-    if(img.complete&&img.naturalWidth)resolve(img);
+async function loadRemisionImage(src) {
+  if (!src) return null;
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+    if (img.complete && img.naturalWidth) resolve(img);
   });
+}
+async function loadRemisionLogo() {
+  return loadRemisionImage('/images/nextli-logo.png');
+}
+async function loadRemisionFrameIcon(id) {
+  const fragment = FRAME_ICON_SVGS[id];
+  if (!fragment) return null;
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" fill="#17263a">' + fragment + '</svg>';
+  return loadRemisionImage('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
 }
 async function buildRemisionCanvas() {
   const W=1240, M=72, canvas=document.createElement('canvas');
@@ -928,7 +956,11 @@ async function buildRemisionCanvas() {
   const ctx=canvas.getContext('2d'), ink='#17263a', muted='#687386', gold='#b8944d', paper='#fbf8f0', sage='#e7eee7', line='#d8d6cc';
   ctx.fillStyle=paper;ctx.fillRect(0,0,W,canvas.height);
   // Encabezado con el recurso de marca real del proyecto.
-  const logo=await loadRemisionLogo();
+  const [logo, petThumb, frameIconImages] = await Promise.all([
+    loadRemisionLogo(),
+    loadRemisionImage(state.animalImage),
+    Promise.all((state.plus ? state.frameIcons : []).map(loadRemisionFrameIcon))
+  ]);
   if(logo){const scale=Math.min(142/logo.width,128/logo.height);ctx.drawImage(logo,M,32,logo.width*scale,logo.height*scale);}
   ctx.fillStyle=ink;ctx.font='bold 44px Georgia';ctx.fillText('NEXTLI',M+155,86);
   ctx.font='17px Arial';ctx.fillStyle=muted;ctx.fillText('SERVICIOS FUNERARIOS · ACOMPAÑAMIENTO CON AMOR',M+157,118);
@@ -940,21 +972,27 @@ async function buildRemisionCanvas() {
   ctx.textAlign='right';ctx.fillText('WhatsApp: '+WA_NUMBER.replace(/^52/,'+52 '),W-M-18,198);ctx.textAlign='left';
   // Tarjetas de datos: tutor y compañero.
   const cardY=236, cardW=(W-2*M-22)/2, cardH=252;
-  const card=(x,title,items)=>{roundedBox(ctx,x,cardY,cardW,cardH,12,'#fffdf8',line);roundedBox(ctx,x,cardY,cardW,43,12,ink,null);ctx.fillStyle='#fff';ctx.font='bold 19px Arial';ctx.textAlign='center';ctx.fillText(title,x+cardW/2,cardY+28);ctx.textAlign='left';let yy=cardY+73;items.forEach(([k,v])=>{ctx.font='bold 14px Arial';ctx.fillStyle=muted;ctx.fillText(k,x+18,yy);ctx.font='16px Arial';ctx.fillStyle=ink;yy=wrapCanvasText(ctx,v,x+18,yy+22,cardW-36,19,2)+3;});};
+  const card=(x,title,items,thumb=null)=>{roundedBox(ctx,x,cardY,cardW,cardH,12,'#fffdf8',line);roundedBox(ctx,x,cardY,cardW,43,12,ink,null);ctx.fillStyle='#fff';ctx.font='bold 19px Arial';ctx.textAlign='center';ctx.fillText(title,x+cardW/2,cardY+28);ctx.textAlign='left';let yy=cardY+73;items.forEach(([k,v])=>{ctx.font='bold 14px Arial';ctx.fillStyle=muted;ctx.fillText(k,x+18,yy);ctx.font='16px Arial';ctx.fillStyle=ink;yy=wrapCanvasText(ctx,v,x+18,yy+22,thumb?cardW-142:cardW-36,19,2)+3;});if(thumb){roundedBox(ctx,x+cardW-112,cardY+58,94,94,10,'#fff',line);ctx.save();ctx.beginPath();ctx.roundRect(x+cardW-106,cardY+64,82,82,7);ctx.clip();ctx.drawImage(thumb,x+cardW-106,cardY+64,82,82);ctx.restore();}};
   card(M,'DATOS DEL TUTOR',[['Nombre completo',val('ownerName')],['Teléfono / WhatsApp',val('ownerPhone')],['Dirección',val('ownerAddress')]]);
-  card(M+cardW+22,'DATOS DEL COMPAÑERO',[['Nombre de la mascota',val('petName')],['Especie / raza',speciesLabel()+(state.breed?' / '+state.breed:'')],['Servicio / tamaño', (isCom()?'Cremación comunitaria':'Cremación individual')+' · '+(SIZE_LABEL[state.weight]||'—')],['Fecha de defunción',fmtDate()]]);
+  card(M+cardW+22,'DATOS DEL COMPAÑERO',[['Nombre de la mascota',val('petName')],['Especie / raza',speciesLabel()+(state.breed?' / '+state.breed:'')],['Color',petColorLabel()],['Servicio / tamaño', (isCom()?'Cremación comunitaria':'Cremación individual')+' · '+(SIZE_LABEL[state.weight]||'—')]],petThumb);
   // Tabla de conceptos y personalización.
   let y=520;ctx.font='bold 21px Arial';ctx.fillStyle=ink;ctx.fillText('CONCEPTOS Y PERSONALIZACIÓN',M,y);
   y+=20;const tableX=M,tableW=W-2*M,headerH=42;roundedBox(ctx,tableX,y,tableW,headerH,8,ink,null);
   const col=[tableX,tableX+70,tableX+760,tableX+960,tableX+tableW];
   ctx.fillStyle='#fff';ctx.font='bold 15px Arial';ctx.fillText('Cant.',col[0]+12,y+27);ctx.fillText('Descripción del servicio / personalización',col[1]+12,y+27);ctx.textAlign='right';ctx.fillText('Precio unit.',col[3]-12,y+27);ctx.fillText('Importe',col[4]-12,y+27);ctx.textAlign='left';y+=headerH;
   rows.forEach((row,i)=>{
-    const isDetail=!!row.detail, h=isDetail?34:48;
+    const isDetail=!!row.detail, hasIcons=Array.isArray(row.iconIds)&&row.iconIds.length>0, h=hasIcons?56:isDetail?34:48;
     ctx.fillStyle=i%2?'#f4f2eb':'#fffdf8';ctx.fillRect(tableX,y,tableW,h);ctx.strokeStyle=line;ctx.lineWidth=1;
     for(let ci=0;ci<4;ci++)ctx.strokeRect(col[ci],y,col[ci+1]-col[ci],h);
     ctx.fillStyle=isDetail?muted:ink;ctx.font=isDetail?'14px Arial':'bold 15px Arial';
     if(!isDetail)ctx.fillText(String(row.qty||1),col[0]+28,y+30);
-    wrapCanvasText(ctx,isDetail?row.label+': '+row.detail:row.label,col[1]+12,y+(isDetail?22:29),col[2]-col[1]-24,isDetail?17:18,2);
+    if(hasIcons){
+      ctx.font='bold 14px Arial';ctx.fillText('Iconos del marco',col[1]+12,y+33);
+      let ix=col[1]+300;
+      row.iconIds.forEach((id,index)=>{const iconImg=frameIconImages[index];if(iconImg){ctx.drawImage(iconImg,ix,y+8,38,38);ix+=46;}});
+    } else {
+      wrapCanvasText(ctx,isDetail?row.label+': '+row.detail:row.label,col[1]+12,y+(isDetail?22:29),col[2]-col[1]-24,isDetail?17:18,2);
+    }
     if(row.unit){ctx.textAlign='right';ctx.font='14px Arial';ctx.fillStyle=ink;ctx.fillText(row.unit,col[3]-12,y+29);ctx.textAlign='left';}
     if(row.amount){ctx.textAlign='right';ctx.font='bold 14px Arial';ctx.fillStyle=ink;ctx.fillText(row.amount,col[4]-12,y+29);ctx.textAlign='left';}
     y+=h;
