@@ -9,7 +9,7 @@ const IMAGE_BASE = CFG.IMAGE_BASE || 'https://nextli-personaliza-despedida.verce
 const WA_NUMBER = CFG.WA_NUMBER || '525521889698';
 
 const SIZE_LABEL = { chico: 'Chico (0–10 kg)', mediano: 'Mediano (11–25 kg)', grande: 'Grande (26–45 kg)', xl: 'Extra grande (+45 kg)' };
-const breedSize = { Chihuahueño: 'chico', Poodle: 'chico', Pug: 'chico', Schnauzer: 'chico', Yorkshire: 'chico', Beagle: 'chico', Bulldog: 'mediano', Cocker: 'mediano', 'Golden Retriever': 'grande', Labrador: 'grande', 'Pastor Alemán': 'grande', 'Gran Danés': 'xl', Husky: 'grande' };
+const breedSize = { Chihuahueño: 'chico', Chihuahua: 'chico', Poodle: 'chico', Pug: 'chico', Schnauzer: 'chico', Yorkshire: 'chico', Beagle: 'chico', Bulldog: 'mediano', Cocker: 'mediano', 'Golden Retriever': 'grande', Labrador: 'grande', 'Pastor Alemán': 'grande', 'Gran Danés': 'xl', Husky: 'grande' };
 const catSize = { Siamés: 'chico', Persa: 'chico', 'Maine Coon': 'mediano', Ragdoll: 'chico', Bengalí: 'chico', 'Británico de pelo corto': 'chico' };
 
 /* ---------- Catálogo de mascotas: archivos PNG reales del repositorio ---------- */
@@ -130,6 +130,8 @@ function updateAnimalSelection(value) {
     $('petColor').innerHTML = '<option value="">Escribe el color…</option><option value="Otro">Otro</option>';
     $('petColorChoices').innerHTML = '';
   }
+  if (!item && value !== '__custom__') { state.breed = ''; state.otherSpecies = ''; $('animalThumbPreview').innerHTML = ''; revealStepField('animalThumbPreview', false); }
+  $('petColorOther').style.display = 'none';
   state.weight = ''; state.weightConfirmed = false; state.urnId = null;
   $('weightRange').value = '';
   updatePetFlow(); renderUrns(); applyServiceUI();
@@ -292,7 +294,7 @@ function selectUrn(id) {
 /* ---------- Servicio comunitario: sin urna ---------- */
 function applyServiceUI() {
   const com = isCom();
-  $('urnPickerWrap').style.display = (com || !state.weight) ? 'none' : '';
+  $('urnPickerWrap').style.display = (com || !state.weightConfirmed) ? 'none' : '';
   const note = $('comNote');
   if (com) {
     const p = state.weight && comPrice()[state.weight];
@@ -740,6 +742,7 @@ $('petColorOther').oninput = e => { state.petColorOther = e.target.value; refres
 $('petColorChoices').addEventListener('click', e => {
   const b = e.target.closest('[data-animal-image]'); if (b) selectAnimalColor(b.dataset.animalImage,b.dataset.animalColor);
 });
+const farePhraseCountInit = $('farewellPhraseCount'); if (farePhraseCountInit) farePhraseCountInit.textContent = Array.from($('farewellPhrase').value).length + '/30 caracteres';
 $('farewellPhrase').addEventListener('input', e => {
   const chars = Array.from(e.target.value).slice(0,30);
   if(e.target.value !== chars.join('')) e.target.value = chars.join('');
