@@ -9,8 +9,12 @@ const IMAGE_BASE = CFG.IMAGE_BASE || 'https://nextli-personaliza-despedida.verce
 const WA_NUMBER = CFG.WA_NUMBER || '525521889698';
 
 const SIZE_LABEL = { chico: 'Chico (0–10 kg)', mediano: 'Mediano (11–25 kg)', grande: 'Grande (26–45 kg)', xl: 'Extra grande (+45 kg)' };
-const breedSize = { Chihuahueño: 'chico', Chihuahua: 'chico', Poodle: 'chico', Pug: 'chico', Schnauzer: 'chico', Yorkshire: 'chico', Beagle: 'chico', Bulldog: 'mediano', Cocker: 'mediano', 'Golden Retriever': 'grande', Labrador: 'grande', 'Pastor Alemán': 'grande', 'Gran Danés': 'xl', Husky: 'grande' };
-const catSize = { Siamés: 'chico', Persa: 'chico', 'Maine Coon': 'mediano', Ragdoll: 'chico', Bengalí: 'chico', 'Británico de pelo corto': 'chico' };
+const breedSize = {
+  Chihuahueño:'chico', Chihuahua:'chico', Poodle:'chico', Pug:'chico', Schnauzer:'chico', 'Schnauzer miniatura':'chico', Yorkshire:'chico', 'Yorkshire Terrier':'chico', Maltés:'chico', Pomerania:'chico', 'Bulldog francés':'mediano', 'Bulldog inglés':'mediano', Beagle:'mediano', 'Basset Hound':'mediano', 'Border Collie':'mediano', Bóxer:'grande', Boxer:'grande', 'Chow Chow':'mediano', Cocker:'mediano', 'Cocker Spaniel':'mediano', Corgi:'chico', Dálmata:'mediano', Dóberman:'grande', 'Golden Retriever':'grande', Labrador:'grande', 'Gran danés':'xl', 'Husky siberiano':'grande', 'Pastor alemán':'grande', 'Pastor belga':'grande', Pitbull:'mediano', Rottweiler:'grande', Salchicha:'chico', Samoyedo:'grande', 'Shih Tzu':'chico', Weimaraner:'grande', Xoloitzcuintli:'mediano', Akita:'grande'
+};
+const catSize = { Siamés:'chico', Persa:'chico', 'Maine Coon':'mediano', Ragdoll:'mediano', Bengalí:'chico', Británico:'chico', Sphynx:'chico' };
+const speciesWeight = { perro:'mediano', gato:'chico', ave:'chico', pez:'chico', otro:'chico' };
+const otherAnimalWeight = { Conejo:'chico', Cuyo:'chico', Hámster:'chico', Rata:'chico', Chinchilla:'chico', Tortuga:'chico', Ajolote:'chico', Iguana:'chico', Gecko:'chico', Camaleón:'chico', Serpiente:'chico', Pato:'chico', Gallina:'chico', Hurón:'chico', Erizo:'chico' };
 
 /* ---------- Catálogo de mascotas: archivos PNG reales del repositorio ---------- */
 const ANIMAL_IMAGE_FILES = `
@@ -151,7 +155,7 @@ function selectAnimalColor(image, color) {
 
 let workerMode = false, logoTaps = 0, workerUnlockArmed = false, workerUnlockTimer = null;
 const WORKER_UNLOCK_WINDOW = 3000;
-let state = { extraQuantities: {}, service: null, species: '', otherSpecies: '', breed: '', animalKey: '', animalImage: '', weight: '', weightConfirmed: false, urnId: null, plus: false, huella: false, cert: false, plusQty: 0, huellaQty: 0, certQty: 0, petColor: '', petColorOther: '', color: 'Plateado', frame: 'Plateado', frameIcons: [], frameIconColor: 'Negro', plusMessage: '', vinylExtraColor: 'Plateado', vinylExtraMessage: '', paymentStatus: 'No pagado', paymentOther: '' };
+let state = { extraQuantities: {}, service: null, species: '', otherSpecies: '', breed: '', animalKey: '', animalImage: '', weight: '', weightConfirmed: false, urnId: null, plus: false, huella: false, cert: false, plusQty: 0, huellaQty: 0, certQty: 0, petColor: '', petColorOther: '', color: 'Plateado', frame: 'Plateado', frameIcons: [], frameIconColor: 'Negro', plusMessage: '', vinylExtraColor: 'Plateado', vinylExtraMessage: '', additionalNote: '', discountAmount: 0, discountReason: '', paymentStatus: 'No pagado', paymentOther: '' };
 
 const $ = id => document.getElementById(id);
 const val = id => (($(id)?.value || '').trim() || '—');
@@ -320,13 +324,18 @@ function updatePetFlow() {
   revealStepField('otherSpeciesField', false);
   revealStepField('petColorField', colorReady);
   revealStepField('weightField', colorReady && hasPetColor());
-  revealStepField('manualWeightAction', colorReady && hasPetColor() && !!(breedSize[state.breed] || catSize[state.breed]));
+  revealStepField('manualWeightAction', colorReady && hasPetColor());
+  const weightHint = $('manualWeightAction')?.querySelector('small');
+  if (weightHint) weightHint.textContent = 'Peso recomendado para ' + (state.breed || state.otherSpecies || speciesLabel()) + ': ' + (SIZE_LABEL[state.weight] || SIZE_LABEL.chico) + '. Puedes ajustarlo si lo necesitas.';
   revealStepField('confirmWeightBtn', colorReady && hasPetColor() && !!state.weight && !state.weightConfirmed);
   revealStepField('urnPickerWrap', !isCom() && colorReady && hasPetColor() && !!state.weightConfirmed);
   syncUrnControls();
 }
+function recommendedWeightSize() {
+  return breedSize[state.breed] || catSize[state.breed] || otherAnimalWeight[state.otherSpecies] || speciesWeight[state.species] || 'chico';
+}
 function autoWeight() {
-  const s = state.species === 'perro' ? breedSize[state.breed] : state.species === 'gato' ? catSize[state.breed] : null;
+  const s = recommendedWeightSize();
   if (s) { state.weight = s; $('weightRange').value = s; }
   else { state.weight = ''; $('weightRange').value = ''; }
   state.weightConfirmed = false;
@@ -406,6 +415,7 @@ function commitExtraQty(id, next) {
   if (['plus','huella','cert'].includes(id)) state[id + 'Qty'] = next;
   state[id] = next > 0;
   refreshExtraCards(); updatePersonalizationPreviews(); updateTotal();
+  if (id === 'plus' && next > 0) requestAnimationFrame(() => { const target = $('frameWrap') || $('colorWrap'); target?.scrollIntoView({ behavior:'smooth', block:'start' }); });
 }
 function setExtraQty(id, qty) {
   const x = getExtra(id); if (!x || x.soldOut) { if (x && x.soldOut) INV.toast('Este detalle está agotado por ahora.'); return; }
@@ -460,7 +470,9 @@ function calcBase() {
   return (u && u.prices[state.weight]) || 0;
 }
 function extraPrice(id) { return getExtra(id).price; }
-function total() { return calcBase() + (isCom() ? 0 : INV.extras().reduce((sum, x) => sum + extraQty(x.id) * x.price, 0)); }
+function subtotal() { return calcBase() + (isCom() ? 0 : INV.extras().reduce((sum, x) => sum + extraQty(x.id) * x.price, 0)); }
+function appliedDiscount() { return workerMode ? Math.min(subtotal(), Math.max(0, Number(state.discountAmount) || 0)) : 0; }
+function total() { return Math.max(0, subtotal() - appliedDiscount()); }
 function updateTotal() { $('runningTotal3').textContent = 'Total: ' + money(total()) + ' MXN'; updatePayNote(); }
 function extrasList() {
   if (isCom()) return [];
@@ -591,6 +603,9 @@ function buildMessage(audience) {
   const serviceName = isCom() ? 'Cremación Comunitaria' : 'Cremación Individual';
   const ex = extrasList();
   const breedTxt = state.breed && state.breed !== 'No especificada' ? ' / ' + state.breed : '';
+  const discount = appliedDiscount();
+  const discountLines = discount > 0 ? [`*Descuento:* -${money(discount)} MXN${state.discountReason.trim() ? ' · ' + state.discountReason.trim() : ''}`] : [];
+  const noteLines = state.additionalNote.trim() ? [`*Nota adicional:* ${state.additionalNote.trim()}`] : [];
 
   if (audience === 'grupo') {
     const p = paymentInfo();
@@ -612,6 +627,8 @@ function buildMessage(audience) {
       `*Edad:* ${val('petAge')}`,
       `*Fecha de defunción:* ${fmtDate()}`,
       `*Frase:* ${val('farewellPhrase')}`,
+      ...noteLines,
+      ...discountLines,
       '',
       '*CLIENTE*',
       `*Propietario:* ${val('ownerName')}`,
@@ -637,14 +654,14 @@ function buildMessage(audience) {
 *Edad:* ${val('petAge')}
 ${isCom() ? '' : `*Urna:* ${urn?.name || '—'}\n`}*Tamaño / peso:* ${SIZE_LABEL[state.weight] || '—'}
 *Adicionales:* ${ex.join(', ') || 'Ninguno'}
-*Total estimado:* ${money(total())} MXN
+${discountLines.join('\n')}${discountLines.length ? '\n' : ''}*Total estimado:* ${money(total())} MXN
 
 *DATOS DEL CLIENTE*
 *Propietario:* ${val('ownerName')}
 *Teléfono:* ${val('ownerPhone')}
 *Dirección:* ${val('ownerAddress')}
 *Fecha de defunción:* ${fmtDate()}
-*Frase:* ${val('farewellPhrase')}`;
+*Frase:* ${val('farewellPhrase')}${noteLines.length ? '\n' + noteLines.join('\n') : ''}`;
 
   if (audience === 'recibo') { // trabajador → cliente: incluye su estado de pago
     const p = paymentInfo();
@@ -665,7 +682,9 @@ function renderSummary() {
   const plusLines = state.plus ? line('Paquete Plus', (plus?.name || 'Paquete Plus') + ' (+' + money((plus?.price || 0) * extraQty('plus')) + ' MXN)') + line('Cuadro con fotografía y marco', 'Incluido') + colorSelect('frame','Color del marco',state.frame) + line('Iconos elegidos para el marco',state.frameIcons.map(id => FRAME_ICON_OPTIONS.find(x=>x.id===id)?.label || id).join(', ') || 'Sin iconos') + line('Color de los iconos',state.frameIcons.length ? state.frameIconColor : '—') + colorSelect('color','Vinilo premium de la urna',state.color) + '<div class="summary-edit-message"><label for="summaryPlusMessage">Mensaje personalizado de la urna (máximo 25 caracteres)</label><textarea id="summaryPlusMessage" data-summary-field="plusMessage" maxlength="25" rows="2">' + esc(state.plusMessage) + '</textarea><small><span id="summaryPlusCount">' + Array.from(state.plusMessage).length + '</span>/25 caracteres</small></div>' : '';
   const vinylLines = extraQty('vinilo-personalizado') > 0 ? line('Personalización de vinil en la misma urna', (vinyl?.name || 'Personalización de vinil') + ' (+' + money((vinyl?.price || 100) * extraQty('vinilo-personalizado')) + ' MXN)') + colorSelect('vinylExtraColor','Color del vinilo de la urna',state.vinylExtraColor) + '<div class="summary-edit-message"><label>Mensaje personalizado de la urna (máximo 25 caracteres)</label><textarea data-summary-field="vinylExtraMessage" maxlength="25" rows="2">' + esc(state.vinylExtraMessage) + '</textarea><small><span id="summaryExtraMessageCount">' + Array.from(state.vinylExtraMessage).length + '</span>/25 caracteres</small></div>' : '';
   const otherExtras = INV.extras().filter(x => !['plus','vinilo-personalizado'].includes(x.id) && extraQty(x.id) > 0).map(x => line('Complemento', `${extraQty(x.id)}x ${x.name} (+${money(extraQty(x.id) * x.price)} MXN)`)).join('');
-  $('summaryBox').innerHTML = `<div class="summary-box"><h4>Resumen de tu solicitud</h4>${line('Servicio', isCom() ? 'Cremación Comunitaria' : 'Cremación Individual')}${editLine('petName','Mascota')}${line('Especie / raza', speciesLabel() + (state.breed ? ' / ' + state.breed : ''))}${line('Color', petColorLabel())}${line('Tamaño / peso', SIZE_LABEL[state.weight] || '—')}${isCom() ? '' : line('Urna', urn?.name || '—')}${plusLines}${vinylLines}${otherExtras}${editLine('ownerName','Propietario')}${editLine('ownerPhone','Teléfono del cliente','tel')}${editLine('ownerAddress','Dirección')}${workerMode ? line('Pago', paymentLabel()) + line('Saldo pendiente', money(paymentInfo().balance) + ' MXN') : ''}<div class="summary-total"><span>Total estimado</span><span>${money(total())} MXN</span></div></div>`;
+  const discountLines = workerMode ? '<div class="summary-edit-message"><label>Descuento (solo Modo Trabajador)</label><div style="display:grid;grid-template-columns:minmax(110px,140px) 1fr;gap:8px"><input data-summary-field="discountAmount" type="number" min="0" step="1" max="' + subtotal() + '" value="' + (Number(state.discountAmount)||0) + '" placeholder="Cantidad en MXN" aria-label="Cantidad del descuento"><input data-summary-field="discountReason" type="text" maxlength="120" value="' + esc(state.discountReason) + '" placeholder="Motivo del descuento" aria-label="Motivo del descuento"></div></div><div id="summaryDiscountApplied">' + (appliedDiscount()>0 ? line('Descuento aplicado', '-' + money(appliedDiscount()) + (state.discountReason.trim() ? ' · ' + state.discountReason.trim() : '')) : '') + '</div>' : '';
+  const additionalNoteLine = '<div class="summary-edit-message"><label for="summaryAdditionalNote">Nota adicional del pedido (opcional)</label><textarea id="summaryAdditionalNote" data-summary-field="additionalNote" maxlength="400" rows="3" placeholder="Escribe aquí alguna indicación adicional…">' + esc(state.additionalNote) + '</textarea><small>' + Array.from(state.additionalNote).length + '/400 caracteres</small></div>';
+  $('summaryBox').innerHTML = `<div class="summary-box"><h4>Resumen de tu solicitud</h4>${line('Servicio', isCom() ? 'Cremación Comunitaria' : 'Cremación Individual')}${editLine('petName','Mascota')}${line('Especie / raza', speciesLabel() + (state.breed ? ' / ' + state.breed : ''))}${line('Color', petColorLabel())}${line('Tamaño / peso', SIZE_LABEL[state.weight] || '—')}${isCom() ? '' : line('Urna', urn?.name || '—')}${plusLines}${vinylLines}${otherExtras}${additionalNoteLine}${discountLines}${editLine('ownerName','Propietario')}${editLine('ownerPhone','Teléfono del cliente','tel')}${editLine('ownerAddress','Dirección')}${workerMode ? line('Pago', paymentLabel()) + line('Saldo pendiente', money(paymentInfo().balance) + ' MXN') : ''}<div class="summary-total"><span>Total estimado</span><span>${money(total())} MXN</span></div></div>`;
   $('summaryBox').querySelectorAll('[data-summary-field]').forEach(control => {
     const update = () => {
       const field = control.dataset.summaryField, value = control.value;
@@ -679,6 +698,17 @@ function renderSummary() {
         const count = $(field === 'plusMessage' ? 'summaryPlusCount' : 'summaryExtraMessageCount'); if (count) count.textContent = String(chars.length);
         const originalCount = field === 'plusMessage' ? $('plusMessageCount') : document.querySelector('[data-vinyl-extra-count]');
         if (originalCount) originalCount.textContent = chars.length + '/25 caracteres';
+      } else if (field === 'additionalNote') {
+        state.additionalNote = value.slice(0,400);
+        const count = control.parentElement.querySelector('small'); if (count) count.textContent = Array.from(state.additionalNote).length + '/400 caracteres';
+      } else if (field === 'discountAmount') {
+        state.discountAmount = Math.max(0, Math.min(subtotal(), Number(value) || 0));
+        if (Number(control.value) !== state.discountAmount) control.value = String(state.discountAmount);
+        const applied = $('summaryDiscountApplied'); if (applied) applied.innerHTML = appliedDiscount()>0 ? line('Descuento aplicado', '-' + money(appliedDiscount()) + (state.discountReason.trim() ? ' · ' + state.discountReason.trim() : '')) : '';
+        const maxLabel = control; maxLabel.max = String(subtotal());
+      } else if (field === 'discountReason') {
+        state.discountReason = value.slice(0,120);
+        const applied = $('summaryDiscountApplied'); if (applied) applied.innerHTML = appliedDiscount()>0 ? line('Descuento aplicado', '-' + money(appliedDiscount()) + (state.discountReason.trim() ? ' · ' + state.discountReason.trim() : '')) : '';
       } else if (['petName','ownerName','ownerPhone','ownerAddress'].includes(field)) {
         const original = $(field);
         if (original) original.value = field === 'ownerPhone' ? value.replace(/[^0-9+()\s-]/g,'').slice(0,20) : value.slice(0,field==='ownerAddress'?240:80);
@@ -687,6 +717,8 @@ function renderSummary() {
         state[field] = value;
         updatePersonalizationPreviews();
       }
+      updateTotal();
+      const summaryTotal = $('summaryBox').querySelector('.summary-total span:last-child'); if (summaryTotal) summaryTotal.textContent = money(total()) + ' MXN';
       $('sendWa').href = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(buildMessage('cliente'));
       refreshRemisionPreview();
     };
@@ -867,7 +899,7 @@ function certData() {
     kind: state.species, otherSpecies: state.otherSpecies,
     breed: breedForCert(), color: petColorLabel(), imageUrl: state.animalImage || '', age: val('petAge'), otherSpecies: state.otherSpecies,
     cremation: isCom() ? 'Comunitaria' : 'Individual',
-    owner: val('ownerName'), date: $('petDate').value,
+    owner: val('ownerName'), date: $('petDate').value, farewellPhrase: val('farewellPhrase') === '—' ? '' : val('farewellPhrase'),
     doctor: CFG.DOCTOR ? { name: CFG.DOCTOR.name, title: CFG.DOCTOR.title } : undefined
   };
 }
@@ -918,6 +950,8 @@ function remisionRows() {
     if(state.vinylExtraMessage.trim()) rows.push({label:'Mensaje personalizado de la urna',detail:state.vinylExtraMessage.trim()});
   }
   INV.extras().filter(x=>!['plus','vinilo-personalizado'].includes(x.id)&&extraQty(x.id)>0).forEach(x=>rows.push({label:x.name,qty:extraQty(x.id),unit:money(x.price)+' MXN',amount:money(extraQty(x.id)*x.price)+' MXN'}));
+  if (state.additionalNote.trim()) rows.push({label:'Nota adicional del pedido',detail:state.additionalNote.trim()});
+  if (appliedDiscount()>0) rows.push({label:'Descuento aplicado',detail:state.discountReason.trim() || 'Descuento autorizado por NEXTLI',unit:'-'+money(appliedDiscount())+' MXN',amount:'-'+money(appliedDiscount())+' MXN'});
   return rows;
 }
 function roundedBox(ctx,x,y,w,h,r,fill,stroke) {
@@ -1003,7 +1037,7 @@ async function buildRemisionCanvas() {
   ctx.font='italic 18px Georgia';ctx.fillStyle=muted;wrapCanvasText(ctx,val('farewellPhrase'),tableX+16,boxY+64,leftW-32,27,3);
   const pay=paymentInfo();roundedBox(ctx,rightX,boxY,rightW,168,10,'#fffdf8',line);
   ctx.fillStyle=sage;ctx.fillRect(rightX,boxY,rightW,42);ctx.fillStyle=ink;ctx.font='bold 17px Arial';ctx.fillText('RESUMEN DE PAGO',rightX+16,boxY+27);
-  const payLines=[['Subtotal',money(total())+' MXN'],['Anticipo',money(pay.paid)+' MXN'],['Estado',pay.label],['Saldo pendiente',money(pay.balance)+' MXN']];
+  const payLines=[['Subtotal',money(subtotal())+' MXN'],...(appliedDiscount()>0?[['Descuento','-'+money(appliedDiscount())+' MXN']]:[]),['Total',money(total())+' MXN'],['Anticipo',money(pay.paid)+' MXN'],['Estado',pay.label],['Saldo pendiente',money(pay.balance)+' MXN']];
   let py=boxY+68;payLines.forEach(([k,v])=>{ctx.font='15px Arial';ctx.fillStyle=muted;ctx.fillText(k,rightX+16,py);ctx.textAlign='right';ctx.font='bold 15px Arial';ctx.fillStyle=ink;ctx.fillText(v,rightX+rightW-16,py);ctx.textAlign='left';py+=26;});
   // Total destacado, firmas y pie.
   y=boxY+194;roundedBox(ctx,tableX,y,tableW,62,10,sage,null);ctx.font='bold 25px Arial';ctx.fillStyle=ink;ctx.fillText('TOTAL A PAGAR',tableX+20,y+40);ctx.textAlign='right';ctx.fillText(money(total())+' MXN',tableX+tableW-20,y+40);ctx.textAlign='left';
