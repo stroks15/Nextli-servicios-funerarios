@@ -9,12 +9,168 @@ const IMAGE_BASE = CFG.IMAGE_BASE || 'https://nextli-personaliza-despedida.verce
 const WA_NUMBER = CFG.WA_NUMBER || '525521889698';
 
 const SIZE_LABEL = { chico: 'Chico (0–10 kg)', mediano: 'Mediano (11–25 kg)', grande: 'Grande (26–45 kg)', xl: 'Extra grande (+45 kg)' };
-const breedSize = { Chihuahueño: 'chico', Poodle: 'chico', Pug: 'chico', Schnauzer: 'chico', Yorkshire: 'chico', Beagle: 'chico', Bulldog: 'mediano', Cocker: 'mediano', 'Golden Retriever': 'grande', Labrador: 'grande', 'Pastor Alemán': 'grande', 'Gran Danés': 'xl', Husky: 'grande' };
-const catSize = { Siamés: 'chico', Persa: 'chico', 'Maine Coon': 'mediano', Ragdoll: 'chico', Bengalí: 'chico', 'Británico de pelo corto': 'chico' };
+const breedSize = {
+  Chihuahueño:'chico', Chihuahua:'chico', Poodle:'chico', Pug:'chico', Schnauzer:'chico', 'Schnauzer miniatura':'chico', Yorkshire:'chico', 'Yorkshire Terrier':'chico', Maltés:'chico', Pomerania:'chico', 'Bulldog francés':'mediano', 'Bulldog inglés':'mediano', Beagle:'mediano', 'Basset Hound':'mediano', 'Border Collie':'mediano', Bóxer:'grande', Boxer:'grande', 'Chow Chow':'mediano', Cocker:'mediano', 'Cocker Spaniel':'mediano', Corgi:'chico', Dálmata:'mediano', Dóberman:'grande', 'Golden Retriever':'grande', Labrador:'grande', 'Gran danés':'xl', 'Husky siberiano':'grande', 'Pastor alemán':'grande', 'Pastor belga':'grande', Pitbull:'mediano', Rottweiler:'grande', Salchicha:'chico', Samoyedo:'grande', 'Shih Tzu':'chico', Weimaraner:'grande', Xoloitzcuintli:'mediano', Akita:'grande'
+};
+const catSize = { Siamés:'chico', Persa:'chico', 'Maine Coon':'mediano', Ragdoll:'mediano', Bengalí:'chico', Británico:'chico', Sphynx:'chico' };
+const speciesWeight = { perro:'mediano', gato:'chico', ave:'chico', pez:'chico', otro:'chico' };
+const otherAnimalWeight = { Conejo:'chico', Cuyo:'chico', Hámster:'chico', Hamster:'chico', Rata:'chico', Chinchilla:'chico', Tortuga:'chico', Ajolote:'chico', Iguana:'chico', Gecko:'chico', Camaleón:'chico', Serpiente:'chico', Pato:'chico', Gallina:'chico', Hurón:'chico', Huron:'chico', Erizo:'chico' };
+const breedWeightRanges = {
+  'Akita':'32–45 kg','Basset Hound':'20–29 kg','Beagle':'9–14 kg','Border Collie':'14–20 kg','Bóxer':'25–32 kg',
+  'Bulldog francés':'8–14 kg','Bulldog inglés':'18–25 kg','Chihuahua':'1.5–3 kg','Chow Chow':'20–32 kg','Cocker Spaniel':'11–15 kg',
+  'Corgi':'10–14 kg','Dálmata':'20–32 kg','Dóberman':'30–40 kg','Golden Retriever':'25–34 kg','Gran danés':'50–80 kg',
+  'Husky siberiano':'16–27 kg','Labrador':'25–36 kg','Maltés':'3–4 kg','Pastor alemán':'22–40 kg','Pastor belga':'20–30 kg',
+  'Pitbull':'14–27 kg','Pomerania':'1.5–3.5 kg','Poodle':'2–32 kg (según variedad)','Pug':'6–8 kg','Rottweiler':'35–60 kg',
+  'Salchicha':'7–15 kg','Samoyedo':'16–30 kg','Schnauzer miniatura':'5–9 kg','Shih Tzu':'4–7.5 kg','Weimaraner':'25–40 kg',
+  'Xoloitzcuintli':'4–25 kg (según talla)','Yorkshire Terrier':'2–3.5 kg',
+  'Bengala':'4–7 kg','Británico':'4–8 kg','Maine Coon':'5–9 kg','Persa':'3–5.5 kg','Ragdoll':'4–9 kg','Siamés':'3–5 kg','Sphynx':'3–5 kg'
+};
+const speciesWeightRanges = { gato:'3–6 kg (orientativo)', ave:'según especie y tamaño', pez:'según especie y tamaño', otro:'según especie y tamaño', perro:'según raza y talla' };
+const otherAnimalWeightRanges = { Conejo:'1–3 kg', Cuyo:'0.7–1.2 kg', Hamster:'0.1–0.2 kg', Hámster:'0.1–0.2 kg', Rata:'0.25–0.5 kg', Chinchilla:'0.4–0.8 kg', Tortuga:'según especie', Ajolote:'0.06–0.2 kg', Iguana:'según especie y edad', Gecko:'0.03–0.1 kg', Camaleón:'según especie', Serpiente:'según especie', Pato:'1–4 kg', Gallina:'1.5–3.5 kg', Hurón:'0.6–2 kg', Huron:'0.6–2 kg', Erizo:'0.3–0.6 kg' };
+function recommendedWeightText() {
+  return breedWeightRanges[state.breed] || otherAnimalWeightRanges[state.otherSpecies] || speciesWeightRanges[state.species] || 'según especie y tamaño';
+}
+
+/* ---------- Catálogo de mascotas: archivos PNG reales del repositorio ---------- */
+const ANIMAL_IMAGE_FILES = `
+perro__akita__blanco perro__akita__cafe_blanco perro__basset_hound__tricolor perro__beagle__tricolor perro__border_collie__cafe_blanco perro__border_collie__negro_blanco perro__boxer__cafe perro__bulldog_frances__atigrado perro__bulldog_frances__beige perro__bulldog_frances__negro perro__bulldog_ingles__blanco perro__bulldog_ingles__cafe perro__chihuahua__blanco perro__chihuahua__cafe perro__chihuahua__miel perro__chihuahua__negro perro__chow_chow__cafe perro__chow_chow__negro perro__cocker_spaniel__dorado perro__corgi__cafe_blanco perro__dalmata__blanco_negro perro__doberman__cafe_fuego perro__doberman__negro_fuego perro__golden_retriever__dorado perro__gran_danes__cafe perro__gran_danes__negro perro__husky_siberiano__gris_blanco perro__husky_siberiano__negro_blanco perro__labrador__amarillo perro__labrador__chocolate perro__labrador__dorado perro__labrador__negro perro__maltes__blanco perro__pastor_aleman__negro perro__pastor_aleman__negro_cafe perro__pastor_belga__cafe_negro perro__pitbull__blanco perro__pitbull__cafe perro__pitbull__gris perro__pitbull__negro perro__pomerania__naranja perro__poodle__blanco perro__poodle__cafe perro__pug__beige perro__pug__negro perro__rottweiler__negro_fuego perro__salchicha__cafe perro__salchicha__negro_fuego perro__samoyedo__blanco perro__schnauzer_miniatura__gris perro__schnauzer_miniatura__negro perro__shih_tzu__blanco_cafe perro__weimaraner__gris perro__xoloitzcuintli__negro perro__yorkshire_terrier__gris_dorado
+gato__bengala__dorado gato__blanco_negro gato__britanico__gris gato__cafe gato__calico_tricolor gato__gris_atigrado gato__maine_coon__cafe gato__naranja_atigrado gato__negro gato__persa__blanco gato__persa__gris gato__persa__naranja gato__ragdoll__blanco_cafe gato__siames__crema_cafe gato__siames__gris gato__sphynx__gris gato__sphynx__rosa
+conejo__blanco conejo__blanco_negro conejo__cafe conejo__cafe_blanco conejo__gris conejo__lop_cafe conejo__naranja conejo__negro
+cuyo__blanco cuyo__cafe_blanco cuyo__negro cuyo__tricolor
+hamster__blanco hamster__dorado rata__blanca chinchilla__gris
+periquito__amarillo periquito__australiano__azul periquito__australiano__verde agapornis__azul agapornis__verde cacatua__blanca canario__amarillo canario__naranja guacamaya__roja loro__verde ninfa__amarilla ninfa__gris
+pez__betta__rojo pez__betta_azul pez__dorado__blanco pez__dorado__naranja guppy__naranja
+tortuga__cafe tortuga__orejas_rojas__verde tortuga__verde ajolote__negro ajolote__rosa iguana__verde gecko__leopardo__amarillo camaleon__verde serpiente__maiz__naranja pato__blanco gallina__blanca huron__blanco huron__cafe_blanco erizo__blanco erizo__cafe_blanco
+`.trim().split(/\s+/).map(file => file + '.png');
+
+const ANIMAL_LABELS = {
+  akita:'Akita', basset_hound:'Basset Hound', beagle:'Beagle', border_collie:'Border Collie', boxer:'Bóxer',
+  bulldog_frances:'Bulldog francés', bulldog_ingles:'Bulldog inglés', chihuahua:'Chihuahua', chow_chow:'Chow Chow',
+  cocker_spaniel:'Cocker Spaniel', corgi:'Corgi', dalmata:'Dálmata', doberman:'Dóberman', golden_retriever:'Golden Retriever',
+  gran_danes:'Gran danés', husky_siberiano:'Husky siberiano', labrador:'Labrador', maltes:'Maltés', pastor_aleman:'Pastor alemán',
+  pastor_belga:'Pastor belga', pitbull:'Pitbull', pomerania:'Pomerania', poodle:'Poodle', pug:'Pug', rottweiler:'Rottweiler',
+  salchicha:'Salchicha', samoyedo:'Samoyedo', schnauzer_miniatura:'Schnauzer miniatura', shih_tzu:'Shih Tzu',
+  weimaraner:'Weimaraner', xoloitzcuintli:'Xoloitzcuintli', yorkshire_terrier:'Yorkshire Terrier',
+  bengala:'Bengala', britanico:'Británico', maine_coon:'Maine Coon', persa:'Persa', ragdoll:'Ragdoll', siames:'Siamés', sphynx:'Sphynx',
+  australiano:'Australiano', orejas_rojas:'Orejas rojas', leopardo:'Leopardo', maiz:'Maíz', betta:'Betta', dorado:'Dorado', lop:'Lop'
+};
+const ANIMAL_KIND = {
+  perro:'perro', gato:'gato',
+  periquito:'ave', agapornis:'ave', cacatua:'ave', canario:'ave', guacamaya:'ave', loro:'ave', ninfa:'ave',
+  pez:'pez', guppy:'pez'
+};
+const OTHER_ANIMALS = new Set(['conejo','cuyo','hamster','rata','chinchilla','tortuga','ajolote','iguana','gecko','camaleon','serpiente','pato','gallina','huron','erizo']);
+
+function parseAnimalImage(file) {
+  const stem = file.replace(/\.png$/i, '');
+  const p = stem.split('__');
+  const animal = p[0];
+  let breed = '', color = '';
+  if (p.length >= 3) { breed = p[1]; color = p.slice(2).join('_'); }
+  else {
+    const tail = p[1] || '';
+    if (animal === 'pez' && tail.startsWith('betta_')) { breed = 'betta'; color = tail.slice(6); }
+    else color = tail;
+  }
+  const category = ANIMAL_KIND[animal] || (animal === 'perro' || animal === 'gato' ? animal : OTHER_ANIMALS.has(animal) ? 'otro' : 'otro');
+  return { file, animal, breed, color, category, image: '/images/mascotas/' + file };
+}
+const ANIMAL_IMAGES = ANIMAL_IMAGE_FILES.map(parseAnimalImage);
+const animalLabel = key => ANIMAL_LABELS[key] || key.replace(/_/g,' ').replace(/\b\w/g, c => c.toUpperCase());
+function animalChoiceKey(item) { return item.animal + '|' + item.breed; }
+function animalChoicesForCategory(category) {
+  const seen = new Map();
+  ANIMAL_IMAGES.filter(x => x.category === category).forEach(x => {
+    const key = animalChoiceKey(x);
+    if (!seen.has(key)) seen.set(key, x);
+  });
+  return [...seen.values()].sort((a,b) => animalLabel(a.breed || a.animal).localeCompare(animalLabel(b.breed || b.animal),'es'));
+}
+function selectedAnimalImages() {
+  return ANIMAL_IMAGES.filter(x => state.animalKey && animalChoiceKey(x) === state.animalKey);
+}
+function animalColorLabel(slug) {
+  const labels = { cafe:'Café', cafe_blanco:'Café y blanco', cafe_fuego:'Café fuego', negro_fuego:'Negro y fuego',
+    negro_blanco:'Negro y blanco', blanco_negro:'Blanco y negro', blanco_cafe:'Blanco y café', gris_blanco:'Gris y blanco',
+    crema_cafe:'Crema y café', naranja_atigrado:'Naranja atigrado', gris_atigrado:'Gris atigrado', calico_tricolor:'Calicó tricolor',
+    tricolor:'Tricolor', amarillo:'Amarillo', azul:'Azul', verde:'Verde', rojo:'Rojo', naranja:'Naranja', dorado:'Dorado',
+    blanco:'Blanco', negro:'Negro', gris:'Gris', rosa:'Rosa', beige:'Beige', atigrado:'Atigrado', chocolate:'Chocolate',
+    miel:'Miel', amarillo:'Amarillo' };
+  return labels[slug] || slug.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+}
+function renderAnimalChoices() {
+  const category = state.species;
+  const select = $('breed');
+  const field = $('breedField');
+  if (!select || !field) return;
+  const choices = animalChoicesForCategory(category);
+  select.innerHTML = '<option value="">Selecciona…</option>' + choices.map(x => {
+    const key = animalChoiceKey(x);
+    const label = x.animal === 'perro' || x.animal === 'gato'
+      ? (x.breed ? animalLabel(x.breed) : 'Gato doméstico / sin raza')
+      : (x.breed ? animalLabel(x.animal) + ' · ' + animalLabel(x.breed) : animalLabel(x.animal));
+    return '<option value="' + esc(key) + '">' + esc(label) + '</option>';
+  }).join('') + '<option value="__custom__">No aparece en la lista</option>';
+  $('animalThumbPreview').innerHTML = '';
+  $('petColorChoices').innerHTML = '';
+  $('petColor').innerHTML = '<option value="">Primero selecciona tu compañero…</option>';
+  $('petColor').value = '';
+  state.breed = ''; state.animalKey = ''; state.animalImage = ''; state.petColor = '';
+  revealStepField('customAnimalField', false);
+  revealStepField('animalThumbPreview', false);
+}
+function updateAnimalSelection(value) {
+  const item = ANIMAL_IMAGES.find(x => animalChoiceKey(x) === value);
+  state.animalKey = item ? value : '';
+  state.animalImage = '';
+  state.petColor = '';
+  state.petColorOther = '';
+  if (item) {
+    const display = item.breed ? animalLabel(item.breed) : animalLabel(item.animal);
+    state.breed = item.breed ? animalLabel(item.breed) : '';
+    state.otherSpecies = animalLabel(item.animal);
+    const thumb = $('animalThumbPreview');
+    thumb.innerHTML = '<img src="' + item.image + '" alt="' + esc(display) + '" loading="lazy"><span>' + esc(display) + '</span>';
+    revealStepField('animalThumbPreview', true);
+    revealStepField('customAnimalField', false);
+    const colors = selectedAnimalImages();
+    $('petColor').innerHTML = '<option value="">Selecciona el color…</option>' + colors.map(x =>
+      '<option value="' + esc(x.color) + '">' + esc(animalColorLabel(x.color)) + '</option>').join('');
+    $('petColorChoices').innerHTML = colors.map(x =>
+      '<button type="button" class="animal-color-option" data-animal-image="' + esc(x.image) + '" data-animal-color="' + esc(x.color) + '">' +
+      '<img src="' + x.image + '" alt="" loading="lazy" decoding="async"><span>' + esc(animalColorLabel(x.color)) + '</span></button>').join('');
+  } else if (value === '__custom__') {
+    state.breed = 'No especificada';
+    state.otherSpecies = '';
+    $('animalThumbPreview').innerHTML = '<span class="animal-custom-note">Escribe el nombre de tu compañero.</span>';
+    revealStepField('animalThumbPreview', true);
+    revealStepField('customAnimalField', true);
+    $('customAnimalName').value = '';
+    $('petColor').innerHTML = '<option value="">Escribe el color…</option><option value="Otro">Otro</option>';
+    $('petColorChoices').innerHTML = '';
+  }
+  if (!item && value !== '__custom__') { state.breed = ''; state.otherSpecies = ''; $('animalThumbPreview').innerHTML = ''; revealStepField('animalThumbPreview', false); }
+  $('petColorOther').style.display = 'none';
+  state.weight = ''; state.weightConfirmed = false; state.urnId = null;
+  $('weightRange').value = '';
+  autoWeight();
+}
+function selectAnimalColor(image, color) {
+  state.animalImage = image;
+  state.petColor = color;
+  state.petColorOther = '';
+  $('petColor').value = color;
+  $('petColorOther').value = '';
+  $('petColorOther').style.display = 'none';
+  $('petColorChoices').querySelectorAll('.animal-color-option').forEach(b => b.classList.toggle('selected', b.dataset.animalImage === image));
+  updatePetFlow();
+  refreshRemisionPreview();
+}
+
 
 let workerMode = false, logoTaps = 0, workerUnlockArmed = false, workerUnlockTimer = null;
 const WORKER_UNLOCK_WINDOW = 3000;
-let state = { extraQuantities: {}, service: null, species: '', otherSpecies: '', breed: '', weight: '', weightConfirmed: false, urnId: null, plus: false, huella: false, cert: false, plusQty: 0, huellaQty: 0, certQty: 0, petColor: '', petColorOther: '', color: '', frame: '', paymentStatus: 'No pagado', paymentOther: '' };
+let state = { extraQuantities: {}, service: null, species: '', otherSpecies: '', breed: '', animalKey: '', animalImage: '', weight: '', weightConfirmed: false, urnId: null, plus: false, huella: false, cert: false, plusQty: 0, huellaQty: 0, certQty: 0, petColor: '', petColorOther: '', color: 'Plateado', frame: 'Plateado', frameIcons: [], frameIconColor: 'Negro', plusMessage: '', vinylExtraColor: 'Plateado', vinylExtraMessage: '', additionalNote: '', discountAmount: 0, discountReason: '', paymentStatus: 'No pagado', paymentOther: '' };
 
 const $ = id => document.getElementById(id);
 const val = id => (($(id)?.value || '').trim() || '—');
@@ -97,7 +253,7 @@ function cardKey(e, fn) { if (e.key === 'Enter' || e.key === ' ') { e.preventDef
 /* ---------- Urnas ---------- */
 let urnsDirty = true;
 function hasValidUrn() { const u = getUrn(state.urnId); return !!(u && !u.soldOut && state.weight && u.prices[state.weight]); }
-function hasValidSelection() { return !!state.weightConfirmed && (isCom() ? !!(state.weight && comPrice()[state.weight]) : hasValidUrn()); }
+function hasValidSelection() { return !!state.weightConfirmed && hasPetColor() && (isCom() ? !!(state.weight && comPrice()[state.weight]) : hasValidUrn()); }
 function syncUrnControls() { $('next2').disabled = !hasValidSelection(); updateTotal(); }
 
 function buildUrnCards() {
@@ -160,7 +316,7 @@ function selectUrn(id) {
 /* ---------- Servicio comunitario: sin urna ---------- */
 function applyServiceUI() {
   const com = isCom();
-  $('urnPickerWrap').style.display = (com || !state.weight) ? 'none' : '';
+  $('urnPickerWrap').style.display = (com || !state.weightConfirmed) ? 'none' : '';
   const note = $('comNote');
   if (com) {
     const p = state.weight && comPrice()[state.weight];
@@ -172,17 +328,31 @@ function applyServiceUI() {
 }
 
 function revealStepField(id, visible) { const el = $(id); if (!el) return; el.style.display = visible ? '' : 'none'; if (visible) el.classList.add('step-reveal'); else el.classList.remove('step-reveal'); }
+function hasPetColor() {
+  return !!state.petColor && (state.petColor !== 'Otro' || !!state.petColorOther.trim()) && (state.petColor !== 'Otro' ? !!state.animalImage : true);
+}
 function updatePetFlow() {
-  const ready = state.species === 'otro' ? !!state.otherSpecies.trim() : !!state.breed;
-  revealStepField('breedField', state.species === 'perro'); revealStepField('catBreedField', state.species === 'gato'); revealStepField('otherSpeciesField', state.species === 'otro');
-  revealStepField('weightField', !!state.species && ready);
-  revealStepField('manualWeightAction', !!(breedSize[state.breed] || catSize[state.breed]));
-  revealStepField('confirmWeightBtn', !!state.weight && !!state.species && ready && !state.weightConfirmed);
-  revealStepField('urnPickerWrap', !isCom() && !!state.weightConfirmed && !!state.species && ready);
+  const ready = state.animalKey ? true : state.breed === 'No especificada' ? !!(state.otherSpecies || '').trim() : state.species === 'otro' ? !!(state.otherSpecies || '').trim() : !!state.breed;
+  const colorReady = ready && !!state.species;
+  revealStepField('breedField', !!state.species);
+  revealStepField('catBreedField', false);
+  revealStepField('otherSpeciesField', false);
+  revealStepField('petColorField', colorReady);
+  revealStepField('weightField', colorReady && hasPetColor());
+  revealStepField('manualWeightAction', colorReady && hasPetColor());
+  const weightHint = $('manualWeightAction')?.querySelector('small');
+  if (weightHint) weightHint.textContent = 'Peso adulto orientativo para ' + (state.breed || state.otherSpecies || speciesLabel()) + ': ' + recommendedWeightText() + '. Sugerencia de tamaño para la urna: ' + (SIZE_LABEL[state.weight] || SIZE_LABEL.chico) + '. Confirma el peso real si lo conoces.';
+  revealStepField('confirmWeightBtn', colorReady && hasPetColor() && !!state.weight && !state.weightConfirmed);
+  revealStepField('urnPickerWrap', !isCom() && colorReady && hasPetColor() && !!state.weightConfirmed);
+  syncUrnControls();
+}
+function recommendedWeightSize() {
+  return breedSize[state.breed] || catSize[state.breed] || otherAnimalWeight[state.otherSpecies] || speciesWeight[state.species] || 'chico';
 }
 function autoWeight() {
-  const s = state.species === 'perro' ? breedSize[state.breed] : state.species === 'gato' ? catSize[state.breed] : null;
-  if (s) { state.weight = s; $('weightRange').value = s; } else if (state.species !== 'otro') { state.weight = ''; $('weightRange').value = ''; }
+  const s = recommendedWeightSize();
+  if (s) { state.weight = s; $('weightRange').value = s; }
+  else { state.weight = ''; $('weightRange').value = ''; }
   state.weightConfirmed = false;
   const u = getUrn(state.urnId); if (!u || !state.weight || !u.prices[state.weight] || u.soldOut) state.urnId = null;
   updatePetFlow(); renderUrns(); applyServiceUI();
@@ -199,24 +369,90 @@ function buildExtraCards() {
       <div class="pcard-body"><p class="pcard-eyebrow">${esc(x.eyebrow)}</p><h5>${esc(x.name)}</h5><p class="pcard-desc">${esc(x.desc)}</p>
       <div class="pcard-price">+${money(x.price)} <small>MXN / unidad</small></div><button type="button" class="pcard-cta" tabindex="-1"></button><div class="extra-qty"><button type="button" data-qty-change="-1" aria-label="Quitar una unidad">−</button><output data-qty-value>0</output><button type="button" data-qty-change="1" aria-label="Agregar una unidad">+</button></div></div>`;
     localizeImg(c.querySelector('img'));
+    if (x.id === 'vinilo-personalizado') {
+      const config = document.createElement('div');
+      config.className = 'personalization-config';
+      config.dataset.vinylExtraConfig = '';
+      config.hidden = true;
+      config.innerHTML = '<h6>Personaliza el vinilo de la misma urna</h6><div class="urn-preview-shell"><img src="/images/urna-clasica.jpg" alt="Muestra de personalización de vinilo aplicada a la misma urna" loading="lazy"><svg class="urn-vinyl-art" viewBox="0 0 512 288" aria-hidden="true"><g class="urn-vinyl-mark"><text x="256" y="237" text-anchor="middle" class="urn-vinyl-name">Luna ♡</text><path d="M205 246 Q256 260 307 246" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><text x="256" y="270" text-anchor="middle" class="urn-vinyl-caption">Siempre en mi corazón</text></g></svg></div><div class="vinyl-colors" role="group" aria-label="Color del vinilo de la misma urna">' + ['Plateado','Blanco','Negro','Dorado'].map(color => '<button type="button" class="color-swatch ' + (color === state.vinylExtraColor ? 'selected' : '') + '" data-vinyl-extra-color="' + color + '" aria-pressed="' + (color === state.vinylExtraColor) + '">' + color + '</button>').join('') + '</div><div class="field vinyl-message-field"><label>Mensaje personalizado para la urna (opcional)</label><textarea data-vinyl-extra-message maxlength="25" rows="2" placeholder="Ej. Siempre en mi corazón…">' + esc(state.vinylExtraMessage) + '</textarea><small data-vinyl-extra-count>' + Array.from(state.vinylExtraMessage).length + '/25 caracteres</small></div>';
+      c.querySelector('.pcard-body').appendChild(config);
+      // Los controles internos pertenecen al formulario de personalización, no al clic de selección de la tarjeta.
+      config.addEventListener('click', e => e.stopPropagation());
+      config.addEventListener('pointerdown', e => e.stopPropagation());
+      config.querySelectorAll('[data-vinyl-extra-color]').forEach(b => b.addEventListener('click', e => {
+        e.stopPropagation();
+        state.vinylExtraColor = b.dataset.vinylExtraColor;
+        updatePersonalizationPreviews();
+        refreshExtraCards();
+      }));
+      const extraMessage = config.querySelector('[data-vinyl-extra-message]');
+      extraMessage.addEventListener('input', () => {
+        const chars = Array.from(extraMessage.value).slice(0,25);
+        state.vinylExtraMessage = chars.join('');
+        if (extraMessage.value !== state.vinylExtraMessage) extraMessage.value = state.vinylExtraMessage;
+        config.querySelector('[data-vinyl-extra-count]').textContent = chars.length + '/25 caracteres';
+        refreshRemisionPreview();
+      });
+    }
     const tog = () => toggleExtra(x.id);
-    c.onclick = e => { if (e.target.closest('[data-qty-change]')) return; tog(); };
+    c.onclick = e => { if (e.target.closest('.personalization-config,[data-qty-change],[data-vinyl-extra-color]')) return; tog(); };
     c.querySelectorAll('[data-qty-change]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); changeExtraQty(x.id, Number(b.dataset.qtyChange)); }));
-    c.onkeydown = e => { if (!e.target.closest('[data-qty-change]')) cardKey(e, tog); };
+    c.onkeydown = e => { if (!e.target.closest('.personalization-config,[data-qty-change],[data-vinyl-extra-color]')) cardKey(e, tog); };
     track.appendChild(c);
   });
-  track.scrollLeft = left; extrasDirty = false;
+  track.scrollLeft = left; extrasDirty = false; updatePersonalizationPreviews();
 }
 function extraQty(id) { return Math.max(0, Math.floor(Number(state.extraQuantities?.[id] ?? state[id + 'Qty']) || 0)); }
-function setExtraQty(id, qty) {
-  const x = getExtra(id); if (!x || x.soldOut) { if (x && x.soldOut) INV.toast('Este detalle está agotado por ahora.'); return; }
-  const max = Number.isFinite(x.stock) ? Math.max(0, x.stock) : 99;
-  const next = Math.max(0, Math.min(max, 99, Math.floor(Number(qty) || 0)));
+function showSelectionNotice(title, message, confirmText = 'Aceptar', cancelText = '') {
+  return new Promise(resolve => {
+    const dialog = document.createElement('dialog');
+    dialog.className = 'nx-choice-dialog';
+    const heading = document.createElement('h3'); heading.textContent = title;
+    const body = document.createElement('p'); body.textContent = message;
+    const actions = document.createElement('div'); actions.className = 'nx-choice-dialog-actions';
+    const closeWith = value => { if (dialog.open) dialog.close(); dialog.remove(); resolve(value); };
+    if (cancelText) {
+      const no = document.createElement('button'); no.type = 'button'; no.className = 'btn btn-outline'; no.textContent = cancelText;
+      no.addEventListener('click', () => closeWith(false)); actions.appendChild(no);
+    }
+    const yes = document.createElement('button'); yes.type = 'button'; yes.className = 'btn btn-dark'; yes.textContent = confirmText;
+    yes.addEventListener('click', () => closeWith(true)); actions.appendChild(yes);
+    dialog.append(heading, body, actions);
+    dialog.addEventListener('cancel', e => { e.preventDefault(); closeWith(false); }, { once: true });
+    dialog.addEventListener('click', e => { if (e.target === dialog) closeWith(false); });
+    document.body.appendChild(dialog);
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else { dialog.remove(); resolve(cancelText ? window.confirm(message) : (window.alert(message), true)); }
+  });
+}
+function commitExtraQty(id, next) {
   state.extraQuantities = state.extraQuantities || {}; state.extraQuantities[id] = next;
   if (['plus','huella','cert'].includes(id)) state[id + 'Qty'] = next;
   state[id] = next > 0;
-  if (id === 'plus' && !state.plus) { state.frame = ''; state.color = ''; document.querySelectorAll('[data-frame],[data-color]').forEach(y => y.classList.remove('selected')); }
-  refreshExtraCards(); updateTotal();
+  refreshExtraCards(); updatePersonalizationPreviews(); updateTotal();
+  if (id === 'plus' && next > 0) requestAnimationFrame(() => { const target = $('frameWrap') || $('colorWrap'); target?.scrollIntoView({ behavior:'smooth', block:'start' }); });
+}
+function setExtraQty(id, qty) {
+  const x = getExtra(id); if (!x || x.soldOut) { if (x && x.soldOut) INV.toast('Este detalle está agotado por ahora.'); return; }
+  const max = x.id === 'vinilo-personalizado' ? 1 : (Number.isFinite(x.stock) ? Math.max(0, x.stock) : 99);
+  const next = Math.max(0, Math.min(max, 99, Math.floor(Number(qty) || 0)));
+  if (id === 'vinilo-personalizado' && next > 0 && extraQty('plus') > 0) {
+    showSelectionNotice('Tu Paquete Plus ya incluye la personalización', 'El Paquete Plus ya contempla el vinilo premium en esta misma urna. No necesitas agregar “Personalización de vinil” por separado; así evitamos duplicar el concepto y cobrarlo dos veces.', 'Aceptar');
+    return;
+  }
+  if (id === 'plus' && next > 0 && extraQty('vinilo-personalizado') > 0) {
+    showSelectionNotice('¿Deseas mejorar al Paquete Plus?', 'La personalización de vinil que elegiste se aplica a esta misma urna. El Paquete Plus también la incluye y suma el cuadro con la fotografía de tu compañero y su marco. Si eliges “Sí”, cambiaremos tu selección actual por el Paquete Plus y retiraremos el cargo independiente de $100. Si eliges “No”, conservarás únicamente la personalización de vinil.', 'Sí, elegir Paquete Plus', 'No, conservar solo vinil').then(accepted => {
+      if (!accepted) return;
+      state.extraQuantities = state.extraQuantities || {};
+      state.extraQuantities['vinilo-personalizado'] = 0;
+      state['vinilo-personalizado'] = false;
+      state.vinylExtraColor = 'Plateado';
+      state.vinylExtraMessage = '';
+      commitExtraQty('plus', next);
+    });
+    return;
+  }
+  commitExtraQty(id, next);
 }
 function changeExtraQty(id, delta) { setExtraQty(id, extraQty(id) + delta); }
 function refreshExtraCards() {
@@ -228,6 +464,10 @@ function refreshExtraCards() {
     const out = c.querySelector('[data-qty-value]'); if (out) out.textContent = String(qty);
     c.querySelectorAll('[data-qty-change]').forEach(b => b.disabled = x.soldOut || (b.dataset.qtyChange === '-1' && qty === 0) || (b.dataset.qtyChange === '1' && Number.isFinite(x.stock) && qty >= x.stock));
     c.setAttribute('aria-pressed', qty > 0 ? 'true' : 'false');
+    const config = c.querySelector('[data-vinyl-extra-config]'); if (config) config.hidden = !(qty > 0);
+    c.querySelectorAll('[data-vinyl-extra-color]').forEach(b => { const selected = b.dataset.vinylExtraColor === state.vinylExtraColor; b.classList.toggle('selected', selected); b.setAttribute('aria-pressed', String(selected)); });
+    const extraMessage = c.querySelector('[data-vinyl-extra-message]'); if (extraMessage && extraMessage.value !== state.vinylExtraMessage) extraMessage.value = state.vinylExtraMessage;
+    const extraCount = c.querySelector('[data-vinyl-extra-count]'); if (extraCount) extraCount.textContent = Array.from(state.vinylExtraMessage).length + '/25 caracteres';
   });
   $('frameWrap').style.display = state.plus ? 'block' : 'none'; $('colorWrap').style.display = state.plus ? 'block' : 'none';
 }
@@ -245,11 +485,94 @@ function calcBase() {
   return (u && u.prices[state.weight]) || 0;
 }
 function extraPrice(id) { return getExtra(id).price; }
-function total() { return calcBase() + (isCom() ? 0 : INV.extras().reduce((sum, x) => sum + extraQty(x.id) * x.price, 0)); }
+function subtotal() { return calcBase() + (isCom() ? 0 : INV.extras().reduce((sum, x) => sum + extraQty(x.id) * x.price, 0)); }
+function appliedDiscount() { return workerMode ? Math.min(subtotal(), Math.max(0, Number(state.discountAmount) || 0)) : 0; }
+function total() { return Math.max(0, subtotal() - appliedDiscount()); }
 function updateTotal() { $('runningTotal3').textContent = 'Total: ' + money(total()) + ' MXN'; updatePayNote(); }
 function extrasList() {
   if (isCom()) return [];
-  return [...INV.extras().filter(x => extraQty(x.id) > 0).map(x => `${extraQty(x.id)}x ${x.name} (+${money(extraQty(x.id) * x.price)} MXN)`), state.plus && state.frame ? `Marco: ${state.frame}` : null, state.plus && state.color ? `Vinilo: ${state.color}` : null].filter(Boolean);
+  return [...INV.extras().filter(x => extraQty(x.id) > 0).map(x => `${extraQty(x.id)}x ${x.name} (+${money(extraQty(x.id) * x.price)} MXN)`), state.plus ? `Color del marco incluido: ${state.frame}` : null, state.plus && state.frameIcons.length ? `Iconos del marco: ${state.frameIcons.map(id => FRAME_ICON_OPTIONS.find(x => x.id === id)?.label || id).join(", ")}` : null, state.plus && state.frameIcons.length ? `Color de los iconos: ${state.frameIconColor}` : null, state.plus ? `Vinilo premium de la urna incluida: ${state.color}` : null, state.plus && state.plusMessage.trim() ? `Mensaje de la urna Plus: ${state.plusMessage.trim()}` : null, extraQty('vinilo-personalizado') > 0 ? `Color del vinilo de la urna: ${state.vinylExtraColor}` : null, extraQty('vinilo-personalizado') > 0 && state.vinylExtraMessage.trim() ? `Mensaje personalizado de la urna: ${state.vinylExtraMessage.trim()}` : null].filter(Boolean);
+}
+function colorHex(color) { return ({ Plateado: '#aeb4bd', Blanco: '#f7f5ef', Negro: '#171719', Dorado: '#c69a45' })[color] || '#aeb4bd'; }
+const FRAME_ICON_OPTIONS = [
+  ['perro','Perro'],['gato','Gato'],['conejo','Conejo'],['tortuga','Tortuga'],
+  ['pato','Pato'],['pajaro','Pájaro'],['pez','Pez'],['pollito','Pollito'],
+  ['huella','Huella'],['planta','Planta'],['rosa','Rosa'],['girasol','Girasol'],
+  ['hueso','Hueso'],['pelota','Pelota'],['moño','Moño'],['osito','Osito'],
+  ['corazon','Corazón'],['collar','Collar'],['plato','Plato'],['casita','Casita']
+].map(([id,label]) => ({id,label}));
+
+// Dibujos vectoriales internos (viewBox común 0 0 100 100): no dependen de sprites externos,
+// símbolos incompletos ni referencias <use> que algunos navegadores móviles recortan.
+const FRAME_ICON_SVGS = {
+  perro:'<path d="M14 43 8 36 8 28 18 32 29 34 43 31 53 23 62 17 70 20 74 28 84 29 94 35 91 43 80 46 76 56 69 62 65 78 69 88 60 90 54 84 54 67 42 66 35 62 29 69 24 84 27 90 17 90 13 84 16 68 20 55 18 48Z"/><path d="M66 18 72 8 78 20Z"/>',
+  gato:'<path d="M24 91Q14 84 16 68Q17 54 27 43L25 12 43 28 58 25 77 8 76 39Q88 52 84 69Q82 84 69 91H43Q31 91 24 91Z"/><path d="M18 72Q3 70 8 52Q13 39 25 43Q35 47 27 56Q19 61 18 72Z"/>',
+  conejo:'<path d="M30 42Q21 19 27 8Q32 3 38 13L49 39Q57 34 68 39Q87 45 89 64Q91 83 73 90H39Q18 87 13 70Q9 54 30 42Z"/><path d="M50 37Q42 10 53 5Q62 3 65 17L68 39Z"/>',
+  tortuga:'<ellipse cx="50" cy="55" rx="31" ry="27"/><circle cx="50" cy="16" r="10"/><path d="M23 37 9 28 6 35 18 48ZM77 37 91 28 94 35 82 48ZM27 75 15 88 23 94 39 82ZM73 75 85 88 77 94 61 82Z"/>',
+  pato:'<path d="M12 60Q22 48 42 49Q48 35 44 25Q42 11 57 10Q72 10 72 27Q72 37 65 44Q80 45 88 55L98 59 87 66 73 64Q67 84 46 88Q21 92 12 76L5 68Z"/>',
+  pajaro:'<path d="M12 67Q24 50 43 34Q54 18 69 21Q84 24 85 40Q85 55 72 63Q60 72 42 68L28 88 22 88 27 68Z"/><path d="M79 31 96 37 80 42Z"/><path d="M45 68 40 88 48 88 54 70Z"/>',
+  pez:'<path d="M8 50Q27 19 61 30Q74 34 83 43L97 31 95 50 97 69 83 57Q72 67 60 71Q27 81 8 50Z"/><circle cx="67" cy="45" r="4" fill="#fff"/>',
+  pollito:'<circle cx="51" cy="54" r="32"/><circle cx="45" cy="20" r="16"/><path d="M59 18 76 24 60 31Z"/><path d="M19 82 10 93 38 91 44 79ZM61 79 67 92 91 93 78 80Z"/>',
+  huella:'<ellipse cx="50" cy="68" rx="24" ry="20"/><ellipse cx="20" cy="37" rx="10" ry="15" transform="rotate(-24 20 37)"/><ellipse cx="42" cy="23" rx="10" ry="15"/><ellipse cx="65" cy="23" rx="10" ry="15"/><ellipse cx="83" cy="39" rx="10" ry="15" transform="rotate(24 83 39)"/>',
+  planta:'<path d="M47 91H55V52Q70 29 85 31Q83 51 57 60V70Q75 49 93 53Q88 76 57 79V91Z"/><path d="M47 63Q25 48 9 53Q14 76 47 79V91H55V49Q42 13 25 8Q22 35 47 55Z"/>',
+  rosa:'<path d="M48 43Q28 37 32 22Q36 8 50 16Q58 2 71 13Q85 25 66 40Q57 48 48 43Z"/><path d="M49 43H56V91H49Z"/><path d="M51 67Q29 49 17 58Q25 79 51 76ZM55 79Q73 57 88 65Q80 86 55 88Z"/>',
+  girasol:'<g><ellipse cx="50" cy="17" rx="8" ry="13"/><ellipse cx="50" cy="83" rx="8" ry="13"/><ellipse cx="17" cy="50" rx="13" ry="8"/><ellipse cx="83" cy="50" rx="13" ry="8"/><ellipse cx="25" cy="25" rx="8" ry="13" transform="rotate(-45 25 25)"/><ellipse cx="75" cy="25" rx="8" ry="13" transform="rotate(45 75 25)"/><ellipse cx="25" cy="75" rx="8" ry="13" transform="rotate(45 25 75)"/><ellipse cx="75" cy="75" rx="8" ry="13" transform="rotate(-45 75 75)"/><circle cx="50" cy="50" r="23"/></g><path d="M47 72H53V97H47Z"/>',
+  hueso:'<path d="M27 31Q15 31 12 21Q8 8 20 5Q29 3 35 14H65Q71 3 81 5Q94 8 88 21Q85 31 73 31V69Q85 69 88 79Q94 92 81 95Q71 97 65 86H35Q29 97 19 95Q6 92 12 79Q15 69 27 69Z"/>',
+  pelota:'<circle cx="50" cy="50" r="43"/><path d="M41 31 59 31 66 48 50 60 34 48Z" fill="#fff"/><path d="M50 7 59 17 59 31H41V17ZM8 35 22 31 34 48 26 65 12 65ZM92 35 78 31 66 48 74 65 88 65ZM26 65 34 48 50 60 50 82 38 91 22 79ZM74 65 66 48 50 60 50 82 62 91 78 79Z" fill="none" stroke="#fff" stroke-width="5"/>',
+  moño:'<path d="M45 42Q21 17 8 26Q1 38 17 55L43 60 32 94 49 76 57 76 69 94 59 60 84 55Q100 38 91 26Q77 17 55 42Z"/><rect x="39" y="37" width="22" height="29" rx="7" fill="#fff"/>',
+  osito:'<circle cx="25" cy="20" r="15"/><circle cx="75" cy="20" r="15"/><circle cx="50" cy="40" r="29"/><ellipse cx="50" cy="76" rx="25" ry="20"/><ellipse cx="17" cy="73" rx="12" ry="18" transform="rotate(28 17 73)"/><ellipse cx="83" cy="73" rx="12" ry="18" transform="rotate(-28 83 73)"/><ellipse cx="31" cy="93" rx="17" ry="8"/><ellipse cx="69" cy="93" rx="17" ry="8"/>',
+  corazon:'<path d="M50 88 14 54Q2 42 14 23Q27 7 43 19L50 26 57 19Q73 7 86 23Q98 42 86 54Z"/>',
+  collar:'<path d="M12 23Q50 47 88 23L82 40Q50 61 18 40Z"/><rect x="42" y="37" width="16" height="18" rx="3"/><circle cx="50" cy="65" r="7"/>',
+  plato:'<path d="M12 45Q50 57 88 45L80 79Q50 91 20 79Z"/><ellipse cx="50" cy="44" rx="39" ry="12"/><path d="M21 41Q30 24 48 31Q64 20 79 39Q68 49 50 45Q31 51 21 41Z"/>',
+  casita:'<path d="M7 46 50 8 93 46 86 54 50 22 14 54Z"/><path d="M20 48H80V92H58V66H42V92H20Z"/><path d="M67 15H80V35H67Z"/>'
+};
+function renderFrameIconPicker() {
+  const picker = $('frameIconPicker'); if (!picker) return;
+  picker.innerHTML = FRAME_ICON_OPTIONS.map(icon => `<button type="button" class="frame-icon-option ${state.frameIcons.includes(icon.id)?'selected':''}" data-frame-icon="${icon.id}" aria-pressed="${state.frameIcons.includes(icon.id)}" aria-label="${icon.label}" title="${icon.label}"><svg viewBox="0 0 100 100" role="img" aria-hidden="true" style="color:#26364a">${FRAME_ICON_SVGS[icon.id]}</svg><span>${icon.label}</span></button>`).join('');
+  const colors = $('frameIconColorRow');
+  if (colors) colors.querySelectorAll('[data-frame-icon-color]').forEach(b => {
+    const same = b.dataset.frameIconColor === state.frame;
+    const selected = b.dataset.frameIconColor === state.frameIconColor;
+    b.disabled = same; b.classList.toggle('selected',selected); b.classList.toggle('unavailable',same);
+    b.setAttribute('aria-pressed',String(selected)); b.setAttribute('aria-disabled',String(same));
+  });
+}
+function updatePersonalizationPreviews() {
+  const frameShell = $('plusFramePreviewShell');
+  const framePalette = {
+    Plateado: ['#f4f6f8','#b9c0c9','#68717c'],
+    Blanco: ['#ffffff','#f1eee7','#c8c3b9'],
+    Negro: ['#777b82','#292c32','#090a0d'],
+    Dorado: ['#ffe4a0','#c99a43','#80521b']
+  };
+  if (frameShell) {
+    const tones = framePalette[state.frame] || framePalette.Plateado;
+    frameShell.style.setProperty('--frame-light', tones[0]);
+    frameShell.style.setProperty('--frame-mid', tones[1]);
+    frameShell.style.setProperty('--frame-dark', tones[2]);
+  }
+  const vinylPalette = {Plateado:'#aeb4bd',Blanco:'#e9e6df',Negro:'#171719',Dorado:'#c69a45'};
+  document.querySelectorAll('.urn-preview-shell').forEach(shell => {
+    const isExtra = !!shell.closest('[data-vinyl-extra-config]');
+    shell.style.setProperty('--vinyl-color', vinylPalette[isExtra ? state.vinylExtraColor : state.color] || vinylPalette.Plateado);
+  });
+  const frameGroup = $('frameDecorations');
+  if (frameGroup) {
+    const layouts = {
+      1: [{x:190,y:8}],
+      2: [{x:22,y:230},{x:358,y:230}],
+      3: [{x:190,y:8},{x:358,y:230},{x:190,y:472}]
+    };
+    const slots = layouts[state.frameIcons.length] || [];
+    frameGroup.innerHTML = state.frameIcons.map((id,i) => {
+      const p = slots[i];
+      return p ? `<g transform="translate(${p.x} ${p.y}) scale(.40)" fill="${colorHex(state.frameIconColor)}">${FRAME_ICON_SVGS[id]||''}</g>` : '';
+    }).join('');
+  }
+  document.querySelectorAll('[data-frame-color]').forEach(b => { const on=b.dataset.frameColor===state.frame;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on)); });
+  document.querySelectorAll('[data-color]').forEach(b => { const on=b.dataset.color===state.color;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on)); });
+  document.querySelectorAll('[data-vinyl-extra-color]').forEach(b => { const on=b.dataset.vinylExtraColor===state.vinylExtraColor;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on)); });
+  renderFrameIconPicker();
 }
 function updatePriceLabels() {
   const all = getUrns().filter(u => !u.soldOut).flatMap(u => Object.values(u.prices));
@@ -277,8 +600,8 @@ function updatePayNote() {
 }
 
 /* ---------- Mensajes de WhatsApp ---------- */
-function speciesLabel() { return state.species === 'otro' ? (state.otherSpecies || 'Otro') : state.species ? state.species.charAt(0).toUpperCase() + state.species.slice(1) : '—'; }
-function petColorLabel() { return state.petColor === 'Otro' ? (state.petColorOther.trim() || 'Otro') : (state.petColor || '—'); }
+function speciesLabel() { return ['ave','pez','otro'].includes(state.species) ? (state.otherSpecies || (state.species === 'ave' ? 'Ave' : state.species === 'pez' ? 'Pez' : 'Otro')) : state.species ? state.species.charAt(0).toUpperCase() + state.species.slice(1) : '—'; }
+function petColorLabel() { return state.petColor === 'Otro' ? (state.petColorOther.trim() || 'Otro') : state.petColor ? animalColorLabel(state.petColor) : '—'; }
 function fmtDate() { const v = $('petDate')?.value; return v ? CERT.formatDate(v) : '—'; }
 function mapsLink(a) { return a && a !== '—' ? 'https://maps.google.com/?q=' + encodeURIComponent(a) : ''; }
 function normalizePhone(raw) {
@@ -294,7 +617,10 @@ function buildMessage(audience) {
   const urn = getUrn(state.urnId);
   const serviceName = isCom() ? 'Cremación Comunitaria' : 'Cremación Individual';
   const ex = extrasList();
-  const breedTxt = state.breed ? ' / ' + state.breed : '';
+  const breedTxt = state.breed && state.breed !== 'No especificada' ? ' / ' + state.breed : '';
+  const discount = appliedDiscount();
+  const discountLines = discount > 0 ? [`*Descuento:* -${money(discount)} MXN${state.discountReason.trim() ? ' · ' + state.discountReason.trim() : ''}`] : [];
+  const noteLines = state.additionalNote.trim() ? [`*Nota adicional:* ${state.additionalNote.trim()}`] : [];
 
   if (audience === 'grupo') {
     const p = paymentInfo();
@@ -316,6 +642,8 @@ function buildMessage(audience) {
       `*Edad:* ${val('petAge')}`,
       `*Fecha de defunción:* ${fmtDate()}`,
       `*Frase:* ${val('farewellPhrase')}`,
+      ...noteLines,
+      ...discountLines,
       '',
       '*CLIENTE*',
       `*Propietario:* ${val('ownerName')}`,
@@ -341,14 +669,14 @@ function buildMessage(audience) {
 *Edad:* ${val('petAge')}
 ${isCom() ? '' : `*Urna:* ${urn?.name || '—'}\n`}*Tamaño / peso:* ${SIZE_LABEL[state.weight] || '—'}
 *Adicionales:* ${ex.join(', ') || 'Ninguno'}
-*Total estimado:* ${money(total())} MXN
+${discountLines.join('\n')}${discountLines.length ? '\n' : ''}*Total estimado:* ${money(total())} MXN
 
 *DATOS DEL CLIENTE*
 *Propietario:* ${val('ownerName')}
 *Teléfono:* ${val('ownerPhone')}
 *Dirección:* ${val('ownerAddress')}
 *Fecha de defunción:* ${fmtDate()}
-*Frase:* ${val('farewellPhrase')}`;
+*Frase:* ${val('farewellPhrase')}${noteLines.length ? '\n' + noteLines.join('\n') : ''}`;
 
   if (audience === 'recibo') { // trabajador → cliente: incluye su estado de pago
     const p = paymentInfo();
@@ -363,13 +691,59 @@ ${isCom() ? '' : `*Urna:* ${urn?.name || '—'}\n`}*Tamaño / peso:* ${SIZE_LABE
 /* ---------- Resumen ---------- */
 function line(a, b) { return `<div class="summary-line"><span>${a}</span><b>${esc(b)}</b></div>`; }
 function renderSummary() {
-  const urn = getUrn(state.urnId);
-  $('summaryBox').innerHTML = `<div class="summary-box"><h4>Resumen de tu solicitud</h4>${line('Servicio', isCom() ? 'Cremación Comunitaria' : 'Cremación Individual')}${line('Mascota', val('petName'))}${line('Especie / raza', speciesLabel() + (state.breed ? ' / ' + state.breed : ''))}${line('Color', petColorLabel())}${line('Tamaño / peso', SIZE_LABEL[state.weight] || '—')}${isCom() ? '' : line('Urna', urn?.name || '—')}${extrasList().map(x => line('Adicional', x)).join('')}${line('Propietario', val('ownerName'))}${line('Teléfono', val('ownerPhone'))}${line('Dirección', val('ownerAddress'))}${workerMode ? line('Pago', paymentLabel()) + line('Saldo pendiente', money(paymentInfo().balance) + ' MXN') : ''}<div class="summary-total"><span>Total estimado</span><span>${money(total())} MXN</span></div></div>`;
+  const urn = getUrn(state.urnId), plus = getExtra('plus'), vinyl = getExtra('vinilo-personalizado');
+  const colorSelect = (field, label, selected) => `<div class="summary-line summary-edit-line"><span>${label}</span><select data-summary-field="${field}" aria-label="${label}">${['Plateado','Blanco','Negro','Dorado'].map(c => `<option value="${c}" ${c===selected?'selected':''}>${c}</option>`).join('')}</select></div>`;
+  const editLine = (field, label, type='text') => `<div class="summary-line summary-edit-line"><span>${label}</span><input data-summary-field="${field}" type="${type}" value="${esc($(field)?.value||'')}" aria-label="${label}" ${type==='tel'?'inputmode="tel"':''}></div>`;
+  const plusLines = state.plus ? line('Paquete Plus', (plus?.name || 'Paquete Plus') + ' (+' + money((plus?.price || 0) * extraQty('plus')) + ' MXN)') + line('Cuadro con fotografía y marco', 'Incluido') + colorSelect('frame','Color del marco',state.frame) + line('Iconos elegidos para el marco',state.frameIcons.map(id => FRAME_ICON_OPTIONS.find(x=>x.id===id)?.label || id).join(', ') || 'Sin iconos') + line('Color de los iconos',state.frameIcons.length ? state.frameIconColor : '—') + colorSelect('color','Vinilo premium de la urna',state.color) + '<div class="summary-edit-message"><label for="summaryPlusMessage">Mensaje personalizado de la urna (máximo 25 caracteres)</label><textarea id="summaryPlusMessage" data-summary-field="plusMessage" maxlength="25" rows="2">' + esc(state.plusMessage) + '</textarea><small><span id="summaryPlusCount">' + Array.from(state.plusMessage).length + '</span>/25 caracteres</small></div>' : '';
+  const vinylLines = extraQty('vinilo-personalizado') > 0 ? line('Personalización de vinil en la misma urna', (vinyl?.name || 'Personalización de vinil') + ' (+' + money((vinyl?.price || 100) * extraQty('vinilo-personalizado')) + ' MXN)') + colorSelect('vinylExtraColor','Color del vinilo de la urna',state.vinylExtraColor) + '<div class="summary-edit-message"><label>Mensaje personalizado de la urna (máximo 25 caracteres)</label><textarea data-summary-field="vinylExtraMessage" maxlength="25" rows="2">' + esc(state.vinylExtraMessage) + '</textarea><small><span id="summaryExtraMessageCount">' + Array.from(state.vinylExtraMessage).length + '</span>/25 caracteres</small></div>' : '';
+  const otherExtras = INV.extras().filter(x => !['plus','vinilo-personalizado'].includes(x.id) && extraQty(x.id) > 0).map(x => line('Complemento', `${extraQty(x.id)}x ${x.name} (+${money(extraQty(x.id) * x.price)} MXN)`)).join('');
+  const discountLines = workerMode ? '<div class="summary-edit-message"><label>Descuento (solo Modo Trabajador)</label><div style="display:grid;grid-template-columns:minmax(110px,140px) 1fr;gap:8px"><input data-summary-field="discountAmount" type="number" min="0" step="1" max="' + subtotal() + '" value="' + (Number(state.discountAmount)||0) + '" placeholder="Cantidad en MXN" aria-label="Cantidad del descuento"><input data-summary-field="discountReason" type="text" maxlength="120" value="' + esc(state.discountReason) + '" placeholder="Motivo del descuento" aria-label="Motivo del descuento"></div></div><div id="summaryDiscountApplied">' + (appliedDiscount()>0 ? line('Descuento aplicado', '-' + money(appliedDiscount()) + (state.discountReason.trim() ? ' · ' + state.discountReason.trim() : '')) : '') + '</div>' : '';
+  const additionalNoteLine = '<div class="summary-edit-message"><label for="summaryAdditionalNote">Nota adicional del pedido (opcional)</label><textarea id="summaryAdditionalNote" data-summary-field="additionalNote" maxlength="400" rows="3" placeholder="Escribe aquí alguna indicación adicional…">' + esc(state.additionalNote) + '</textarea><small>' + Array.from(state.additionalNote).length + '/400 caracteres</small></div>';
+  $('summaryBox').innerHTML = `<div class="summary-box"><h4>Resumen de tu solicitud</h4>${line('Servicio', isCom() ? 'Cremación Comunitaria' : 'Cremación Individual')}${editLine('petName','Mascota')}${line('Especie / raza', speciesLabel() + (state.breed ? ' / ' + state.breed : ''))}${line('Color', petColorLabel())}${line('Tamaño / peso', SIZE_LABEL[state.weight] || '—')}${isCom() ? '' : line('Urna', urn?.name || '—')}${plusLines}${vinylLines}${otherExtras}${additionalNoteLine}${discountLines}${editLine('ownerName','Propietario')}${editLine('ownerPhone','Teléfono del cliente','tel')}${editLine('ownerAddress','Dirección')}${workerMode ? line('Pago', paymentLabel()) + line('Saldo pendiente', money(paymentInfo().balance) + ' MXN') : ''}<div class="summary-total"><span>Total estimado</span><span>${money(total())} MXN</span></div></div>`;
+  $('summaryBox').querySelectorAll('[data-summary-field]').forEach(control => {
+    const update = () => {
+      const field = control.dataset.summaryField, value = control.value;
+      if (field === 'plusMessage' || field === 'vinylExtraMessage') {
+        const chars = typeof Intl !== 'undefined' && Intl.Segmenter ? Array.from(new Intl.Segmenter('es',{granularity:'grapheme'}).segment(value),part=>part.segment).slice(0,25) : Array.from(value).slice(0,25);
+        const limited = chars.join('');
+        state[field] = limited;
+        if (control.value !== limited) control.value = limited;
+        const original = field === 'plusMessage' ? $('plusMessage') : document.querySelector('[data-vinyl-extra-message]');
+        if (original) original.value = limited;
+        const count = $(field === 'plusMessage' ? 'summaryPlusCount' : 'summaryExtraMessageCount'); if (count) count.textContent = String(chars.length);
+        const originalCount = field === 'plusMessage' ? $('plusMessageCount') : document.querySelector('[data-vinyl-extra-count]');
+        if (originalCount) originalCount.textContent = chars.length + '/25 caracteres';
+      } else if (field === 'additionalNote') {
+        state.additionalNote = value.slice(0,400);
+        const count = control.parentElement.querySelector('small'); if (count) count.textContent = Array.from(state.additionalNote).length + '/400 caracteres';
+      } else if (field === 'discountAmount') {
+        state.discountAmount = Math.max(0, Math.min(subtotal(), Number(value) || 0));
+        if (Number(control.value) !== state.discountAmount) control.value = String(state.discountAmount);
+        const applied = $('summaryDiscountApplied'); if (applied) applied.innerHTML = appliedDiscount()>0 ? line('Descuento aplicado', '-' + money(appliedDiscount()) + (state.discountReason.trim() ? ' · ' + state.discountReason.trim() : '')) : '';
+        const maxLabel = control; maxLabel.max = String(subtotal());
+      } else if (field === 'discountReason') {
+        state.discountReason = value.slice(0,120);
+        const applied = $('summaryDiscountApplied'); if (applied) applied.innerHTML = appliedDiscount()>0 ? line('Descuento aplicado', '-' + money(appliedDiscount()) + (state.discountReason.trim() ? ' · ' + state.discountReason.trim() : '')) : '';
+      } else if (['petName','ownerName','ownerPhone','ownerAddress'].includes(field)) {
+        const original = $(field);
+        if (original) original.value = field === 'ownerPhone' ? value.replace(/[^0-9+()\s-]/g,'').slice(0,20) : value.slice(0,field==='ownerAddress'?240:80);
+        control.value = original ? original.value : value;
+      } else {
+        state[field] = value;
+        updatePersonalizationPreviews();
+      }
+      updateTotal();
+      const summaryTotal = $('summaryBox').querySelector('.summary-total span:last-child'); if (summaryTotal) summaryTotal.textContent = money(total()) + ' MXN';
+      $('sendWa').href = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(buildMessage('cliente'));
+      refreshRemisionPreview();
+    };
+    control.addEventListener(control.tagName === 'SELECT' ? 'change' : 'input', update);
+  });
   $('sendWa').href = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(buildMessage('cliente'));
 }
 function requiredOk() {
   const ids = ['petName', 'petAge', 'petDate', 'ownerName', 'ownerPhone', 'ownerAddress'];
-  return hasValidSelection() && state.species && state.weight && state.petColor && (state.petColor !== 'Otro' || state.petColorOther.trim()) && ids.every(id => val(id) !== '—') && (state.species !== 'otro' || state.otherSpecies.trim()) && (state.species === 'otro' || !!state.breed);
+  return hasValidSelection() && state.species && state.weight && state.petColor && (state.animalImage || state.petColorOther.trim()) && ids.every(id => val(id) !== '—') && (state.animalKey || (state.species === 'otro' && state.otherSpecies.trim()));
 }
 
 /* ---------- Modo Trabajador ---------- */
@@ -397,16 +771,48 @@ $('workerButton').addEventListener('dblclick', e => e.preventDefault());
 document.querySelectorAll('[data-service]').forEach(b => b.onclick = () => {
   document.querySelectorAll('[data-service]').forEach(x => x.classList.remove('selected'));
   b.classList.add('selected'); state.service = b.dataset.service;
-  if (isCom()) { state.plus = state.huella = state.cert = false; state.plusQty = state.huellaQty = state.certQty = 0; state.extraQuantities = {}; state.frame = state.color = ''; refreshExtraCards(); }
+  if (isCom()) { state.plus = state.huella = state.cert = false; state.plusQty = state.huellaQty = state.certQty = 0; state.extraQuantities = {}; refreshExtraCards(); }
   applyServiceUI(); renderUrns(); goTo(2);
 });
 document.querySelectorAll('[data-wa-text]').forEach(b => b.onclick = () => window.open('https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(b.dataset.waText), '_blank'));
 $('species').onchange = e => {
-  state.species = e.target.value; state.breed = ''; state.otherSpecies = ''; state.weight = ''; state.weightConfirmed = false; state.urnId = null; $('breed').value = ''; $('catBreed').value = ''; $('weightRange').value = ''; updatePetFlow(); autoWeight();
+  state.species = e.target.value;
+  state.breed = ''; state.otherSpecies = ''; state.animalKey = ''; state.animalImage = ''; state.petColor = ''; state.petColorOther = '';
+  state.weight = ''; state.weightConfirmed = false; state.urnId = null;
+  $('breed').value = ''; $('weightRange').value = ''; $('petColor').value = '';
+  $('petColorOther').value = ''; $('petColorOther').style.display = 'none';
+  renderAnimalChoices(); updatePetFlow(); autoWeight();
 };
-$('otherSpecies').oninput = e => { state.otherSpecies = e.target.value; updatePetFlow(); if (state.species === 'otro') { state.weight = ''; state.weightConfirmed = false; $('weightRange').value = ''; } };
-$('breed').onchange = e => { state.breed = e.target.value; autoWeight(); };
-$('catBreed').onchange = e => { state.breed = e.target.value; autoWeight(); };
+$('breed').onchange = e => updateAnimalSelection(e.target.value);
+$('customAnimalName').oninput = e => {
+  state.otherSpecies = e.target.value.trim(); state.breed = state.otherSpecies ? 'No especificada' : '';
+  state.weight = ''; state.weightConfirmed = false; state.petColor = ''; state.petColorOther = ''; state.animalImage = '';
+  $('petColor').value = ''; $('petColorOther').value = ''; $('petColorOther').style.display = 'none';
+  updatePetFlow(); refreshRemisionPreview();
+};
+$('petColor').onchange = e => {
+  state.petColor = e.target.value;
+  const chosen = selectedAnimalImages().find(x => x.color === e.target.value);
+  state.animalImage = chosen ? chosen.image : '';
+  state.petColorOther = '';
+  $('petColorOther').value = '';
+  $('petColorOther').style.display = e.target.value === 'Otro' ? 'block' : 'none';
+  $('petColorChoices').querySelectorAll('.animal-color-option').forEach(b => b.classList.toggle('selected', !!chosen && b.dataset.animalImage === chosen.image));
+  if(e.target.value === 'Otro') $('petColorOther').focus();
+  updatePetFlow();
+  refreshRemisionPreview();
+};
+$('petColorOther').oninput = e => { state.petColorOther = e.target.value; updatePetFlow(); refreshRemisionPreview(); };
+$('petColorChoices').addEventListener('click', e => {
+  const b = e.target.closest('[data-animal-image]'); if (b) selectAnimalColor(b.dataset.animalImage,b.dataset.animalColor);
+});
+const farePhraseCountInit = $('farewellPhraseCount'); if (farePhraseCountInit) farePhraseCountInit.textContent = Array.from($('farewellPhrase').value).length + '/30 caracteres';
+$('farewellPhrase').addEventListener('input', e => {
+  const chars = Array.from(e.target.value).slice(0,30);
+  if(e.target.value !== chars.join('')) e.target.value = chars.join('');
+  $('farewellPhraseCount').textContent = chars.length + '/30 caracteres';
+  refreshRemisionPreview();
+});
 $('weightRange').onchange = e => {
   state.weight = e.target.value; state.weightConfirmed = false; updatePetFlow();
   const u = getUrn(state.urnId);
@@ -414,19 +820,47 @@ $('weightRange').onchange = e => {
   renderUrns(); applyServiceUI();
 };
 $('manualWeightBtn').onclick = () => { $('weightRange').focus(); };
-$('confirmWeightBtn').onclick = () => { if (!state.weight) return; state.weightConfirmed = true; updatePetFlow(); applyServiceUI(); };
-$('next2').onclick = () => goTo(isCom() ? 4 : 3);
-document.querySelectorAll('[data-frame]').forEach(x => x.onclick = () => { document.querySelectorAll('[data-frame]').forEach(y => y.classList.remove('selected')); x.classList.add('selected'); state.frame = x.dataset.frame; });
-document.querySelectorAll('[data-color]').forEach(x => x.onclick = () => { document.querySelectorAll('[data-color]').forEach(y => y.classList.remove('selected')); x.classList.add('selected'); state.color = x.dataset.color; });
-$('next3').onclick = () => goTo(4);
+$('confirmWeightBtn').onclick = () => { if (!state.weight || !hasPetColor()) return; state.weightConfirmed = true; updatePetFlow(); applyServiceUI(); };
+$('next2').onclick = () => { if (!hasValidSelection()) { alert('Selecciona el color de tu compañero y confirma su peso para continuar.'); return; } goTo(isCom() ? 4 : 3); };
+renderFrameIconPicker();
+document.querySelectorAll('[data-frame-color]').forEach(x => x.onclick = () => {
+  state.frame = x.dataset.frameColor;
+  if (state.frameIconColor === state.frame) state.frameIconColor = ({Plateado:'Negro',Blanco:'Negro',Negro:'Blanco',Dorado:'Negro'})[state.frame];
+  updatePersonalizationPreviews();
+});
+$('frameIconPicker')?.addEventListener('click', e => {
+  const button = e.target.closest('[data-frame-icon]'); if (!button) return;
+  const id = button.dataset.frameIcon, index = state.frameIcons.indexOf(id);
+  if (index >= 0) state.frameIcons.splice(index,1);
+  else if (state.frameIcons.length >= 3) { if (window.NEXTLI_TOAST) window.NEXTLI_TOAST('Puedes elegir máximo tres iconos.'); else alert('Puedes elegir máximo tres iconos.'); return; }
+  else state.frameIcons.push(id);
+  updatePersonalizationPreviews();
+});
+$('frameIconColorRow')?.addEventListener('click', e => {
+  const button = e.target.closest('[data-frame-icon-color]'); if (!button || button.disabled) return;
+  state.frameIconColor = button.dataset.frameIconColor;
+  updatePersonalizationPreviews();
+});
+document.querySelectorAll('[data-color]').forEach(x => x.onclick = () => { document.querySelectorAll('[data-color]').forEach(y => { y.classList.remove('selected'); y.setAttribute('aria-pressed','false'); }); x.classList.add('selected'); x.setAttribute('aria-pressed','true'); state.color = x.dataset.color; updatePersonalizationPreviews(); });
+$('plusMessage').oninput = e => {
+  const raw = String(e.target.value || '');
+  const parts = typeof Intl !== 'undefined' && Intl.Segmenter
+    ? Array.from(new Intl.Segmenter('es', { granularity: 'grapheme' }).segment(raw), part => part.segment)
+    : Array.from(raw);
+  const limited = parts.slice(0,25);
+  state.plusMessage = limited.join('');
+  if (e.target.value !== state.plusMessage) e.target.value = state.plusMessage;
+  $('plusMessageCount').textContent = `${limited.length}/25 caracteres`;
+  refreshRemisionPreview();
+};
+$('next3').onclick = () => { if (state.plus && state.frameIcons.length < 1) { alert('Selecciona al menos un icono y hasta un máximo de tres para el marco.'); $('frameIconPicker')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; } goTo(4); };
 document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => {
   const to = +b.dataset.back;
   goTo(to === 3 && isCom() ? 2 : to);
 });
 $('paymentStatus').onchange = e => { $('paymentOther').style.display = e.target.value === 'Otro' ? 'block' : 'none'; state.paymentStatus = e.target.value; updatePayNote(); };
 $('paymentOther').oninput = e => { state.paymentOther = e.target.value; updatePayNote(); };
-$('petColor').onchange = e => { state.petColor = e.target.value; state.petColorOther = ''; $('petColorOther').style.display = state.petColor === 'Otro' ? 'block' : 'none'; if (state.petColor === 'Otro') $('petColorOther').focus(); };
-$('petColorOther').oninput = e => { state.petColorOther = e.target.value; };
+
 $('next4').onclick = () => {
   if (!requiredOk()) { alert('Para continuar, elige una urna y completa los datos marcados con *. Gracias por tu paciencia.'); return; }
   renderSummary(); goTo(5);
@@ -461,25 +895,26 @@ $('sendClientWa').onclick = () => {
   if (!requiredOk()) { alert('Completa primero todos los datos obligatorios.'); return; }
   const phone = normalizePhone(val('ownerPhone'));
   if (phone.length < 10) { alert('Revisa el teléfono del cliente: parece incompleto.'); return; }
+  if (!confirm('Vas a enviar el resumen a ' + val('ownerName') + ' al número +' + phone + '. ¿Es el teléfono del cliente?')) return;
   window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(buildMessage('recibo')), '_blank');
   generateCertificate();
 };
 $('downloadCertificate').onclick = generateCertificate;
+$('downloadRemision').onclick = downloadRemisionPdf;
 
 /* ---------- Certificado de cremación (canvas → PDF) ---------- */
 let certCanvas = null;
 function breedForCert() {
-  if (state.species === 'otro') return '—';
-  if (!state.breed) return '—';
+  if (!state.breed || state.breed === 'No especificada') return '—';
   return /^mestizo/i.test(state.breed) ? 'Mestizo' : state.breed;
 }
 function certData() {
   return {
     name: val('petName') === '—' ? '' : val('petName'),
     kind: state.species, otherSpecies: state.otherSpecies,
-    breed: breedForCert(), color: petColorLabel(), age: val('petAge'),
+    breed: breedForCert(), color: petColorLabel(), imageUrl: state.animalImage || '', age: val('petAge'), otherSpecies: state.otherSpecies,
     cremation: isCom() ? 'Comunitaria' : 'Individual',
-    owner: val('ownerName'), date: $('petDate').value,
+    owner: val('ownerName'), date: $('petDate').value, farewellPhrase: val('farewellPhrase') === '—' ? '' : val('farewellPhrase'),
     doctor: CFG.DOCTOR ? { name: CFG.DOCTOR.name, title: CFG.DOCTOR.title } : undefined
   };
 }
@@ -509,6 +944,171 @@ async function generateCertificate() {
   } finally { ok.disabled = false; }
 }
 function safe(s) { return String(s).replace(/[\/:*?"<>|]+/g, '-').replace(/\s+/g, '-').replace(/^-|-$/g, '') || 'Cremacion-Nextli'; }
+let remisionCanvas = null;
+function remisionRows() {
+  const rows = [];
+  if (isCom()) rows.push({label:'Cremación comunitaria',qty:1,unit:money(calcBase())+' MXN',amount:money(calcBase())+' MXN'});
+  else rows.push({label:'Urna seleccionada: '+(getUrn(state.urnId)?.name||'—'),qty:1,unit:money(calcBase())+' MXN',amount:money(calcBase())+' MXN'});
+  if (state.plus) {
+    const plus=getExtra('plus');
+    rows.push({label:'Paquete Plus — cuadro con fotografía y marco incluido',qty:extraQty('plus'),unit:money(plus?.price||0)+' MXN',amount:money((plus?.price||0)*extraQty('plus'))+' MXN'});
+    rows.push({label:'Color del marco',detail:state.frame});
+    rows.push({label:'Iconos del marco',detail:state.frameIcons.map(id=>FRAME_ICON_OPTIONS.find(x=>x.id===id)?.label||id).join(', ')||'Sin iconos',iconIds:[...state.frameIcons]});
+    if(state.frameIcons.length) rows.push({label:'Color de los iconos',detail:state.frameIconColor});
+    rows.push({label:'Color del vinilo premium de la misma urna',detail:state.color});
+    if(state.plusMessage.trim()) rows.push({label:'Mensaje personalizado de la urna',detail:state.plusMessage.trim()});
+  }
+  if(extraQty('vinilo-personalizado')>0) {
+    const vinyl=getExtra('vinilo-personalizado');
+    rows.push({label:'Personalización de vinil en la misma urna',qty:extraQty('vinilo-personalizado'),unit:money(vinyl?.price||100)+' MXN',amount:money((vinyl?.price||100)*extraQty('vinilo-personalizado'))+' MXN'});
+    rows.push({label:'Color del vinilo',detail:state.vinylExtraColor});
+    if(state.vinylExtraMessage.trim()) rows.push({label:'Mensaje personalizado de la urna',detail:state.vinylExtraMessage.trim()});
+  }
+  INV.extras().filter(x=>!['plus','vinilo-personalizado'].includes(x.id)&&extraQty(x.id)>0).forEach(x=>rows.push({label:x.name,qty:extraQty(x.id),unit:money(x.price)+' MXN',amount:money(extraQty(x.id)*x.price)+' MXN'}));
+  if (state.additionalNote.trim()) rows.push({label:'Nota adicional del pedido',detail:state.additionalNote.trim()});
+  if (appliedDiscount()>0) rows.push({label:'Descuento aplicado',detail:state.discountReason.trim() || 'Descuento autorizado por NEXTLI',unit:'-'+money(appliedDiscount())+' MXN',amount:'-'+money(appliedDiscount())+' MXN'});
+  return rows;
+}
+function roundedBox(ctx,x,y,w,h,r,fill,stroke) {
+  ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+  if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke();}
+}
+function wrapCanvasText(ctx,text,x,y,maxWidth,lineHeight,maxLines=3) {
+  const words=String(text||'—').split(/\s+/);let line='',count=0;
+  for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){ctx.fillText(line,x,y);y+=lineHeight;line=word;count++;if(count>=maxLines)break;}else line=test;}
+  if(line&&count<maxLines)ctx.fillText(line,x,y);
+  return y+lineHeight;
+}
+async function loadRemisionImage(src) {
+  if (!src) return null;
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+    if (img.complete && img.naturalWidth) resolve(img);
+  });
+}
+async function loadRemisionLogo() {
+  return loadRemisionImage('/images/nextli-logo.png');
+}
+async function loadRemisionFrameIcon(id) {
+  const fragment = FRAME_ICON_SVGS[id];
+  if (!fragment) return null;
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" fill="#17263a">' + fragment + '</svg>';
+  return loadRemisionImage('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
+}
+async function buildRemisionCanvas() {
+  const W=1240, M=72, canvas=document.createElement('canvas');
+  const rows=remisionRows(), extraHeight=Math.max(0,rows.length-8)*42 + (state.additionalNote.trim() ? Math.max(0,Math.ceil(state.additionalNote.length/90)-2)*20 : 0);
+  canvas.width=W;canvas.height=1760+extraHeight;
+  const ctx=canvas.getContext('2d'), ink='#17263a', muted='#687386', gold='#b8944d', paper='#fbf8f0', sage='#e7eee7', line='#d8d6cc';
+  ctx.fillStyle=paper;ctx.fillRect(0,0,W,canvas.height);
+  // Encabezado con el recurso de marca real del proyecto.
+  const [logo, petThumb, frameIconImages] = await Promise.all([
+    loadRemisionLogo(),
+    loadRemisionImage(state.animalImage),
+    Promise.all((state.plus ? state.frameIcons : []).map(loadRemisionFrameIcon))
+  ]);
+  if(logo){const scale=Math.min(142/logo.width,128/logo.height);ctx.drawImage(logo,M,32,logo.width*scale,logo.height*scale);}
+  ctx.fillStyle=ink;ctx.font='bold 44px Georgia';ctx.fillText('NEXTLI',M+155,86);
+  ctx.font='17px Arial';ctx.fillStyle=muted;ctx.fillText('SERVICIOS FUNERARIOS · ACOMPAÑAMIENTO CON AMOR',M+157,118);
+  ctx.textAlign='right';ctx.font='bold 35px Arial';ctx.fillStyle=ink;ctx.fillText('NOTA DE REMISIÓN',W-M,76);
+  ctx.font='17px Arial';ctx.fillStyle=muted;ctx.fillText('Fecha: '+nowStamp(),W-M,108);ctx.textAlign='left';
+  ctx.fillStyle=gold;ctx.fillRect(M,153,W-2*M,4);
+  ctx.fillStyle=sage;roundedBox(ctx,M,171,W-2*M,42,10,sage,null);
+  ctx.font='15px Arial';ctx.fillStyle=ink;ctx.fillText('NEXTLI · Cremación de mascotas con acompañamiento y respeto',M+18,198);
+  ctx.textAlign='right';ctx.fillText('WhatsApp: '+WA_NUMBER.replace(/^52/,'+52 '),W-M-18,198);ctx.textAlign='left';
+  // Tarjetas de datos: tutor y compañero.
+  const cardY=236, cardW=(W-2*M-22)/2, cardH=252;
+  const card=(x,title,items,thumb=null)=>{roundedBox(ctx,x,cardY,cardW,cardH,12,'#fffdf8',line);roundedBox(ctx,x,cardY,cardW,43,12,ink,null);ctx.fillStyle='#fff';ctx.font='bold 19px Arial';ctx.textAlign='center';ctx.fillText(title,x+cardW/2,cardY+28);ctx.textAlign='left';let yy=cardY+73;items.forEach(([k,v])=>{ctx.font='bold 14px Arial';ctx.fillStyle=muted;ctx.fillText(k,x+18,yy);ctx.font='16px Arial';ctx.fillStyle=ink;yy=wrapCanvasText(ctx,v,x+18,yy+22,thumb?cardW-142:cardW-36,19,2)+3;});if(thumb){roundedBox(ctx,x+cardW-112,cardY+58,94,94,10,'#fff',line);const tx=x+cardW-106,ty=cardY+64,tw=82,th=82,tr=7;ctx.save();ctx.beginPath();ctx.moveTo(tx+tr,ty);ctx.arcTo(tx+tw,ty,tx+tw,ty+th,tr);ctx.arcTo(tx+tw,ty+th,tx,ty+th,tr);ctx.arcTo(tx,ty+th,tx,ty,tr);ctx.arcTo(tx,ty,tx+tw,ty,tr);ctx.closePath();ctx.clip();ctx.drawImage(thumb,tx,ty,tw,th);ctx.restore();}};
+  card(M,'DATOS DEL TUTOR',[['Nombre completo',val('ownerName')],['Teléfono / WhatsApp',val('ownerPhone')],['Dirección',val('ownerAddress')]]);
+  card(M+cardW+22,'DATOS DEL COMPAÑERO',[['Nombre de la mascota',val('petName')],['Especie / raza',speciesLabel()+(state.breed?' / '+state.breed:'')],['Color',petColorLabel()],['Servicio / tamaño', (isCom()?'Cremación comunitaria':'Cremación individual')+' · '+(SIZE_LABEL[state.weight]||'—')]],petThumb);
+  // Tabla de conceptos y personalización.
+  let y=520;ctx.font='bold 21px Arial';ctx.fillStyle=ink;ctx.fillText('CONCEPTOS Y PERSONALIZACIÓN',M,y);
+  y+=20;const tableX=M,tableW=W-2*M,headerH=42;roundedBox(ctx,tableX,y,tableW,headerH,8,ink,null);
+  const col=[tableX,tableX+70,tableX+760,tableX+960,tableX+tableW];
+  ctx.fillStyle='#fff';ctx.font='bold 15px Arial';ctx.fillText('Cant.',col[0]+12,y+27);ctx.fillText('Descripción del servicio / personalización',col[1]+12,y+27);ctx.textAlign='right';ctx.fillText('Precio unit.',col[3]-12,y+27);ctx.fillText('Importe',col[4]-12,y+27);ctx.textAlign='left';y+=headerH;
+  rows.forEach((row,i)=>{
+    const isDetail=!!row.detail, hasIcons=Array.isArray(row.iconIds)&&row.iconIds.length>0, isLongNote=row.label==='Nota adicional del pedido', h=hasIcons?56:isLongNote?Math.max(52,Math.ceil(String(row.detail||'').length/90)*20+18):isDetail?34:48;
+    ctx.fillStyle=i%2?'#f4f2eb':'#fffdf8';ctx.fillRect(tableX,y,tableW,h);ctx.strokeStyle=line;ctx.lineWidth=1;
+    for(let ci=0;ci<4;ci++)ctx.strokeRect(col[ci],y,col[ci+1]-col[ci],h);
+    ctx.fillStyle=isDetail?muted:ink;ctx.font=isDetail?'14px Arial':'bold 15px Arial';
+    if(!isDetail)ctx.fillText(String(row.qty||1),col[0]+28,y+30);
+    if(hasIcons){
+      ctx.font='bold 14px Arial';ctx.fillText('Iconos del marco',col[1]+12,y+33);
+      let ix=col[1]+300;
+      row.iconIds.forEach((id,index)=>{const iconImg=frameIconImages[index];if(iconImg){ctx.drawImage(iconImg,ix,y+8,38,38);ix+=46;}});
+    } else {
+      wrapCanvasText(ctx,isDetail?row.label+': '+row.detail:row.label,col[1]+12,y+(isDetail?22:29),col[2]-col[1]-24,isDetail?17:18,isLongNote?Math.max(2,Math.ceil(String(row.detail||'').length/90)):2);
+    }
+    if(row.unit){ctx.textAlign='right';ctx.font='14px Arial';ctx.fillStyle=ink;ctx.fillText(row.unit,col[3]-12,y+29);ctx.textAlign='left';}
+    if(row.amount){ctx.textAlign='right';ctx.font='bold 14px Arial';ctx.fillStyle=ink;ctx.fillText(row.amount,col[4]-12,y+29);ctx.textAlign='left';}
+    y+=h;
+  });
+  // Frase y bloque de cobro.
+  y+=24;const boxY=y, leftW=tableW*.48, rightX=tableX+leftW+20, rightW=tableW-leftW-20;
+  roundedBox(ctx,tableX,boxY,leftW,210,10,'#fffdf8',line);ctx.fillStyle=ink;ctx.font='bold 17px Arial';ctx.fillText('FRASE DE DESPEDIDA / OBSERVACIONES',tableX+16,boxY+29);
+  ctx.font='italic 18px Georgia';ctx.fillStyle=muted;wrapCanvasText(ctx,val('farewellPhrase'),tableX+16,boxY+64,leftW-32,27,3);
+  const pay=paymentInfo();roundedBox(ctx,rightX,boxY,rightW,210,10,'#fffdf8',line);
+  ctx.fillStyle=sage;ctx.fillRect(rightX,boxY,rightW,42);ctx.fillStyle=ink;ctx.font='bold 17px Arial';ctx.fillText('RESUMEN DE PAGO',rightX+16,boxY+27);
+  const payLines=[['Subtotal',money(subtotal())+' MXN'],...(appliedDiscount()>0?[['Descuento','-'+money(appliedDiscount())+' MXN']]:[]),['Total',money(total())+' MXN'],['Anticipo',money(pay.paid)+' MXN'],['Estado',pay.label],['Saldo pendiente',money(pay.balance)+' MXN']];
+  let py=boxY+68;payLines.forEach(([k,v])=>{ctx.font='15px Arial';ctx.fillStyle=muted;ctx.fillText(k,rightX+16,py);ctx.textAlign='right';ctx.font='bold 15px Arial';ctx.fillStyle=ink;ctx.fillText(v,rightX+rightW-16,py);ctx.textAlign='left';py+=26;});
+  // Total destacado, firmas y pie.
+  y=boxY+236;roundedBox(ctx,tableX,y,tableW,62,10,sage,null);ctx.font='bold 25px Arial';ctx.fillStyle=ink;ctx.fillText('TOTAL A PAGAR',tableX+20,y+40);ctx.textAlign='right';ctx.fillText(money(total())+' MXN',tableX+tableW-20,y+40);ctx.textAlign='left';
+  y+=102;ctx.strokeStyle='#6d7480';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(tableX+18,y);ctx.lineTo(tableX+tableW*.43,y);ctx.moveTo(tableX+tableW*.57,y);ctx.lineTo(tableX+tableW-18,y);ctx.stroke();
+  ctx.font='14px Arial';ctx.fillStyle=muted;ctx.fillText('Firma de conformidad del tutor',tableX+18,y+24);ctx.fillText('Recibido / entregado por NEXTLI',tableX+tableW*.57,y+24);
+  ctx.font='italic 18px Georgia';ctx.textAlign='center';ctx.fillStyle=muted;ctx.fillText('Gracias por permitirnos honrar la vida de tu compañero. Estamos contigo.',W/2,canvas.height-42);ctx.textAlign='left';
+  return canvas;
+}
+async function refreshRemisionPreview(){
+  const overlay=$('remisionPreview'),mount=$('remisionPreviewMount');
+  if(!overlay||!overlay.classList.contains('open')||!mount)return;
+  try{
+    remisionCanvas=await buildRemisionCanvas();
+    const wrap=document.createElement('div');wrap.className='remision-canvas-wrap';wrap.appendChild(remisionCanvas);
+    mount.replaceChildren(wrap);
+  }catch(e){console.error(e);}
+}
+function closeRemisionPreview(){const o=$('remisionPreview');if(!o)return;o.classList.remove('open');o.setAttribute('aria-hidden','true');$('remisionPreviewMount').innerHTML='';remisionCanvas=null;}
+async function generateRemisionPreview(){
+  if(!workerMode){alert('La nota de remisión la genera el equipo NEXTLI.');return;}
+  if(!requiredOk()){alert('Completa primero todos los datos obligatorios.');return;}
+  const overlay=$('remisionPreview'),mount=$('remisionPreviewMount');mount.innerHTML='<div class="cert-loading" style="padding:30px;text-align:center">Preparando la nota de remisión…</div>';overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');
+  try{remisionCanvas=await buildRemisionCanvas();mount.innerHTML='';const wrap=document.createElement('div');wrap.className='remision-canvas-wrap';wrap.appendChild(remisionCanvas);mount.appendChild(wrap);}
+  catch(e){console.error(e);mount.textContent='No se pudo preparar la nota. Inténtalo de nuevo.';}
+}
+async function createRemisionFile(){
+  // Siempre reconstruye desde el estado compartido más reciente para que preview y PDF coincidan.
+  remisionCanvas=await buildRemisionCanvas();
+  const blob=await CERT.toPdfBlob(remisionCanvas,'Nota de remision NEXTLI',{pageWidth:595.28,pageHeight:595.28*remisionCanvas.height/remisionCanvas.width});
+  if(!(blob instanceof Blob)||blob.type!=='application/pdf'||blob.size<1000)throw new Error('El PDF generado no es válido.');
+  return new File([blob],'Nota-Remision-'+safe(val('petName'))+'-'+safe(val('ownerName'))+'.pdf',{type:'application/pdf'});
+}
+async function downloadRemisionPdf(){
+  if(!workerMode)return;const btn=$('downloadRemisionPdfPreview');if(btn)btn.disabled=true;
+  try{const file=await createRemisionFile(),url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
+  catch(e){console.error(e);alert('No se pudo generar un PDF válido. Vuelve a abrir la vista previa e inténtalo otra vez.');}
+  finally{if(btn)btn.disabled=false;}
+}
+async function sendRemisionToClient(){
+  if(!workerMode)return;
+  const btn=$('sendRemisionToClient');btn.disabled=true;
+  try{
+    const file=await createRemisionFile();
+    if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],title:'Nota de remisión NEXTLI',text:'Nota de remisión de '+val('petName')});
+      return;
+    }
+    const url=URL.createObjectURL(file),a=document.createElement('a');
+    a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+    alert('Tu navegador no permite compartir el PDF directamente. El archivo se descargó; abre el menú Compartir del teléfono, selecciona WhatsApp y elige al cliente.');
+  }catch(e){if(e&&e.name!=='AbortError'){console.error(e);alert('No se pudo compartir la nota PDF. Intenta descargarla y compartirla desde tu teléfono.');}}
+  finally{btn.disabled=false;}
+}
+$('downloadRemision').onclick=generateRemisionPreview;
+
 async function downloadCertificatePdf() {
   if (!workerMode) { alert('El certificado lo genera el equipo NEXTLI.'); return; }
   if (!certCanvas) return;
@@ -524,6 +1124,10 @@ async function downloadCertificatePdf() {
   finally { btn.disabled = false; }
 }
 $('confirmCertificateDownload').onclick = downloadCertificatePdf;
+$('closeRemisionPreview').onclick = closeRemisionPreview;
+$('cancelRemisionPreview').onclick = closeRemisionPreview;
+$('downloadRemisionPdfPreview').onclick = downloadRemisionPdf;
+$('sendRemisionToClient').onclick = sendRemisionToClient;
 $('closeCertificatePreview').onclick = closeCertificatePreview;
 $('cancelCertificatePreview').onclick = closeCertificatePreview;
 
