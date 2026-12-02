@@ -14,7 +14,22 @@ const breedSize = {
 };
 const catSize = { Siamés:'chico', Persa:'chico', 'Maine Coon':'mediano', Ragdoll:'mediano', Bengalí:'chico', Británico:'chico', Sphynx:'chico' };
 const speciesWeight = { perro:'mediano', gato:'chico', ave:'chico', pez:'chico', otro:'chico' };
-const otherAnimalWeight = { Conejo:'chico', Cuyo:'chico', Hámster:'chico', Rata:'chico', Chinchilla:'chico', Tortuga:'chico', Ajolote:'chico', Iguana:'chico', Gecko:'chico', Camaleón:'chico', Serpiente:'chico', Pato:'chico', Gallina:'chico', Hurón:'chico', Erizo:'chico' };
+const otherAnimalWeight = { Conejo:'chico', Cuyo:'chico', Hámster:'chico', Hamster:'chico', Rata:'chico', Chinchilla:'chico', Tortuga:'chico', Ajolote:'chico', Iguana:'chico', Gecko:'chico', Camaleón:'chico', Serpiente:'chico', Pato:'chico', Gallina:'chico', Hurón:'chico', Huron:'chico', Erizo:'chico' };
+const breedWeightRanges = {
+  'Akita':'32–45 kg','Basset Hound':'20–29 kg','Beagle':'9–14 kg','Border Collie':'14–20 kg','Bóxer':'25–32 kg',
+  'Bulldog francés':'8–14 kg','Bulldog inglés':'18–25 kg','Chihuahua':'1.5–3 kg','Chow Chow':'20–32 kg','Cocker Spaniel':'11–15 kg',
+  'Corgi':'10–14 kg','Dálmata':'20–32 kg','Dóberman':'30–40 kg','Golden Retriever':'25–34 kg','Gran danés':'50–80 kg',
+  'Husky siberiano':'16–27 kg','Labrador':'25–36 kg','Maltés':'3–4 kg','Pastor alemán':'22–40 kg','Pastor belga':'20–30 kg',
+  'Pitbull':'14–27 kg','Pomerania':'1.5–3.5 kg','Poodle':'2–32 kg (según variedad)','Pug':'6–8 kg','Rottweiler':'35–60 kg',
+  'Salchicha':'7–15 kg','Samoyedo':'16–30 kg','Schnauzer miniatura':'5–9 kg','Shih Tzu':'4–7.5 kg','Weimaraner':'25–40 kg',
+  'Xoloitzcuintli':'4–25 kg (según talla)','Yorkshire Terrier':'2–3.5 kg',
+  'Bengala':'4–7 kg','Británico':'4–8 kg','Maine Coon':'5–9 kg','Persa':'3–5.5 kg','Ragdoll':'4–9 kg','Siamés':'3–5 kg','Sphynx':'3–5 kg'
+};
+const speciesWeightRanges = { gato:'3–6 kg (orientativo)', ave:'según especie y tamaño', pez:'según especie y tamaño', otro:'según especie y tamaño', perro:'según raza y talla' };
+const otherAnimalWeightRanges = { Conejo:'1–3 kg', Cuyo:'0.7–1.2 kg', Hamster:'0.1–0.2 kg', Hámster:'0.1–0.2 kg', Rata:'0.25–0.5 kg', Chinchilla:'0.4–0.8 kg', Tortuga:'según especie', Ajolote:'0.06–0.2 kg', Iguana:'según especie y edad', Gecko:'0.03–0.1 kg', Camaleón:'según especie', Serpiente:'según especie', Pato:'1–4 kg', Gallina:'1.5–3.5 kg', Hurón:'0.6–2 kg', Huron:'0.6–2 kg', Erizo:'0.3–0.6 kg' };
+function recommendedWeightText() {
+  return breedWeightRanges[state.breed] || otherAnimalWeightRanges[state.otherSpecies] || speciesWeightRanges[state.species] || 'según especie y tamaño';
+}
 
 /* ---------- Catálogo de mascotas: archivos PNG reales del repositorio ---------- */
 const ANIMAL_IMAGE_FILES = `
@@ -326,7 +341,7 @@ function updatePetFlow() {
   revealStepField('weightField', colorReady && hasPetColor());
   revealStepField('manualWeightAction', colorReady && hasPetColor());
   const weightHint = $('manualWeightAction')?.querySelector('small');
-  if (weightHint) weightHint.textContent = 'Peso recomendado para ' + (state.breed || state.otherSpecies || speciesLabel()) + ': ' + (SIZE_LABEL[state.weight] || SIZE_LABEL.chico) + '. Puedes ajustarlo si lo necesitas.';
+  if (weightHint) weightHint.textContent = 'Peso adulto orientativo para ' + (state.breed || state.otherSpecies || speciesLabel()) + ': ' + recommendedWeightText() + '. Sugerencia de tamaño para la urna: ' + (SIZE_LABEL[state.weight] || SIZE_LABEL.chico) + '. Confirma el peso real si lo conoces.';
   revealStepField('confirmWeightBtn', colorReady && hasPetColor() && !!state.weight && !state.weightConfirmed);
   revealStepField('urnPickerWrap', !isCom() && colorReady && hasPetColor() && !!state.weightConfirmed);
   syncUrnControls();
