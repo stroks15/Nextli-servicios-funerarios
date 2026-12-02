@@ -213,8 +213,8 @@ body.worker-mode{padding-bottom:84px}
 .frame-icon-settings .field-hint{margin:0 0 10px;color:#687386;font-size:12px;line-height:1.45}
 .frame-icon-picker{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .frame-icon-option{display:flex;min-width:0;min-height:78px;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:7px 3px;border:1px solid rgba(23,38,58,.14);border-radius:10px;background:#fff;color:#26364a;cursor:pointer}
-.frame-icon-option svg{width:34px;height:34px;color:#333}
-.frame-icon-option span{font-size:10px;line-height:1.2;text-align:center}
+.frame-icon-option svg{display:block;flex:0 0 34px;width:34px;height:34px;overflow:visible;color:#26364a;fill:currentColor}
+.frame-icon-option span{font-size:10px;line-height:1.2;text-align:center}.frame-icon-option{overflow:visible}.personalization-config{cursor:default}.personalization-config textarea{position:relative;z-index:2;pointer-events:auto;touch-action:pan-y}
 .frame-icon-option.selected{border:2px solid #b8944d;background:#fbf5e8;box-shadow:0 0 0 2px rgba(184,148,77,.12)}
 .frame-icon-color-field{margin-top:12px}
 .frame-icon-color-field small{display:block;margin-top:6px;color:#687386;font-size:11px}
