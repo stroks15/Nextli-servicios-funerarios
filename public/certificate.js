@@ -530,8 +530,10 @@
     });
   }
 
-  function buildPdf(jpeg, imgW, imgH, title) {
+  function buildPdf(jpeg, imgW, imgH, title, pageWidth, pageHeight) {
     const enc = new TextEncoder(), chunks = [], offsets = [0];
+    const pdfW = Number(pageWidth) > 0 ? Number(pageWidth) : PAGE_W;
+    const pdfH = Number(pageHeight) > 0 ? Number(pageHeight) : PAGE_H;
     let byteLength = 0;
     const push = value => {
       const bytes = typeof value === 'string' ? enc.encode(value) : value;
@@ -547,11 +549,11 @@
     push('%PDF-1.4\n% NEXTLI\n');
     object(1, '<< /Type /Catalog /Pages 2 0 R >>');
     object(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
-    object(3, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PAGE_W + ' ' + PAGE_H + '] /Resources << /XObject << /Im0 4 0 R >> /ProcSet [/PDF /ImageC] >> /Contents 5 0 R >>');
+    object(3, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pdfW + ' ' + pdfH + '] /Resources << /XObject << /Im0 4 0 R >> /ProcSet [/PDF /ImageC] >> /Contents 5 0 R >>');
     offsets[4] = byteLength;
     push('4 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + imgW + ' /Height ' + imgH + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpeg.byteLength + ' >>\nstream\n');
     push(jpeg); push('\nendstream\nendobj\n');
-    const contentBytes = enc.encode('q ' + PAGE_W + ' 0 0 ' + PAGE_H + ' 0 0 cm /Im0 Do Q');
+    const contentBytes = enc.encode('q ' + pdfW + ' 0 0 ' + pdfH + ' 0 0 cm /Im0 Do Q');
     object(5, '<< /Length ' + contentBytes.byteLength + ' >>\nstream\n' + new TextDecoder().decode(contentBytes) + '\nendstream');
     const safeTitle = String(title || 'Nota de remisión NEXTLI').replace(/[()\\]/g, '').replace(/[^\x20-\x7E]/g, '');
     object(6, '<< /Title (' + safeTitle + ') /Producer (NEXTLI) >>');
@@ -565,10 +567,16 @@
     return out;
   }
 
-  async function toPdfBlob(canvas, title) {
-    const jpeg = await canvasToJpegBytes(canvas, 0.93);
-    const bytes = buildPdf(jpeg, canvas.width, canvas.height, title);
-    return new Blob([bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)], { type: 'application/pdf' });
+  async function toPdfBlob(canvas, title, options) {
+    if (!canvas || !canvas.width || !canvas.height) throw new Error('El lienzo del documento está vacío.');
+    const jpeg = await canvasToJpegBytes(canvas, 0.94);
+    const opts = options || {};
+    const pageWidth = Number(opts.pageWidth) > 0 ? Number(opts.pageWidth) : PAGE_W;
+    const pageHeight = Number(opts.pageHeight) > 0 ? Number(opts.pageHeight) : PAGE_H;
+    const bytes = buildPdf(jpeg, canvas.width, canvas.height, title, pageWidth, pageHeight);
+    const blob = new Blob([bytes], { type: 'application/pdf' });
+    if (blob.size < 1000) throw new Error('El archivo PDF generado está incompleto.');
+    return blob;
   }
 
   window.NextliCertificate = { render, toPdfBlob, formatDate, formatAge, speciesLabel, REF_W, REF_H };
