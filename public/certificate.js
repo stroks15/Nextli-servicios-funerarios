@@ -316,6 +316,7 @@
       .toLowerCase().trim().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
   }
   async function petStaticIllustration(d) {
+    if (d.imageUrl) { const chosen = await loadImage(d.imageUrl); if (chosen) return d.imageUrl; }
     const species = d.kind === 'perro' || d.kind === 'gato'
       ? d.kind : (d.otherSpecies || d.kind || 'otro');
     const breed = d.breed && d.breed !== '—' ? d.breed : 'mestizo';
@@ -334,7 +335,7 @@
     return null;
   }
   async function petIllustrationData(d) {
-    const key = petArtKey(d);
+    const key = petArtKey(d) + '|' + String(d.imageUrl || '');
     const staticImage = await petStaticIllustration(d);
     if (staticImage) return staticImage;
     try {
