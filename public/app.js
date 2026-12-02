@@ -9,12 +9,146 @@ const IMAGE_BASE = CFG.IMAGE_BASE || 'https://nextli-personaliza-despedida.verce
 const WA_NUMBER = CFG.WA_NUMBER || '525521889698';
 
 const SIZE_LABEL = { chico: 'Chico (0–10 kg)', mediano: 'Mediano (11–25 kg)', grande: 'Grande (26–45 kg)', xl: 'Extra grande (+45 kg)' };
-const breedSize = { Chihuahueño: 'chico', Poodle: 'chico', Pug: 'chico', Schnauzer: 'chico', Yorkshire: 'chico', Beagle: 'chico', Bulldog: 'mediano', Cocker: 'mediano', 'Golden Retriever': 'grande', Labrador: 'grande', 'Pastor Alemán': 'grande', 'Gran Danés': 'xl', Husky: 'grande' };
+const breedSize = { Chihuahueño: 'chico', Chihuahua: 'chico', Poodle: 'chico', Pug: 'chico', Schnauzer: 'chico', Yorkshire: 'chico', Beagle: 'chico', Bulldog: 'mediano', Cocker: 'mediano', 'Golden Retriever': 'grande', Labrador: 'grande', 'Pastor Alemán': 'grande', 'Gran Danés': 'xl', Husky: 'grande' };
 const catSize = { Siamés: 'chico', Persa: 'chico', 'Maine Coon': 'mediano', Ragdoll: 'chico', Bengalí: 'chico', 'Británico de pelo corto': 'chico' };
+
+/* ---------- Catálogo de mascotas: archivos PNG reales del repositorio ---------- */
+const ANIMAL_IMAGE_FILES = `
+perro__akita__blanco perro__akita__cafe_blanco perro__basset_hound__tricolor perro__beagle__tricolor perro__border_collie__cafe_blanco perro__border_collie__negro_blanco perro__boxer__cafe perro__bulldog_frances__atigrado perro__bulldog_frances__beige perro__bulldog_frances__negro perro__bulldog_ingles__blanco perro__bulldog_ingles__cafe perro__chihuahua__blanco perro__chihuahua__cafe perro__chihuahua__miel perro__chihuahua__negro perro__chow_chow__cafe perro__chow_chow__negro perro__cocker_spaniel__dorado perro__corgi__cafe_blanco perro__dalmata__blanco_negro perro__doberman__cafe_fuego perro__doberman__negro_fuego perro__golden_retriever__dorado perro__gran_danes__cafe perro__gran_danes__negro perro__husky_siberiano__gris_blanco perro__husky_siberiano__negro_blanco perro__labrador__amarillo perro__labrador__chocolate perro__labrador__dorado perro__labrador__negro perro__maltes__blanco perro__pastor_aleman__negro perro__pastor_aleman__negro_cafe perro__pastor_belga__cafe_negro perro__pitbull__blanco perro__pitbull__cafe perro__pitbull__gris perro__pitbull__negro perro__pomerania__naranja perro__poodle__blanco perro__poodle__cafe perro__pug__beige perro__pug__negro perro__rottweiler__negro_fuego perro__salchicha__cafe perro__salchicha__negro_fuego perro__samoyedo__blanco perro__schnauzer_miniatura__gris perro__schnauzer_miniatura__negro perro__shih_tzu__blanco_cafe perro__weimaraner__gris perro__xoloitzcuintli__negro perro__yorkshire_terrier__gris_dorado
+gato__bengala__dorado gato__blanco_negro gato__britanico__gris gato__cafe gato__calico_tricolor gato__gris_atigrado gato__maine_coon__cafe gato__naranja_atigrado gato__negro gato__persa__blanco gato__persa__gris gato__persa__naranja gato__ragdoll__blanco_cafe gato__siames__crema_cafe gato__siames__gris gato__sphynx__gris gato__sphynx__rosa
+conejo__blanco conejo__blanco_negro conejo__cafe conejo__cafe_blanco conejo__gris conejo__lop_cafe conejo__naranja conejo__negro
+cuyo__blanco cuyo__cafe_blanco cuyo__negro cuyo__tricolor
+hamster__blanco hamster__dorado rata__blanca chinchilla__gris
+periquito__amarillo periquito__australiano__azul periquito__australiano__verde agapornis__azul agapornis__verde cacatua__blanca canario__amarillo canario__naranja guacamaya__roja loro__verde ninfa__amarilla ninfa__gris
+pez__betta__rojo pez__betta_azul pez__dorado__blanco pez__dorado__naranja guppy__naranja
+tortuga__cafe tortuga__orejas_rojas__verde tortuga__verde ajolote__negro ajolote__rosa iguana__verde gecko__leopardo__amarillo camaleon__verde serpiente__maiz__naranja pato__blanco gallina__blanca huron__blanco huron__cafe_blanco erizo__blanco erizo__cafe_blanco
+`.trim().split(/\s+/).map(file => file + '.png');
+
+const ANIMAL_LABELS = {
+  akita:'Akita', basset_hound:'Basset Hound', beagle:'Beagle', border_collie:'Border Collie', boxer:'Bóxer',
+  bulldog_frances:'Bulldog francés', bulldog_ingles:'Bulldog inglés', chihuahua:'Chihuahua', chow_chow:'Chow Chow',
+  cocker_spaniel:'Cocker Spaniel', corgi:'Corgi', dalmata:'Dálmata', doberman:'Dóberman', golden_retriever:'Golden Retriever',
+  gran_danes:'Gran danés', husky_siberiano:'Husky siberiano', labrador:'Labrador', maltes:'Maltés', pastor_aleman:'Pastor alemán',
+  pastor_belga:'Pastor belga', pitbull:'Pitbull', pomerania:'Pomerania', poodle:'Poodle', pug:'Pug', rottweiler:'Rottweiler',
+  salchicha:'Salchicha', samoyedo:'Samoyedo', schnauzer_miniatura:'Schnauzer miniatura', shih_tzu:'Shih Tzu',
+  weimaraner:'Weimaraner', xoloitzcuintli:'Xoloitzcuintli', yorkshire_terrier:'Yorkshire Terrier',
+  bengala:'Bengala', britanico:'Británico', maine_coon:'Maine Coon', persa:'Persa', ragdoll:'Ragdoll', siames:'Siamés', sphynx:'Sphynx',
+  australiano:'Australiano', orejas_rojas:'Orejas rojas', leopardo:'Leopardo', maiz:'Maíz', betta:'Betta', dorado:'Dorado', lop:'Lop'
+};
+const ANIMAL_KIND = {
+  perro:'perro', gato:'gato',
+  periquito:'ave', agapornis:'ave', cacatua:'ave', canario:'ave', guacamaya:'ave', loro:'ave', ninfa:'ave',
+  pez:'pez', guppy:'pez'
+};
+const OTHER_ANIMALS = new Set(['conejo','cuyo','hamster','rata','chinchilla','tortuga','ajolote','iguana','gecko','camaleon','serpiente','pato','gallina','huron','erizo']);
+
+function parseAnimalImage(file) {
+  const stem = file.replace(/\.png$/i, '');
+  const p = stem.split('__');
+  const animal = p[0];
+  let breed = '', color = '';
+  if (p.length >= 3) { breed = p[1]; color = p.slice(2).join('_'); }
+  else {
+    const tail = p[1] || '';
+    if (animal === 'pez' && tail.startsWith('betta_')) { breed = 'betta'; color = tail.slice(6); }
+    else color = tail;
+  }
+  const category = ANIMAL_KIND[animal] || (animal === 'perro' || animal === 'gato' ? animal : OTHER_ANIMALS.has(animal) ? 'otro' : 'otro');
+  return { file, animal, breed, color, category, image: '/images/mascotas/' + file };
+}
+const ANIMAL_IMAGES = ANIMAL_IMAGE_FILES.map(parseAnimalImage);
+const animalLabel = key => ANIMAL_LABELS[key] || key.replace(/_/g,' ').replace(/\b\w/g, c => c.toUpperCase());
+function animalChoiceKey(item) { return item.animal + '|' + item.breed; }
+function animalChoicesForCategory(category) {
+  const seen = new Map();
+  ANIMAL_IMAGES.filter(x => x.category === category).forEach(x => {
+    const key = animalChoiceKey(x);
+    if (!seen.has(key)) seen.set(key, x);
+  });
+  return [...seen.values()].sort((a,b) => animalLabel(a.breed || a.animal).localeCompare(animalLabel(b.breed || b.animal),'es'));
+}
+function selectedAnimalImages() {
+  return ANIMAL_IMAGES.filter(x => state.animalKey && animalChoiceKey(x) === state.animalKey);
+}
+function animalColorLabel(slug) {
+  const labels = { cafe:'Café', cafe_blanco:'Café y blanco', cafe_fuego:'Café fuego', negro_fuego:'Negro y fuego',
+    negro_blanco:'Negro y blanco', blanco_negro:'Blanco y negro', blanco_cafe:'Blanco y café', gris_blanco:'Gris y blanco',
+    crema_cafe:'Crema y café', naranja_atigrado:'Naranja atigrado', gris_atigrado:'Gris atigrado', calico_tricolor:'Calicó tricolor',
+    tricolor:'Tricolor', amarillo:'Amarillo', azul:'Azul', verde:'Verde', rojo:'Rojo', naranja:'Naranja', dorado:'Dorado',
+    blanco:'Blanco', negro:'Negro', gris:'Gris', rosa:'Rosa', beige:'Beige', atigrado:'Atigrado', chocolate:'Chocolate',
+    miel:'Miel', amarillo:'Amarillo' };
+  return labels[slug] || slug.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+}
+function renderAnimalChoices() {
+  const category = state.species;
+  const select = $('breed');
+  const field = $('breedField');
+  if (!select || !field) return;
+  const choices = animalChoicesForCategory(category);
+  select.innerHTML = '<option value="">Selecciona…</option>' + choices.map(x => {
+    const key = animalChoiceKey(x);
+    const label = x.animal === 'perro' || x.animal === 'gato'
+      ? (x.breed ? animalLabel(x.breed) : 'Gato doméstico / sin raza')
+      : (x.breed ? animalLabel(x.animal) + ' · ' + animalLabel(x.breed) : animalLabel(x.animal));
+    return '<option value="' + esc(key) + '">' + esc(label) + '</option>';
+  }).join('') + '<option value="__custom__">No aparece en la lista</option>';
+  $('animalThumbPreview').innerHTML = '';
+  $('petColorChoices').innerHTML = '';
+  $('petColor').innerHTML = '<option value="">Primero selecciona tu compañero…</option>';
+  $('petColor').value = '';
+  state.breed = ''; state.animalKey = ''; state.animalImage = ''; state.petColor = '';
+  revealStepField('customAnimalField', false);
+  revealStepField('animalThumbPreview', false);
+}
+function updateAnimalSelection(value) {
+  const item = ANIMAL_IMAGES.find(x => animalChoiceKey(x) === value);
+  state.animalKey = item ? value : '';
+  state.animalImage = '';
+  state.petColor = '';
+  state.petColorOther = '';
+  if (item) {
+    const display = item.breed ? animalLabel(item.breed) : animalLabel(item.animal);
+    state.breed = item.breed ? animalLabel(item.breed) : '';
+    state.otherSpecies = animalLabel(item.animal);
+    const thumb = $('animalThumbPreview');
+    thumb.innerHTML = '<img src="' + item.image + '" alt="' + esc(display) + '" loading="lazy"><span>' + esc(display) + '</span>';
+    revealStepField('animalThumbPreview', true);
+    revealStepField('customAnimalField', false);
+    const colors = selectedAnimalImages();
+    $('petColor').innerHTML = '<option value="">Selecciona el color…</option>' + colors.map(x =>
+      '<option value="' + esc(x.color) + '">' + esc(animalColorLabel(x.color)) + '</option>').join('');
+    $('petColorChoices').innerHTML = colors.map(x =>
+      '<button type="button" class="animal-color-option" data-animal-image="' + esc(x.image) + '" data-animal-color="' + esc(x.color) + '">' +
+      '<img src="' + x.image + '" alt="" loading="lazy" decoding="async"><span>' + esc(animalColorLabel(x.color)) + '</span></button>').join('');
+  } else if (value === '__custom__') {
+    state.breed = 'No especificada';
+    state.otherSpecies = '';
+    $('animalThumbPreview').innerHTML = '<span class="animal-custom-note">Escribe el nombre de tu compañero.</span>';
+    revealStepField('animalThumbPreview', true);
+    revealStepField('customAnimalField', true);
+    $('customAnimalName').value = '';
+    $('petColor').innerHTML = '<option value="">Escribe el color…</option><option value="Otro">Otro</option>';
+    $('petColorChoices').innerHTML = '';
+  }
+  if (!item && value !== '__custom__') { state.breed = ''; state.otherSpecies = ''; $('animalThumbPreview').innerHTML = ''; revealStepField('animalThumbPreview', false); }
+  $('petColorOther').style.display = 'none';
+  state.weight = ''; state.weightConfirmed = false; state.urnId = null;
+  $('weightRange').value = '';
+  updatePetFlow(); renderUrns(); applyServiceUI();
+}
+function selectAnimalColor(image, color) {
+  state.animalImage = image;
+  state.petColor = color;
+  state.petColorOther = '';
+  $('petColor').value = color;
+  $('petColorChoices').querySelectorAll('.animal-color-option').forEach(b => b.classList.toggle('selected', b.dataset.animalImage === image));
+  refreshRemisionPreview();
+}
+
 
 let workerMode = false, logoTaps = 0, workerUnlockArmed = false, workerUnlockTimer = null;
 const WORKER_UNLOCK_WINDOW = 3000;
-let state = { extraQuantities: {}, service: null, species: '', otherSpecies: '', breed: '', weight: '', weightConfirmed: false, urnId: null, plus: false, huella: false, cert: false, plusQty: 0, huellaQty: 0, certQty: 0, petColor: '', petColorOther: '', color: 'Plateado', frame: 'Plateado', frameIcons: [], frameIconColor: 'Negro', plusMessage: '', vinylExtraColor: 'Plateado', vinylExtraMessage: '', paymentStatus: 'No pagado', paymentOther: '' };
+let state = { extraQuantities: {}, service: null, species: '', otherSpecies: '', breed: '', animalKey: '', animalImage: '', weight: '', weightConfirmed: false, urnId: null, plus: false, huella: false, cert: false, plusQty: 0, huellaQty: 0, certQty: 0, petColor: '', petColorOther: '', color: 'Plateado', frame: 'Plateado', frameIcons: [], frameIconColor: 'Negro', plusMessage: '', vinylExtraColor: 'Plateado', vinylExtraMessage: '', paymentStatus: 'No pagado', paymentOther: '' };
 
 const $ = id => document.getElementById(id);
 const val = id => (($(id)?.value || '').trim() || '—');
@@ -160,7 +294,7 @@ function selectUrn(id) {
 /* ---------- Servicio comunitario: sin urna ---------- */
 function applyServiceUI() {
   const com = isCom();
-  $('urnPickerWrap').style.display = (com || !state.weight) ? 'none' : '';
+  $('urnPickerWrap').style.display = (com || !state.weightConfirmed) ? 'none' : '';
   const note = $('comNote');
   if (com) {
     const p = state.weight && comPrice()[state.weight];
@@ -173,8 +307,10 @@ function applyServiceUI() {
 
 function revealStepField(id, visible) { const el = $(id); if (!el) return; el.style.display = visible ? '' : 'none'; if (visible) el.classList.add('step-reveal'); else el.classList.remove('step-reveal'); }
 function updatePetFlow() {
-  const ready = state.species === 'otro' ? !!state.otherSpecies.trim() : !!state.breed;
-  revealStepField('breedField', state.species === 'perro'); revealStepField('catBreedField', state.species === 'gato'); revealStepField('otherSpeciesField', state.species === 'otro');
+  const ready = state.animalKey ? true : state.species === 'otro' ? !!(state.otherSpecies || '').trim() : !!state.breed;
+  revealStepField('breedField', !!state.species);
+  revealStepField('catBreedField', false);
+  revealStepField('otherSpeciesField', false);
   revealStepField('weightField', !!state.species && ready);
   revealStepField('manualWeightAction', !!(breedSize[state.breed] || catSize[state.breed]));
   revealStepField('confirmWeightBtn', !!state.weight && !!state.species && ready && !state.weightConfirmed);
@@ -182,7 +318,8 @@ function updatePetFlow() {
 }
 function autoWeight() {
   const s = state.species === 'perro' ? breedSize[state.breed] : state.species === 'gato' ? catSize[state.breed] : null;
-  if (s) { state.weight = s; $('weightRange').value = s; } else if (state.species !== 'otro') { state.weight = ''; $('weightRange').value = ''; }
+  if (s) { state.weight = s; $('weightRange').value = s; }
+  else { state.weight = ''; $('weightRange').value = ''; }
   state.weightConfirmed = false;
   const u = getUrn(state.urnId); if (!u || !state.weight || !u.prices[state.weight] || u.soldOut) state.urnId = null;
   updatePetFlow(); renderUrns(); applyServiceUI();
@@ -427,8 +564,8 @@ function updatePayNote() {
 }
 
 /* ---------- Mensajes de WhatsApp ---------- */
-function speciesLabel() { return state.species === 'otro' ? (state.otherSpecies || 'Otro') : state.species ? state.species.charAt(0).toUpperCase() + state.species.slice(1) : '—'; }
-function petColorLabel() { return state.petColor === 'Otro' ? (state.petColorOther.trim() || 'Otro') : (state.petColor || '—'); }
+function speciesLabel() { return ['ave','pez','otro'].includes(state.species) ? (state.otherSpecies || (state.species === 'ave' ? 'Ave' : state.species === 'pez' ? 'Pez' : 'Otro')) : state.species ? state.species.charAt(0).toUpperCase() + state.species.slice(1) : '—'; }
+function petColorLabel() { return state.petColor === 'Otro' ? (state.petColorOther.trim() || 'Otro') : state.petColor ? animalColorLabel(state.petColor) : '—'; }
 function fmtDate() { const v = $('petDate')?.value; return v ? CERT.formatDate(v) : '—'; }
 function mapsLink(a) { return a && a !== '—' ? 'https://maps.google.com/?q=' + encodeURIComponent(a) : ''; }
 function normalizePhone(raw) {
@@ -444,7 +581,7 @@ function buildMessage(audience) {
   const urn = getUrn(state.urnId);
   const serviceName = isCom() ? 'Cremación Comunitaria' : 'Cremación Individual';
   const ex = extrasList();
-  const breedTxt = state.breed ? ' / ' + state.breed : '';
+  const breedTxt = state.breed && state.breed !== 'No especificada' ? ' / ' + state.breed : '';
 
   if (audience === 'grupo') {
     const p = paymentInfo();
@@ -550,7 +687,7 @@ function renderSummary() {
 }
 function requiredOk() {
   const ids = ['petName', 'petAge', 'petDate', 'ownerName', 'ownerPhone', 'ownerAddress'];
-  return hasValidSelection() && state.species && state.weight && state.petColor && (state.petColor !== 'Otro' || state.petColorOther.trim()) && ids.every(id => val(id) !== '—') && (state.species !== 'otro' || state.otherSpecies.trim()) && (state.species === 'otro' || !!state.breed);
+  return hasValidSelection() && state.species && state.weight && state.petColor && (state.animalImage || state.petColorOther.trim()) && ids.every(id => val(id) !== '—') && (state.animalKey || (state.species === 'otro' && state.otherSpecies.trim()));
 }
 
 /* ---------- Modo Trabajador ---------- */
@@ -583,11 +720,35 @@ document.querySelectorAll('[data-service]').forEach(b => b.onclick = () => {
 });
 document.querySelectorAll('[data-wa-text]').forEach(b => b.onclick = () => window.open('https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(b.dataset.waText), '_blank'));
 $('species').onchange = e => {
-  state.species = e.target.value; state.breed = ''; state.otherSpecies = ''; state.weight = ''; state.weightConfirmed = false; state.urnId = null; $('breed').value = ''; $('catBreed').value = ''; $('weightRange').value = ''; updatePetFlow(); autoWeight();
+  state.species = e.target.value;
+  state.breed = ''; state.otherSpecies = ''; state.animalKey = ''; state.animalImage = ''; state.petColor = ''; state.petColorOther = '';
+  state.weight = ''; state.weightConfirmed = false; state.urnId = null;
+  $('breed').value = ''; $('weightRange').value = '';
+  $('petColorOther').style.display = 'none';
+  renderAnimalChoices(); updatePetFlow(); autoWeight();
 };
-$('otherSpecies').oninput = e => { state.otherSpecies = e.target.value; updatePetFlow(); if (state.species === 'otro') { state.weight = ''; state.weightConfirmed = false; $('weightRange').value = ''; } };
-$('breed').onchange = e => { state.breed = e.target.value; autoWeight(); };
-$('catBreed').onchange = e => { state.breed = e.target.value; autoWeight(); };
+$('breed').onchange = e => updateAnimalSelection(e.target.value);
+$('customAnimalName').oninput = e => {
+  state.otherSpecies = e.target.value.trim(); state.breed = state.otherSpecies ? 'No especificada' : '';
+  state.weight = ''; state.weightConfirmed = false; updatePetFlow(); refreshRemisionPreview();
+};
+$('petColor').onchange = e => {
+  state.petColor = e.target.value; state.animalImage = '';
+  state.petColorOther = ''; $('petColorOther').style.display = e.target.value === 'Otro' ? 'block' : 'none';
+  if(e.target.value === 'Otro') $('petColorOther').focus();
+  refreshRemisionPreview();
+};
+$('petColorOther').oninput = e => { state.petColorOther = e.target.value; refreshRemisionPreview(); };
+$('petColorChoices').addEventListener('click', e => {
+  const b = e.target.closest('[data-animal-image]'); if (b) selectAnimalColor(b.dataset.animalImage,b.dataset.animalColor);
+});
+const farePhraseCountInit = $('farewellPhraseCount'); if (farePhraseCountInit) farePhraseCountInit.textContent = Array.from($('farewellPhrase').value).length + '/30 caracteres';
+$('farewellPhrase').addEventListener('input', e => {
+  const chars = Array.from(e.target.value).slice(0,30);
+  if(e.target.value !== chars.join('')) e.target.value = chars.join('');
+  $('farewellPhraseCount').textContent = chars.length + '/30 caracteres';
+  refreshRemisionPreview();
+});
 $('weightRange').onchange = e => {
   state.weight = e.target.value; state.weightConfirmed = false; updatePetFlow();
   const u = getUrn(state.urnId);
@@ -635,8 +796,7 @@ document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => {
 });
 $('paymentStatus').onchange = e => { $('paymentOther').style.display = e.target.value === 'Otro' ? 'block' : 'none'; state.paymentStatus = e.target.value; updatePayNote(); };
 $('paymentOther').oninput = e => { state.paymentOther = e.target.value; updatePayNote(); };
-$('petColor').onchange = e => { state.petColor = e.target.value; state.petColorOther = ''; $('petColorOther').style.display = state.petColor === 'Otro' ? 'block' : 'none'; if (state.petColor === 'Otro') $('petColorOther').focus(); };
-$('petColorOther').oninput = e => { state.petColorOther = e.target.value; };
+
 $('next4').onclick = () => {
   if (!requiredOk()) { alert('Para continuar, elige una urna y completa los datos marcados con *. Gracias por tu paciencia.'); return; }
   renderSummary(); goTo(5);
@@ -689,7 +849,7 @@ function certData() {
   return {
     name: val('petName') === '—' ? '' : val('petName'),
     kind: state.species, otherSpecies: state.otherSpecies,
-    breed: breedForCert(), color: petColorLabel(), age: val('petAge'),
+    breed: breedForCert(), color: petColorLabel(), imageUrl: state.animalImage || '', age: val('petAge'), otherSpecies: state.otherSpecies,
     cremation: isCom() ? 'Comunitaria' : 'Individual',
     owner: val('ownerName'), date: $('petDate').value,
     doctor: CFG.DOCTOR ? { name: CFG.DOCTOR.name, title: CFG.DOCTOR.title } : undefined
@@ -847,19 +1007,16 @@ async function sendRemisionToClient(){
   if(!workerMode)return;
   const btn=$('sendRemisionToClient');btn.disabled=true;
   try{
-    const phone=normalizePhone(val('ownerPhone'));
-    if(!/^52\d{10}$|^\d{11,15}$/.test(phone)){alert('Revisa el teléfono del cliente antes de compartir la nota.');return;}
-    if(!confirm('Se abrirá el chat de WhatsApp de '+val('ownerName')+' (+'+phone+'). El PDF se descargará para que lo adjuntes en ese chat. ¿Continuar?'))return;
     const file=await createRemisionFile();
-    const blobUrl=URL.createObjectURL(file),a=document.createElement('a');
-    a.href=blobUrl;a.download=file.name;document.body.appendChild(a);a.click();a.remove();
-    setTimeout(()=>URL.revokeObjectURL(blobUrl),60000);
-    const message='Hola '+val('ownerName')+', te compartimos tu nota de remisión NEXTLI.\n\n'+buildMessage('recibo')+'\n\nAdjunto encontrarás el PDF de tu nota de remisión.';
-    const url='https://wa.me/'+phone+'?text='+encodeURIComponent(message);
-    const opened=window.open(url,'_blank','noopener,noreferrer');
-    if(!opened)window.location.href=url;
-    alert('Se descargó la nota PDF y se abrió el chat del número del cliente. Adjunta el archivo descargado para completar el envío.');
-  }catch(e){if(e&&e.name!=='AbortError'){console.error(e);alert('No se pudo preparar la nota PDF. Puedes descargarla e intentarlo de nuevo.');}}
+    if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],title:'Nota de remisión NEXTLI',text:'Nota de remisión de '+val('petName')});
+      return;
+    }
+    const url=URL.createObjectURL(file),a=document.createElement('a');
+    a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+    alert('Tu navegador no permite compartir el PDF directamente. El archivo se descargó; abre el menú Compartir del teléfono, selecciona WhatsApp y elige al cliente.');
+  }catch(e){if(e&&e.name!=='AbortError'){console.error(e);alert('No se pudo compartir la nota PDF. Intenta descargarla y compartirla desde tu teléfono.');}}
   finally{btn.disabled=false;}
 }
 $('downloadRemision').onclick=generateRemisionPreview;
