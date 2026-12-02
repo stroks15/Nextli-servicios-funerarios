@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nextli-configurator-v3-note-pdf-icons';
+const CACHE_NAME = 'nextli-configurator-v4-animal-catalog-share-pdf';
 const CORE = [
   '/',
   '/?modo=trabajador',
