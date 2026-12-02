@@ -134,7 +134,7 @@ function updateAnimalSelection(value) {
   $('petColorOther').style.display = 'none';
   state.weight = ''; state.weightConfirmed = false; state.urnId = null;
   $('weightRange').value = '';
-  updatePetFlow(); renderUrns(); applyServiceUI();
+  autoWeight();
 }
 function selectAnimalColor(image, color) {
   state.animalImage = image;
@@ -733,7 +733,9 @@ $('customAnimalName').oninput = e => {
   state.weight = ''; state.weightConfirmed = false; updatePetFlow(); refreshRemisionPreview();
 };
 $('petColor').onchange = e => {
-  state.petColor = e.target.value; state.animalImage = '';
+  state.petColor = e.target.value;
+  const chosen = selectedAnimalImages().find(x => x.color === e.target.value);
+  state.animalImage = chosen ? chosen.image : '';
   state.petColorOther = ''; $('petColorOther').style.display = e.target.value === 'Otro' ? 'block' : 'none';
   if(e.target.value === 'Otro') $('petColorOther').focus();
   refreshRemisionPreview();
