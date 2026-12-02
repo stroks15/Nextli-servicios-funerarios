@@ -843,8 +843,7 @@ $('downloadRemision').onclick = downloadRemisionPdf;
 /* ---------- Certificado de cremación (canvas → PDF) ---------- */
 let certCanvas = null;
 function breedForCert() {
-  if (state.species === 'otro') return '—';
-  if (!state.breed) return '—';
+  if (!state.breed || state.breed === 'No especificada') return '—';
   return /^mestizo/i.test(state.breed) ? 'Mestizo' : state.breed;
 }
 function certData() {
