@@ -448,8 +448,14 @@
     const ns = fitFont(ctx, name, script, 84, 30, nameMax);
     ctx.font = script(ns);
     ctx.fillText(name, nameCx, 360);
+    if (d.farewellPhrase && d.farewellPhrase.trim()) {
+      ctx.textAlign = 'center'; ctx.fillStyle = COLORS.ink;
+      const phraseSize = fitFont(ctx, d.farewellPhrase.trim(), s => serif(s, 600, 'italic'), 27, 17, nameMax);
+      ctx.font = serif(phraseSize, 600, 'italic');
+      ctx.fillText(d.farewellPhrase.trim(), nameCx, 394);
+    }
     ctx.fillStyle = COLORS.ink;
-    ctx.fillRect(nameCx - 232, 396, 464, 2.2);
+    ctx.fillRect(nameCx - 232, d.farewellPhrase && d.farewellPhrase.trim() ? 420 : 396, 464, 2.2);
 
     // Bloque de datos
     const rows = [
