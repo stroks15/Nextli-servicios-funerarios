@@ -242,3 +242,19 @@ body.worker-mode{padding-bottom:84px}
 .nx-choice-dialog-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px;margin-top:22px}
 .nx-choice-dialog-actions .btn{min-height:44px;padding:10px 16px;border-radius:12px;font-size:13px}
 @media(max-width:520px){.nx-choice-dialog{padding:20px}.nx-choice-dialog-actions{flex-direction:column-reverse}.nx-choice-dialog-actions .btn{width:100%}}
+
+
+/* Selector visual de variantes y colores de mascotas: miniaturas ligeras */
+.animal-thumb-preview{display:flex;align-items:center;gap:10px;margin-top:10px;padding:8px 10px;border:1px solid #e6e0d5;border-radius:12px;background:#fffdf8;color:#17263a;font-weight:600}
+.animal-thumb-preview img{width:58px;height:58px;object-fit:contain;border-radius:9px;background:#f7f4ed}
+.animal-color-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px}
+.animal-color-option{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:108px;padding:8px 6px;border:1px solid #ddd8ce;border-radius:13px;background:#fff;color:#17263a;font:600 12px/1.3 Poppins,Arial,sans-serif;cursor:pointer}
+.animal-color-option img{width:72px;height:68px;max-width:100%;object-fit:contain}
+.animal-color-option.selected{border:2px solid #a88b43;background:#fff8e5;box-shadow:0 0 0 2px rgba(168,139,67,.14)}
+.animal-custom-note{font-size:13px;color:#49566a}
+#petColorChoices:empty{display:none}
+#petColor{margin-bottom:4px}
+#confirmWeightBtn,#manualWeightBtn,.wizard-nav .btn-outline,.wizard-nav .btn-outline-dark{color:#17263a!important;border-color:#7b8491!important;font-weight:700!important;background:#fff!important}
+#confirmWeightBtn:focus-visible,#manualWeightBtn:focus-visible,.wizard-nav button:focus-visible{outline:3px solid #d7b54b;outline-offset:2px}
+#farewellPhraseCount{display:block;margin-top:5px;text-align:right;color:#687386;font-size:12px}
+@media(max-width:520px){.animal-color-choices{grid-template-columns:repeat(2,minmax(0,1fr))}.animal-color-option img{width:66px;height:62px}}
