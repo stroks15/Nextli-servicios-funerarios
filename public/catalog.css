@@ -232,3 +232,13 @@ body.worker-mode{padding-bottom:84px}
 
 /* Evita que los SVG pequeños de iconos hereden el tamaño completo del marco */
 .frame-preview-shell #plusFramePreview{width:100%;height:100%}.frame-preview-shell #frameDecorations svg{display:block;width:26px;height:26px;overflow:visible}
+
+
+/* Diálogos de compatibilidad entre la personalización individual y Paquete Plus */
+.nx-choice-dialog{width:min(92vw,440px);max-width:440px;border:1px solid #e8e1d3;border-radius:18px;padding:24px;background:#fffdf8;color:#17263a;box-shadow:0 22px 70px rgba(16,25,40,.28)}
+.nx-choice-dialog::backdrop{background:rgba(13,22,35,.58);backdrop-filter:blur(2px)}
+.nx-choice-dialog h3{margin:0 0 12px;font:700 21px/1.25 Georgia,serif;color:#17263a}
+.nx-choice-dialog p{margin:0;color:#4e5968;font:500 14px/1.65 Poppins,Arial,sans-serif}
+.nx-choice-dialog-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px;margin-top:22px}
+.nx-choice-dialog-actions .btn{min-height:44px;padding:10px 16px;border-radius:12px;font-size:13px}
+@media(max-width:520px){.nx-choice-dialog{padding:20px}.nx-choice-dialog-actions{flex-direction:column-reverse}.nx-choice-dialog-actions .btn{width:100%}}
