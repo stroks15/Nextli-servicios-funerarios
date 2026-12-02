@@ -546,7 +546,7 @@
     if (!(jpeg instanceof Uint8Array) || jpeg.length < 4 || jpeg[0] !== 0xff || jpeg[1] !== 0xd8 || jpeg[jpeg.length-2] !== 0xff || jpeg[jpeg.length-1] !== 0xd9) {
       throw new Error('La imagen de la nota no es un JPEG válido.');
     }
-    push('%PDF-1.4\n% NEXTLI\n');
+    push(new Uint8Array([37,80,68,70,45,49,46,52,10,37,226,227,207,211,10]));
     object(1, '<< /Type /Catalog /Pages 2 0 R >>');
     object(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
     object(3, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pdfW + ' ' + pdfH + '] /Resources << /XObject << /Im0 4 0 R >> /ProcSet [/PDF /ImageC] >> /Contents 5 0 R >>');
