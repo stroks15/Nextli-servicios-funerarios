@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nextli-configurator-v4-animal-catalog-share-pdf';
+const CACHE_NAME = 'nextli-configurator-v5-animal-selection-validation';
 const CORE = [
   '/',
   '/?modo=trabajador',
