@@ -122,10 +122,18 @@
     return t;
   }
 
+  function normalizeSpecies(value) {
+    const s = String(value || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').trim().toLowerCase();
+    if (/^(perro|perros|canino|canina|dog|dogs)$/.test(s)) return 'perro';
+    if (/^(gato|gatos|felino|felina|cat|cats)$/.test(s)) return 'gato';
+    return s;
+  }
+
   function speciesLabel(d) {
-    if (d.kind === 'perro') return 'Canino';
-    if (d.kind === 'gato') return 'Felino';
-    const o = (d.otherSpecies || '').trim();
+    const kind = normalizeSpecies(d.kind);
+    if (kind === 'perro') return 'Canino';
+    if (kind === 'gato') return 'Felino';
+    const o = (d.otherSpecies || d.kind || '').trim();
     return o ? o.charAt(0).toUpperCase() + o.slice(1) : 'Otro';
   }
 
@@ -244,9 +252,10 @@
     const palette = { miel:'#D4A373', café:'#6F4E37', cafe:'#6F4E37', negro:'#2B2B2B', blanco:'#F8F9FA', crema:'#F2E2C4', beige:'#DCC7A1', gris:'#9A9A9A', 'gris claro':'#C8C8C8', 'gris oscuro':'#55565A', dorado:'#C89B3C', rojizo:'#A65B3A', naranja:'#C97935', chocolate:'#5A3828', atigrado:'#A66A3F' };
     const coat = palette[rawColor] || (/(blanco|crema|marfil)/.test(rawColor) ? '#F2E8D5' : /(negro|oscuro)/.test(rawColor) ? '#383838' : /(gris|plata)/.test(rawColor) ? '#99999B' : /(café|cafe|chocolate)/.test(rawColor) ? '#6F4E37' : /(rojo|naranja|canela)/.test(rawColor) ? '#B96F42' : '#B78B65');
     const dark = /(negro|oscuro)/.test(rawColor) ? '#171717' : /(blanco|crema|marfil)/.test(rawColor) ? '#B8AFA3' : '#49372C';
-    const isCat = d.kind === 'gato';
+    const kind = normalizeSpecies(d.kind);
+    const isCat = kind === 'gato';
     const animal = String(d.otherSpecies || '').toLowerCase();
-    const isOther = d.kind !== 'perro' && d.kind !== 'gato';
+    const isOther = kind !== 'perro' && kind !== 'gato';
     const isBird = isOther && /(ave|pájaro|pajaro|canario|loro|periquito)/.test(animal);
     const isRabbit = isOther && /(conejo|liebre)/.test(animal);
     const breed = String(d.breed || '').toLowerCase();
@@ -286,7 +295,7 @@
   }
   // Genera una ilustración fotorrealista con IA. Se cachea en IndexedDB
   // para no volver a pagar una generación al reimprimir el mismo certificado.
-  const PET_ART_DB = 'nextli-pet-art-v1';
+  const PET_ART_DB = 'nextli-pet-art-v2';
   function petArtKey(d) {
     return [d.kind, d.otherSpecies || '', d.breed || '', d.color || ''].join('|')
       .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().trim();
@@ -317,8 +326,9 @@
   }
   async function petStaticIllustration(d) {
     if (d.imageUrl) { const chosen = await loadImage(d.imageUrl); if (chosen) return d.imageUrl; }
-    const species = d.kind === 'perro' || d.kind === 'gato'
-      ? d.kind : (d.otherSpecies || d.kind || 'otro');
+    const kind = normalizeSpecies(d.kind);
+    const species = kind === 'perro' || kind === 'gato'
+      ? kind : (d.otherSpecies || d.kind || 'otro');
     const breed = d.breed && d.breed !== '—' ? d.breed : 'mestizo';
     const color = d.color || 'natural';
     const base = [petImageSlug(species), petImageSlug(breed), petImageSlug(color)].join('__');
@@ -343,7 +353,8 @@
       if (cached) return cached;
     } catch (_) { /* caché opcional */ }
 
-    const species = d.kind === 'perro' ? 'perro' : d.kind === 'gato' ? 'gato' : (d.otherSpecies || 'animal');
+    const kind = normalizeSpecies(d.kind);
+    const species = kind === 'perro' || kind === 'gato' ? kind : (d.otherSpecies || 'animal');
     const breed = String(d.breed || 'mestizo');
     const color = String(d.color || 'color natural');
     const prompt = [
@@ -393,6 +404,13 @@
       console.warn('[NEXTLI] No se pudo crear la ilustración realista:', error);
       petPortrait = await loadImage(petIllustrationDataFallback(d));
     }
+    // Nunca sustituir al compañero por una huella: si la imagen seleccionada o
+    // la generación IA no se pueden cargar, dibujamos la ilustración vectorial
+    // específica de perro, gato u otra especie.
+    if (!petPortrait) {
+      window.NEXTLI_CERT_ART_STATUS = 'respaldo';
+      petPortrait = await loadImage(petIllustrationDataFallback(d));
+    }
     const [seal, signature] = await Promise.all([
       loadImage(sealSrc),
       sigSrc ? loadImage(sigSrc) : Promise.resolve(null),
@@ -438,8 +456,18 @@
     // Emblema del animal sin círculo, colocado a la izquierda del nombre como en la referencia.
     // La ilustración cambia de especie, raza y color según los datos capturados.
     const px = 316, py = 325;
-    if (petPortrait) ctx.drawImage(petPortrait, px - 76, py - 64, 152, 128);
-    else { pawPath(ctx, px, py + 4, 1.0); ctx.fillStyle = '#a87a22'; ctx.fill('nonzero'); }
+    if (petPortrait) {
+      ctx.drawImage(petPortrait, px - 76, py - 64, 152, 128);
+    } else {
+      // Último recurso neutral: silueta animal, nunca una huella fija de perro/gato.
+      ctx.save();
+      ctx.fillStyle = '#a87a22';
+      ctx.beginPath();
+      ctx.ellipse(px, py + 12, 35, 22, 0, 0, Math.PI * 2);
+      ctx.ellipse(px + 24, py - 18, 18, 20, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
 
     // Nombre + línea
     const nameCx = 612, nameMax = 420;
