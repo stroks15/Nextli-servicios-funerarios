@@ -108,7 +108,7 @@ function updateAnimalSelection(value) {
   state.petColorOther = '';
   if (item) {
     const display = item.breed ? animalLabel(item.breed) : animalLabel(item.animal);
-    state.breed = display;
+    state.breed = item.breed ? animalLabel(item.breed) : '';
     state.otherSpecies = animalLabel(item.animal);
     const thumb = $('animalThumbPreview');
     thumb.innerHTML = '<img src="' + item.image + '" alt="' + esc(display) + '" loading="lazy"><span>' + esc(display) + '</span>';
@@ -307,7 +307,7 @@ function applyServiceUI() {
 
 function revealStepField(id, visible) { const el = $(id); if (!el) return; el.style.display = visible ? '' : 'none'; if (visible) el.classList.add('step-reveal'); else el.classList.remove('step-reveal'); }
 function updatePetFlow() {
-  const ready = state.species === 'otro' && !state.animalKey ? !!(state.otherSpecies || '').trim() : !!state.breed;
+  const ready = state.animalKey ? true : state.species === 'otro' ? !!(state.otherSpecies || '').trim() : !!state.breed;
   revealStepField('breedField', !!state.species);
   revealStepField('catBreedField', false);
   revealStepField('otherSpeciesField', false);
