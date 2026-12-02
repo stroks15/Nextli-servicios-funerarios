@@ -106,13 +106,16 @@ window.addEventListener('load', function () {
     el.insertBefore(s, el.firstChild);
   });
 
-  /* 3 · No dejar elegir urna sin especie, raza y peso */
+  /* 3 · Validación compatible con todo el catálogo de animales.
+     Hay selecciones válidas (canario, cacatúa, guppy y gatos sin raza)
+     cuyo archivo no contiene un sub-tipo en state.breed. animalKey identifica
+     esas selecciones; otherSpecies conserva el nombre visible del animal. */
   var origSelect = window.selectUrn;
   if (typeof origSelect === 'function') {
     window.selectUrn = function (id) {
-      var breedOk = state.species === 'otro' ? state.otherSpecies : state.breed;
-      if (!state.species || !breedOk || !state.weight) {
-        INV.toast('Por favor, primero selecciona la especie, raza y peso de tu mascota antes de elegir una urna.');
+      var animalSelected = !!(state.animalKey || state.breed || state.otherSpecies);
+      if (!state.species || !animalSelected || !state.weight) {
+        INV.toast('Selecciona el tipo de compañero y confirma su peso antes de elegir una urna.');
         var f = $('species'); if (f) { f.scrollIntoView({ behavior: 'smooth', block: 'center' }); f.focus(); }
         return;
       }
