@@ -258,3 +258,5 @@ body.worker-mode{padding-bottom:84px}
 #confirmWeightBtn:focus-visible,#manualWeightBtn:focus-visible,.wizard-nav button:focus-visible{outline:3px solid #d7b54b;outline-offset:2px}
 #farewellPhraseCount{display:block;margin-top:5px;text-align:right;color:#687386;font-size:12px}
 @media(max-width:520px){.animal-color-choices{grid-template-columns:repeat(2,minmax(0,1fr))}.animal-color-option img{width:66px;height:62px}}
+
+.nx-choice-dialog-actions .btn-outline,.nx-choice-dialog-actions .btn-outline-dark{color:#17263a!important;border:1px solid #697586!important;background:#fff!important;font-weight:700!important}
