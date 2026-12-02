@@ -206,6 +206,9 @@ function buildExtraCards() {
       config.hidden = true;
       config.innerHTML = '<h6>Personaliza el vinilo de la misma urna</h6><div class="urn-preview-shell"><img src="/images/urna-clasica.jpg" alt="Muestra de personalización de vinilo aplicada a la misma urna" loading="lazy"><svg class="urn-vinyl-art" viewBox="0 0 512 288" aria-hidden="true"><g class="urn-vinyl-mark"><text x="256" y="237" text-anchor="middle" class="urn-vinyl-name">Luna ♡</text><path d="M205 246 Q256 260 307 246" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><text x="256" y="270" text-anchor="middle" class="urn-vinyl-caption">Siempre en mi corazón</text></g></svg></div><div class="vinyl-colors" role="group" aria-label="Color del vinilo de la misma urna">' + ['Plateado','Blanco','Negro','Dorado'].map(color => '<button type="button" class="color-swatch ' + (color === state.vinylExtraColor ? 'selected' : '') + '" data-vinyl-extra-color="' + color + '" aria-pressed="' + (color === state.vinylExtraColor) + '">' + color + '</button>').join('') + '</div><div class="field vinyl-message-field"><label>Mensaje personalizado para la urna (opcional)</label><textarea data-vinyl-extra-message maxlength="25" rows="2" placeholder="Ej. Siempre en mi corazón…">' + esc(state.vinylExtraMessage) + '</textarea><small data-vinyl-extra-count>' + Array.from(state.vinylExtraMessage).length + '/25 caracteres</small></div>';
       c.querySelector('.pcard-body').appendChild(config);
+      // Los controles internos pertenecen al formulario de personalización, no al clic de selección de la tarjeta.
+      config.addEventListener('click', e => e.stopPropagation());
+      config.addEventListener('pointerdown', e => e.stopPropagation());
       config.querySelectorAll('[data-vinyl-extra-color]').forEach(b => b.addEventListener('click', e => {
         e.stopPropagation();
         state.vinylExtraColor = b.dataset.vinylExtraColor;
@@ -218,6 +221,7 @@ function buildExtraCards() {
         state.vinylExtraMessage = chars.join('');
         if (extraMessage.value !== state.vinylExtraMessage) extraMessage.value = state.vinylExtraMessage;
         config.querySelector('[data-vinyl-extra-count]').textContent = chars.length + '/25 caracteres';
+        refreshRemisionPreview();
       });
     }
     const tog = () => toggleExtra(x.id);
@@ -324,9 +328,34 @@ const FRAME_ICON_OPTIONS = [
   ['hueso','Hueso'],['pelota','Pelota'],['moño','Moño'],['osito','Osito'],
   ['corazon','Corazón'],['collar','Collar'],['plato','Plato'],['casita','Casita']
 ].map(([id,label]) => ({id,label}));
+
+// Dibujos vectoriales internos (viewBox común 0 0 100 100): no dependen de sprites externos,
+// símbolos incompletos ni referencias <use> que algunos navegadores móviles recortan.
+const FRAME_ICON_SVGS = {
+  perro:'<path d="M14 43 8 36 8 28 18 32 29 34 43 31 53 23 62 17 70 20 74 28 84 29 94 35 91 43 80 46 76 56 69 62 65 78 69 88 60 90 54 84 54 67 42 66 35 62 29 69 24 84 27 90 17 90 13 84 16 68 20 55 18 48Z"/><path d="M66 18 72 8 78 20Z"/>',
+  gato:'<path d="M24 91Q14 84 16 68Q17 54 27 43L25 12 43 28 58 25 77 8 76 39Q88 52 84 69Q82 84 69 91H43Q31 91 24 91Z"/><path d="M18 72Q3 70 8 52Q13 39 25 43Q35 47 27 56Q19 61 18 72Z"/>',
+  conejo:'<path d="M30 42Q21 19 27 8Q32 3 38 13L49 39Q57 34 68 39Q87 45 89 64Q91 83 73 90H39Q18 87 13 70Q9 54 30 42Z"/><path d="M50 37Q42 10 53 5Q62 3 65 17L68 39Z"/>',
+  tortuga:'<ellipse cx="50" cy="55" rx="31" ry="27"/><circle cx="50" cy="16" r="10"/><path d="M23 37 9 28 6 35 18 48ZM77 37 91 28 94 35 82 48ZM27 75 15 88 23 94 39 82ZM73 75 85 88 77 94 61 82Z"/>',
+  pato:'<path d="M12 60Q22 48 42 49Q48 35 44 25Q42 11 57 10Q72 10 72 27Q72 37 65 44Q80 45 88 55L98 59 87 66 73 64Q67 84 46 88Q21 92 12 76L5 68Z"/>',
+  pajaro:'<path d="M12 67Q24 50 43 34Q54 18 69 21Q84 24 85 40Q85 55 72 63Q60 72 42 68L28 88 22 88 27 68Z"/><path d="M79 31 96 37 80 42Z"/><path d="M45 68 40 88 48 88 54 70Z"/>',
+  pez:'<path d="M8 50Q27 19 61 30Q74 34 83 43L97 31 95 50 97 69 83 57Q72 67 60 71Q27 81 8 50Z"/><circle cx="67" cy="45" r="4" fill="#fff"/>',
+  pollito:'<circle cx="51" cy="54" r="32"/><circle cx="45" cy="20" r="16"/><path d="M59 18 76 24 60 31Z"/><path d="M19 82 10 93 38 91 44 79ZM61 79 67 92 91 93 78 80Z"/>',
+  huella:'<ellipse cx="50" cy="68" rx="24" ry="20"/><ellipse cx="20" cy="37" rx="10" ry="15" transform="rotate(-24 20 37)"/><ellipse cx="42" cy="23" rx="10" ry="15"/><ellipse cx="65" cy="23" rx="10" ry="15"/><ellipse cx="83" cy="39" rx="10" ry="15" transform="rotate(24 83 39)"/>',
+  planta:'<path d="M47 91H55V52Q70 29 85 31Q83 51 57 60V70Q75 49 93 53Q88 76 57 79V91Z"/><path d="M47 63Q25 48 9 53Q14 76 47 79V91H55V49Q42 13 25 8Q22 35 47 55Z"/>',
+  rosa:'<path d="M48 43Q28 37 32 22Q36 8 50 16Q58 2 71 13Q85 25 66 40Q57 48 48 43Z"/><path d="M49 43H56V91H49Z"/><path d="M51 67Q29 49 17 58Q25 79 51 76ZM55 79Q73 57 88 65Q80 86 55 88Z"/>',
+  girasol:'<g><ellipse cx="50" cy="15" rx="9" ry="16"/><ellipse cx="50" cy="85" rx="9" ry="16"/><ellipse cx="15" cy="50" rx="16" ry="9"/><ellipse cx="85" cy="50" rx="16" ry="9"/><ellipse cx="25" cy="25" rx="9" ry="16" transform="rotate(-45 25 25)"/><ellipse cx="75" cy="25" rx="9" ry="16" transform="rotate(45 75 25)"/><ellipse cx="25" cy="75" rx="9" ry="16" transform="rotate(45 25 75)"/><ellipse cx="75" cy="75" rx="9" ry="16" transform="rotate(-45 75 75)"/><circle cx="50" cy="50" r="23"/></g><path d="M47 72H53V97H47Z"/>',
+  hueso:'<path d="M27 31Q15 31 12 21Q8 8 20 5Q29 3 35 14H65Q71 3 81 5Q94 8 88 21Q85 31 73 31V69Q85 69 88 79Q94 92 81 95Q71 97 65 86H35Q29 97 19 95Q6 92 12 79Q15 69 27 69Z"/>',
+  pelota:'<circle cx="50" cy="50" r="43"/><path d="M41 31 59 31 66 48 50 60 34 48Z" fill="#fff"/><path d="M50 7 59 17 59 31H41V17ZM8 35 22 31 34 48 26 65 12 65ZM92 35 78 31 66 48 74 65 88 65ZM26 65 34 48 50 60 50 82 38 91 22 79ZM74 65 66 48 50 60 50 82 62 91 78 79Z" fill="none" stroke="#fff" stroke-width="5"/>',
+  moño:'<path d="M45 42Q21 17 8 26Q1 38 17 55L43 60 32 94 49 76 57 76 69 94 59 60 84 55Q100 38 91 26Q77 17 55 42Z"/><rect x="39" y="37" width="22" height="29" rx="7" fill="#fff"/>',
+  osito:'<circle cx="25" cy="20" r="15"/><circle cx="75" cy="20" r="15"/><circle cx="50" cy="40" r="29"/><ellipse cx="50" cy="76" rx="25" ry="20"/><ellipse cx="17" cy="73" rx="12" ry="18" transform="rotate(28 17 73)"/><ellipse cx="83" cy="73" rx="12" ry="18" transform="rotate(-28 83 73)"/><ellipse cx="31" cy="93" rx="17" ry="8"/><ellipse cx="69" cy="93" rx="17" ry="8"/>',
+  corazon:'<path d="M50 88 13 53Q-1 38 12 19Q26 1 43 15L50 23 57 15Q74 1 88 19Q101 38 87 53Z"/>',
+  collar:'<path d="M12 23Q50 47 88 23L82 40Q50 61 18 40Z"/><rect x="42" y="37" width="16" height="18" rx="3"/><circle cx="50" cy="65" r="7"/>',
+  plato:'<path d="M12 45Q50 57 88 45L80 79Q50 91 20 79Z"/><ellipse cx="50" cy="44" rx="39" ry="12"/><path d="M21 41Q30 24 48 31Q64 20 79 39Q68 49 50 45Q31 51 21 41Z"/>',
+  casita:'<path d="M7 46 50 8 93 46 86 54 50 22 14 54Z"/><path d="M20 48H80V92H58V66H42V92H20Z"/><path d="M67 15H80V35H67Z"/>'
+};
 function renderFrameIconPicker() {
   const picker = $('frameIconPicker'); if (!picker) return;
-  picker.innerHTML = FRAME_ICON_OPTIONS.map(icon => `<button type="button" class="frame-icon-option ${state.frameIcons.includes(icon.id)?'selected':''}" data-frame-icon="${icon.id}" aria-pressed="${state.frameIcons.includes(icon.id)}" aria-label="${icon.label}" title="${icon.label}"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="/frame-icons.svg#icon-${icon.id}"></use></svg><span>${icon.label}</span></button>`).join('');
+  picker.innerHTML = FRAME_ICON_OPTIONS.map(icon => `<button type="button" class="frame-icon-option ${state.frameIcons.includes(icon.id)?'selected':''}" data-frame-icon="${icon.id}" aria-pressed="${state.frameIcons.includes(icon.id)}" aria-label="${icon.label}" title="${icon.label}"><svg viewBox="0 0 100 100" role="img" aria-hidden="true" style="color:#26364a">${FRAME_ICON_SVGS[icon.id]}</svg><span>${icon.label}</span></button>`).join('');
   const colors = $('frameIconColorRow');
   if (colors) colors.querySelectorAll('[data-frame-icon-color]').forEach(b => {
     const same = b.dataset.frameIconColor === state.frame;
@@ -364,7 +393,7 @@ function updatePersonalizationPreviews() {
     const slots = layouts[state.frameIcons.length] || [];
     frameGroup.innerHTML = state.frameIcons.map((id,i) => {
       const p = slots[i];
-      return p ? `<svg x="${p.x}" y="${p.y}" width="34" height="34" viewBox="0 0 100 100" style="color:${colorHex(state.frameIconColor)}"><use href="/frame-icons.svg#icon-${id}"></use></svg>` : '';
+      return p ? `<g transform="translate(${p.x} ${p.y}) scale(.34)" fill="${colorHex(state.frameIconColor)}">${FRAME_ICON_SVGS[id]||''}</g>` : '';
     }).join('');
   }
   document.querySelectorAll('[data-frame-color]').forEach(b => { const on=b.dataset.frameColor===state.frame;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on)); });
@@ -513,6 +542,7 @@ function renderSummary() {
         updatePersonalizationPreviews();
       }
       $('sendWa').href = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(buildMessage('cliente'));
+      refreshRemisionPreview();
     };
     control.addEventListener(control.tagName === 'SELECT' ? 'change' : 'input', update);
   });
@@ -596,6 +626,7 @@ $('plusMessage').oninput = e => {
   state.plusMessage = limited.join('');
   if (e.target.value !== state.plusMessage) e.target.value = state.plusMessage;
   $('plusMessageCount').textContent = `${limited.length}/25 caracteres`;
+  refreshRemisionPreview();
 };
 $('next3').onclick = () => { if (state.plus && state.frameIcons.length < 1) { alert('Selecciona al menos un icono y hasta un máximo de tres para el marco.'); $('frameIconPicker')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; } goTo(4); };
 document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => {
@@ -691,53 +722,117 @@ async function generateCertificate() {
 }
 function safe(s) { return String(s).replace(/[\/:*?"<>|]+/g, '-').replace(/\s+/g, '-').replace(/^-|-$/g, '') || 'Cremacion-Nextli'; }
 let remisionCanvas = null;
-function buildRemisionCanvas() {
-  const canvas=document.createElement('canvas'); canvas.width=1600; canvas.height=1237;
-  const ctx=canvas.getContext('2d'), ink='#17263a', muted='#687386', gold='#b8944d', paper='#fbf8f0';
-  ctx.fillStyle=paper;ctx.fillRect(0,0,1600,1237);
-  ctx.fillStyle=ink;ctx.font='bold 54px Georgia';ctx.fillText('NEXTLI',90,105);
-  ctx.font='24px Arial';ctx.fillStyle=muted;ctx.fillText('SERVICIOS FUNERARIOS · ACOMPAÑAMIENTO CON AMOR',92,145);
-  ctx.textAlign='right';ctx.font='bold 42px Georgia';ctx.fillStyle=ink;ctx.fillText('NOTA DE REMISIÓN',1510,105);
-  ctx.font='22px Arial';ctx.fillStyle=muted;ctx.fillText(nowStamp(),1510,145);ctx.textAlign='left';
-  ctx.fillStyle=gold;ctx.fillRect(90,180,1420,4);
-  ctx.font='bold 25px Arial';ctx.fillStyle=ink;ctx.fillText('DATOS DEL SERVICIO',90,238);
-  ctx.font='22px Arial';ctx.fillStyle=muted;
-  ctx.fillText('Mascota: '+val('petName'),90,286);
-  ctx.fillText('Especie / raza: '+speciesLabel()+(state.breed?' / '+state.breed:''),90,326);
-  ctx.fillText('Servicio: '+(isCom()?'Cremación comunitaria':'Cremación individual'),90,366);
-  ctx.fillText('Tamaño / peso: '+(SIZE_LABEL[state.weight]||'—'),90,406);
-  ctx.fillText('Propietario: '+val('ownerName'),850,286);ctx.fillText('Teléfono: '+val('ownerPhone'),850,326);
-  ctx.fillText('Dirección: '+val('ownerAddress'),850,366);ctx.fillText('Fecha de defunción: '+fmtDate(),850,406);
-  ctx.fillStyle=gold;ctx.fillRect(90,445,1420,2);ctx.font='bold 25px Arial';ctx.fillStyle=ink;ctx.fillText('CONCEPTOS Y PERSONALIZACIÓN',90,500);
-  let y=552;
-  const drawRow=(label,amount,sub=false)=>{
-    ctx.font=sub?'19px Arial':'bold 22px Arial';ctx.fillStyle=sub?muted:ink;
-    const max=amount?1120:1390,words=String(label).split(/\s+/);let line='';
-    for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>max&&line){ctx.fillText(line,sub?125:90,y);y+=sub?27:30;line=word;}else line=test;}
-    if(line)ctx.fillText(line,sub?125:90,y);
-    if(amount){ctx.textAlign='right';ctx.fillText(amount,1510,y);ctx.textAlign='left';}y+=sub?34:46;
-  };
-  if(isCom())drawRow('Cremación comunitaria',money(calcBase())+' MXN');
-  else{const urn=getUrn(state.urnId);drawRow(urn?.name||'Urna seleccionada',money(calcBase())+' MXN');}
-  if(state.plus){const plus=getExtra('plus');drawRow('Paquete Plus — cuadro con fotografía y marco incluido',money((plus?.price||0)*extraQty('plus'))+' MXN');drawRow('Color del marco: '+state.frame,'',true);if(state.frameIcons.length){drawRow('Iconos elegidos para el marco: '+state.frameIcons.map(id=>FRAME_ICON_OPTIONS.find(x=>x.id===id)?.label||id).join(', '),'',true);drawRow('Color de los iconos: '+state.frameIconColor,'',true);}drawRow('Color del vinilo premium de la urna: '+state.color,'',true);if(state.plusMessage.trim())drawRow('Mensaje de la urna: '+state.plusMessage.trim(),'',true);}
-  INV.extras().filter(x=>!['plus','vinilo-personalizado'].includes(x.id)&&extraQty(x.id)>0).forEach(x=>drawRow(extraQty(x.id)+' × '+x.name,money(extraQty(x.id)*x.price)+' MXN'));
-  if(extraQty('vinilo-personalizado')>0){const vinyl=getExtra('vinilo-personalizado');drawRow('Personalización de vinil en la misma urna',money((vinyl?.price||100)*extraQty('vinilo-personalizado'))+' MXN');drawRow('Color del vinilo de la urna: '+state.vinylExtraColor,'',true);if(state.vinylExtraMessage.trim())drawRow('Mensaje personalizado de la urna: '+state.vinylExtraMessage.trim(),'',true);}
-  ctx.fillStyle=gold;ctx.fillRect(90,Math.min(y+12,1080),1420,3);const totalY=Math.min(y+72,1130);
-  ctx.font='bold 32px Arial';ctx.fillStyle=ink;ctx.fillText('TOTAL',90,totalY);ctx.textAlign='right';ctx.fillText(money(total())+' MXN',1510,totalY);ctx.textAlign='left';
-  ctx.font='italic 20px Georgia';ctx.fillStyle=muted;ctx.fillText('Gracias por permitirnos honrar la vida de tu compañero. Estamos contigo.',90,1205);
+function remisionRows() {
+  const rows = [];
+  if (isCom()) rows.push({label:'Cremación comunitaria',amount:money(calcBase())+' MXN'});
+  else rows.push({label:'Urna seleccionada: '+(getUrn(state.urnId)?.name||'—'),amount:money(calcBase())+' MXN'});
+  if (state.plus) {
+    const plus=getExtra('plus');
+    rows.push({label:'Paquete Plus — cuadro con fotografía y marco incluido',amount:money((plus?.price||0)*extraQty('plus'))+' MXN'});
+    rows.push({label:'Color del marco',detail:state.frame});
+    rows.push({label:'Iconos del marco',detail:state.frameIcons.map(id=>FRAME_ICON_OPTIONS.find(x=>x.id===id)?.label||id).join(', ')||'Sin iconos'});
+    if(state.frameIcons.length) rows.push({label:'Color de los iconos',detail:state.frameIconColor});
+    rows.push({label:'Color del vinilo premium de la misma urna',detail:state.color});
+    if(state.plusMessage.trim()) rows.push({label:'Mensaje personalizado de la urna',detail:state.plusMessage.trim()});
+  }
+  if(extraQty('vinilo-personalizado')>0) {
+    const vinyl=getExtra('vinilo-personalizado');
+    rows.push({label:'Personalización de vinil en la misma urna',amount:money((vinyl?.price||100)*extraQty('vinilo-personalizado'))+' MXN'});
+    rows.push({label:'Color del vinilo',detail:state.vinylExtraColor});
+    if(state.vinylExtraMessage.trim()) rows.push({label:'Mensaje personalizado de la urna',detail:state.vinylExtraMessage.trim()});
+  }
+  INV.extras().filter(x=>!['plus','vinilo-personalizado'].includes(x.id)&&extraQty(x.id)>0).forEach(x=>rows.push({label:extraQty(x.id)+' × '+x.name,amount:money(extraQty(x.id)*x.price)+' MXN'}));
+  return rows;
+}
+function roundedBox(ctx,x,y,w,h,r,fill,stroke) {
+  ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+  if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke();}
+}
+function wrapCanvasText(ctx,text,x,y,maxWidth,lineHeight,maxLines=3) {
+  const words=String(text||'—').split(/\s+/);let line='',count=0;
+  for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){ctx.fillText(line,x,y);y+=lineHeight;line=word;count++;if(count>=maxLines)break;}else line=test;}
+  if(line&&count<maxLines)ctx.fillText(line,x,y);
+  return y+lineHeight;
+}
+async function loadRemisionLogo() {
+  return new Promise(resolve=>{
+    const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>resolve(null);img.src='/images/nextli-logo.png';
+    if(img.complete&&img.naturalWidth)resolve(img);
+  });
+}
+async function buildRemisionCanvas() {
+  const W=1240, M=72, canvas=document.createElement('canvas');
+  const rows=remisionRows(), extraHeight=Math.max(0,rows.length-8)*42;
+  canvas.width=W;canvas.height=1760+extraHeight;
+  const ctx=canvas.getContext('2d'), ink='#17263a', muted='#687386', gold='#b8944d', paper='#fbf8f0', sage='#e7eee7', line='#d8d6cc';
+  ctx.fillStyle=paper;ctx.fillRect(0,0,W,canvas.height);
+  // Encabezado con el recurso de marca real del proyecto.
+  const logo=await loadRemisionLogo();
+  if(logo){const scale=Math.min(142/logo.width,128/logo.height);ctx.drawImage(logo,M,32,logo.width*scale,logo.height*scale);}
+  ctx.fillStyle=ink;ctx.font='bold 44px Georgia';ctx.fillText('NEXTLI',M+155,86);
+  ctx.font='17px Arial';ctx.fillStyle=muted;ctx.fillText('SERVICIOS FUNERARIOS · ACOMPAÑAMIENTO CON AMOR',M+157,118);
+  ctx.textAlign='right';ctx.font='bold 35px Arial';ctx.fillStyle=ink;ctx.fillText('NOTA DE REMISIÓN',W-M,76);
+  ctx.font='17px Arial';ctx.fillStyle=muted;ctx.fillText('Fecha: '+nowStamp(),W-M,108);ctx.textAlign='left';
+  ctx.fillStyle=gold;ctx.fillRect(M,153,W-2*M,4);
+  ctx.fillStyle=sage;roundedBox(ctx,M,171,W-2*M,42,10,sage,null);
+  ctx.font='15px Arial';ctx.fillStyle=ink;ctx.fillText('NEXTLI · Cremación de mascotas con acompañamiento y respeto',M+18,198);
+  ctx.textAlign='right';ctx.fillText('WhatsApp: '+WA_NUMBER.replace(/^52/,'+52 '),W-M-18,198);ctx.textAlign='left';
+  // Tarjetas de datos: tutor y compañero.
+  const cardY=236, cardW=(W-2*M-22)/2, cardH=222;
+  const card=(x,title,items)=>{roundedBox(ctx,x,cardY,cardW,cardH,12,'#fffdf8',line);roundedBox(ctx,x,cardY,cardW,43,12,ink,null);ctx.fillStyle='#fff';ctx.font='bold 19px Arial';ctx.textAlign='center';ctx.fillText(title,x+cardW/2,cardY+28);ctx.textAlign='left';let yy=cardY+73;items.forEach(([k,v])=>{ctx.font='bold 14px Arial';ctx.fillStyle=muted;ctx.fillText(k,x+18,yy);ctx.font='16px Arial';ctx.fillStyle=ink;yy=wrapCanvasText(ctx,v,x+18,yy+22,cardW-36,19,2)+3;});};
+  card(M,'DATOS DEL TUTOR',[['Nombre completo',val('ownerName')],['Teléfono / WhatsApp',val('ownerPhone')],['Dirección',val('ownerAddress')]]);
+  card(M+cardW+22,'DATOS DEL COMPAÑERO',[['Nombre de la mascota',val('petName')],['Especie / raza',speciesLabel()+(state.breed?' / '+state.breed:'')],['Servicio / tamaño', (isCom()?'Cremación comunitaria':'Cremación individual')+' · '+(SIZE_LABEL[state.weight]||'—')],['Fecha de defunción',fmtDate()]]);
+  // Tabla de conceptos y personalización.
+  let y=490;ctx.font='bold 21px Arial';ctx.fillStyle=ink;ctx.fillText('CONCEPTOS Y PERSONALIZACIÓN',M,y);
+  y+=20;const tableX=M,tableW=W-2*M,headerH=42;roundedBox(ctx,tableX,y,tableW,headerH,8,ink,null);
+  const col=[tableX,tableX+70,tableX+800,tableX+990,tableX+tableW];
+  ctx.fillStyle='#fff';ctx.font='bold 15px Arial';ctx.fillText('Cant.',col[0]+12,y+27);ctx.fillText('Descripción del servicio / personalización',col[1]+12,y+27);ctx.textAlign='right';ctx.fillText('Precio unit.',col[3]-12,y+27);ctx.fillText('Importe',col[4]-12,y+27);ctx.textAlign='left';y+=headerH;
+  rows.forEach((row,i)=>{
+    const isDetail=!!row.detail, h=isDetail?34:48;
+    ctx.fillStyle=i%2?'#f4f2eb':'#fffdf8';ctx.fillRect(tableX,y,tableW,h);ctx.strokeStyle=line;ctx.lineWidth=1;ctx.strokeRect(tableX,y,tableW,h);
+    ctx.strokeRect(col[1],y,col[2]-col[1],h);ctx.strokeRect(col[3],y,col[4]-col[3],h);
+    ctx.fillStyle=isDetail?muted:ink;ctx.font=isDetail?'14px Arial':'bold 15px Arial';
+    if(!isDetail)ctx.fillText('1',col[0]+28,y+30);
+    wrapCanvasText(ctx,isDetail?row.label+': '+row.detail:row.label,col[1]+12,y+(isDetail?22:29),col[2]-col[1]-24,isDetail?17:18,2);
+    if(row.amount){ctx.textAlign='right';ctx.font='bold 14px Arial';ctx.fillStyle=ink;ctx.fillText(row.amount,col[4]-12,y+29);ctx.textAlign='left';}
+    y+=h;
+  });
+  // Frase y bloque de cobro.
+  y+=24;const boxY=y, leftW=tableW*.48, rightX=tableX+leftW+20, rightW=tableW-leftW-20;
+  roundedBox(ctx,tableX,boxY,leftW,168,10,'#fffdf8',line);ctx.fillStyle=ink;ctx.font='bold 17px Arial';ctx.fillText('FRASE DE DESPEDIDA / OBSERVACIONES',tableX+16,boxY+29);
+  ctx.font='italic 18px Georgia';ctx.fillStyle=muted;wrapCanvasText(ctx,val('farewellPhrase'),tableX+16,boxY+64,leftW-32,27,3);
+  const pay=paymentInfo();roundedBox(ctx,rightX,boxY,rightW,168,10,'#fffdf8',line);
+  ctx.fillStyle=sage;ctx.fillRect(rightX,boxY,rightW,42);ctx.fillStyle=ink;ctx.font='bold 17px Arial';ctx.fillText('RESUMEN DE PAGO',rightX+16,boxY+27);
+  const payLines=[['Subtotal',money(total())+' MXN'],['Anticipo',money(pay.paid)+' MXN'],['Estado',pay.label],['Saldo pendiente',money(pay.balance)+' MXN']];
+  let py=boxY+68;payLines.forEach(([k,v])=>{ctx.font='15px Arial';ctx.fillStyle=muted;ctx.fillText(k,rightX+16,py);ctx.textAlign='right';ctx.font='bold 15px Arial';ctx.fillStyle=ink;ctx.fillText(v,rightX+rightW-16,py);ctx.textAlign='left';py+=26;});
+  // Total destacado, firmas y pie.
+  y=boxY+194;roundedBox(ctx,tableX,y,tableW,62,10,sage,null);ctx.font='bold 25px Arial';ctx.fillStyle=ink;ctx.fillText('TOTAL A PAGAR',tableX+20,y+40);ctx.textAlign='right';ctx.fillText(money(total())+' MXN',tableX+tableW-20,y+40);ctx.textAlign='left';
+  y+=102;ctx.strokeStyle='#6d7480';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(tableX+18,y);ctx.lineTo(tableX+tableW*.43,y);ctx.moveTo(tableX+tableW*.57,y);ctx.lineTo(tableX+tableW-18,y);ctx.stroke();
+  ctx.font='14px Arial';ctx.fillStyle=muted;ctx.fillText('Firma de conformidad del tutor',tableX+18,y+24);ctx.fillText('Recibido / entregado por NEXTLI',tableX+tableW*.57,y+24);
+  ctx.font='italic 18px Georgia';ctx.textAlign='center';ctx.fillStyle=muted;ctx.fillText('Gracias por permitirnos honrar la vida de tu compañero. Estamos contigo.',W/2,canvas.height-42);ctx.textAlign='left';
   return canvas;
+}
+async function refreshRemisionPreview(){
+  const overlay=$('remisionPreview'),mount=$('remisionPreviewMount');
+  if(!overlay||!overlay.classList.contains('open')||!mount)return;
+  try{
+    remisionCanvas=await buildRemisionCanvas();
+    const wrap=document.createElement('div');wrap.className='remision-canvas-wrap';wrap.appendChild(remisionCanvas);
+    mount.replaceChildren(wrap);
+  }catch(e){console.error(e);}
 }
 function closeRemisionPreview(){const o=$('remisionPreview');if(!o)return;o.classList.remove('open');o.setAttribute('aria-hidden','true');$('remisionPreviewMount').innerHTML='';remisionCanvas=null;}
 async function generateRemisionPreview(){
   if(!workerMode){alert('La nota de remisión la genera el equipo NEXTLI.');return;}
   if(!requiredOk()){alert('Completa primero todos los datos obligatorios.');return;}
   const overlay=$('remisionPreview'),mount=$('remisionPreviewMount');mount.innerHTML='<div class="cert-loading" style="padding:30px;text-align:center">Preparando la nota de remisión…</div>';overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');
-  try{remisionCanvas=buildRemisionCanvas();mount.innerHTML='';const wrap=document.createElement('div');wrap.className='remision-canvas-wrap';wrap.appendChild(remisionCanvas);mount.appendChild(wrap);}
+  try{remisionCanvas=await buildRemisionCanvas();mount.innerHTML='';const wrap=document.createElement('div');wrap.className='remision-canvas-wrap';wrap.appendChild(remisionCanvas);mount.appendChild(wrap);}
   catch(e){console.error(e);mount.textContent='No se pudo preparar la nota. Inténtalo de nuevo.';}
 }
 async function createRemisionFile(){
-  if(!remisionCanvas)remisionCanvas=buildRemisionCanvas();
-  const blob=await CERT.toPdfBlob(remisionCanvas,'Nota de remision NEXTLI');
+  // Siempre reconstruye desde el estado compartido más reciente para que preview y PDF coincidan.
+  remisionCanvas=await buildRemisionCanvas();
+  const blob=await CERT.toPdfBlob(remisionCanvas,'Nota de remision NEXTLI',{pageWidth:595.28,pageHeight:595.28*remisionCanvas.height/remisionCanvas.width});
   if(!(blob instanceof Blob)||blob.type!=='application/pdf'||blob.size<1000)throw new Error('El PDF generado no es válido.');
   return new File([blob],'Nota-Remision-'+safe(val('petName'))+'-'+safe(val('ownerName'))+'.pdf',{type:'application/pdf'});
 }
@@ -748,18 +843,22 @@ async function downloadRemisionPdf(){
   finally{if(btn)btn.disabled=false;}
 }
 async function sendRemisionToClient(){
-  if(!workerMode)return;const btn=$('sendRemisionToClient');btn.disabled=true;
+  if(!workerMode)return;
+  const btn=$('sendRemisionToClient');btn.disabled=true;
   try{
-    const phone=normalizePhone(val('ownerPhone'));if(!/^52\d{10}$|^\d{11,15}$/.test(phone)){alert('Revisa el teléfono del cliente antes de compartir la nota.');return;}
-    if(!confirm('Vas a compartir el PDF de '+val('ownerName')+' para el número +'+phone+'. Al elegir WhatsApp, confirma ese mismo contacto. ¿Continuar?'))return;
-    const file=await createRemisionFile(),textMessage=buildMessage('recibo');
-    if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:'Nota de remisión NEXTLI',text:textMessage});
-    else{
-      const url='https://wa.me/'+phone+'?text='+encodeURIComponent(textMessage+'\n\nTe comparto la nota de remisión en PDF. Adjuntaré el archivo en este chat.');
-      const blobUrl=URL.createObjectURL(file),a=document.createElement('a');a.href=blobUrl;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(blobUrl),60000);window.location.href=url;
-      alert('Se descargó el PDF y se abrió el chat del cliente. Adjunta el archivo descargado en WhatsApp para enviarlo.');
-    }
-  }catch(e){if(e&&e.name!=='AbortError'){console.error(e);alert('No se pudo compartir la nota PDF. Puedes descargarla y adjuntarla manualmente.');}}
+    const phone=normalizePhone(val('ownerPhone'));
+    if(!/^52\\d{10}$|^\\d{11,15}$/.test(phone)){alert('Revisa el teléfono del cliente antes de compartir la nota.');return;}
+    if(!confirm('Se abrirá el chat de WhatsApp de '+val('ownerName')+' (+'+phone+'). El PDF se descargará para que lo adjuntes en ese chat. ¿Continuar?'))return;
+    const file=await createRemisionFile();
+    const blobUrl=URL.createObjectURL(file),a=document.createElement('a');
+    a.href=blobUrl;a.download=file.name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(blobUrl),60000);
+    const message='Hola '+val('ownerName')+', te compartimos tu nota de remisión NEXTLI.\n\n'+buildMessage('recibo')+'\n\nAdjunto encontrarás el PDF de tu nota de remisión.';
+    const url='https://wa.me/'+phone+'?text='+encodeURIComponent(message);
+    const opened=window.open(url,'_blank','noopener,noreferrer');
+    if(!opened)window.location.href=url;
+    alert('Se descargó la nota PDF y se abrió el chat del número del cliente. Adjunta el archivo descargado para completar el envío.');
+  }catch(e){if(e&&e.name!=='AbortError'){console.error(e);alert('No se pudo preparar la nota PDF. Puedes descargarla e intentarlo de nuevo.');}}
   finally{btn.disabled=false;}
 }
 $('downloadRemision').onclick=generateRemisionPreview;
