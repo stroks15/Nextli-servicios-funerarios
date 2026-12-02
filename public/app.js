@@ -13,7 +13,7 @@ const breedSize = { Chihuahueño: 'chico', Poodle: 'chico', Pug: 'chico', Schnau
 const catSize = { Siamés: 'chico', Persa: 'chico', 'Maine Coon': 'mediano', Ragdoll: 'chico', Bengalí: 'chico', 'Británico de pelo corto': 'chico' };
 
 /* ---------- Catálogo de mascotas: archivos PNG reales del repositorio ---------- */
-const ANIMAL_IMAGE_FILES = \`
+const ANIMAL_IMAGE_FILES = `
 perro__akita__blanco perro__akita__cafe_blanco perro__basset_hound__tricolor perro__beagle__tricolor perro__border_collie__cafe_blanco perro__border_collie__negro_blanco perro__boxer__cafe perro__bulldog_frances__atigrado perro__bulldog_frances__beige perro__bulldog_frances__negro perro__bulldog_ingles__blanco perro__bulldog_ingles__cafe perro__chihuahua__blanco perro__chihuahua__cafe perro__chihuahua__miel perro__chihuahua__negro perro__chow_chow__cafe perro__chow_chow__negro perro__cocker_spaniel__dorado perro__corgi__cafe_blanco perro__dalmata__blanco_negro perro__doberman__cafe_fuego perro__doberman__negro_fuego perro__golden_retriever__dorado perro__gran_danes__cafe perro__gran_danes__negro perro__husky_siberiano__gris_blanco perro__husky_siberiano__negro_blanco perro__labrador__amarillo perro__labrador__chocolate perro__labrador__dorado perro__labrador__negro perro__maltes__blanco perro__pastor_aleman__negro perro__pastor_aleman__negro_cafe perro__pastor_belga__cafe_negro perro__pitbull__blanco perro__pitbull__cafe perro__pitbull__gris perro__pitbull__negro perro__pomerania__naranja perro__poodle__blanco perro__poodle__cafe perro__pug__beige perro__pug__negro perro__rottweiler__negro_fuego perro__salchicha__cafe perro__salchicha__negro_fuego perro__samoyedo__blanco perro__schnauzer_miniatura__gris perro__schnauzer_miniatura__negro perro__shih_tzu__blanco_cafe perro__weimaraner__gris perro__xoloitzcuintli__negro perro__yorkshire_terrier__gris_dorado
 gato__bengala__dorado gato__blanco_negro gato__britanico__gris gato__cafe gato__calico_tricolor gato__gris_atigrado gato__maine_coon__cafe gato__naranja_atigrado gato__negro gato__persa__blanco gato__persa__gris gato__persa__naranja gato__ragdoll__blanco_cafe gato__siames__crema_cafe gato__sphynx__gris gato__sphynx__rosa
 conejo__blanco conejo__blanco_negro conejo__cafe conejo__cafe_blanco conejo__gris conejo__lop_cafe conejo__naranja conejo__negro
@@ -22,7 +22,7 @@ hamster__blanco hamster__dorado rata__blanca chinchilla__gris
 periquito__amarillo periquito__australiano__azul periquito__australiano__verde agapornis__azul agapornis__verde cacatua__blanca canario__amarillo canario__naranja guacamaya__roja loro__verde ninfa__amarilla ninfa__gris
 pez__betta__rojo pez__betta_azul pez__dorado__blanco pez__dorado__naranja guppy__naranja
 tortuga__cafe tortuga__orejas_rojas__verde tortuga__verde ajolote__negro ajolote__rosa iguana__verde gecko__leopardo__amarillo camaleon__verde serpiente__maiz__naranja pato__blanco gallina__blanca huron__blanco huron__cafe_blanco erizo__blanco erizo__cafe_blanco
-\`.trim().split(/\s+/).map(file => file + '.png');
+`.trim().split(/\s+/).map(file => file + '.png');
 
 const ANIMAL_LABELS = {
   akita:'Akita', basset_hound:'Basset Hound', beagle:'Beagle', border_collie:'Border Collie', boxer:'Bóxer',
@@ -563,7 +563,7 @@ function updatePayNote() {
 
 /* ---------- Mensajes de WhatsApp ---------- */
 function speciesLabel() { return ['ave','pez','otro'].includes(state.species) ? (state.otherSpecies || (state.species === 'ave' ? 'Ave' : state.species === 'pez' ? 'Pez' : 'Otro')) : state.species ? state.species.charAt(0).toUpperCase() + state.species.slice(1) : '—'; }
-function petColorLabel() { return state.petColor ? animalColorLabel(state.petColor) : (state.petColorOther.trim() || '—'); }
+function petColorLabel() { return state.petColor === 'Otro' ? (state.petColorOther.trim() || 'Otro') : state.petColor ? animalColorLabel(state.petColor) : '—'; }
 function fmtDate() { const v = $('petDate')?.value; return v ? CERT.formatDate(v) : '—'; }
 function mapsLink(a) { return a && a !== '—' ? 'https://maps.google.com/?q=' + encodeURIComponent(a) : ''; }
 function normalizePhone(raw) {
@@ -718,11 +718,34 @@ document.querySelectorAll('[data-service]').forEach(b => b.onclick = () => {
 });
 document.querySelectorAll('[data-wa-text]').forEach(b => b.onclick = () => window.open('https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(b.dataset.waText), '_blank'));
 $('species').onchange = e => {
-  state.species = e.target.value; state.breed = ''; state.otherSpecies = ''; state.weight = ''; state.weightConfirmed = false; state.urnId = null; $('breed').value = ''; $('catBreed').value = ''; $('weightRange').value = ''; updatePetFlow(); autoWeight();
+  state.species = e.target.value;
+  state.breed = ''; state.otherSpecies = ''; state.animalKey = ''; state.animalImage = ''; state.petColor = ''; state.petColorOther = '';
+  state.weight = ''; state.weightConfirmed = false; state.urnId = null;
+  $('breed').value = ''; $('weightRange').value = '';
+  $('petColorOther').style.display = 'none';
+  renderAnimalChoices(); updatePetFlow(); autoWeight();
 };
-$('otherSpecies').oninput = e => { state.otherSpecies = e.target.value; updatePetFlow(); if (state.species === 'otro') { state.weight = ''; state.weightConfirmed = false; $('weightRange').value = ''; } };
-$('breed').onchange = e => { state.breed = e.target.value; autoWeight(); };
-$('catBreed').onchange = e => { state.breed = e.target.value; autoWeight(); };
+$('breed').onchange = e => updateAnimalSelection(e.target.value);
+$('customAnimalName').oninput = e => {
+  state.otherSpecies = e.target.value.trim(); state.breed = state.otherSpecies ? 'No especificada' : '';
+  state.weight = ''; state.weightConfirmed = false; updatePetFlow(); refreshRemisionPreview();
+};
+$('petColor').onchange = e => {
+  state.petColor = e.target.value; state.animalImage = '';
+  state.petColorOther = ''; $('petColorOther').style.display = e.target.value === 'Otro' ? 'block' : 'none';
+  if(e.target.value === 'Otro') $('petColorOther').focus();
+  refreshRemisionPreview();
+};
+$('petColorOther').oninput = e => { state.petColorOther = e.target.value; refreshRemisionPreview(); };
+$('petColorChoices').addEventListener('click', e => {
+  const b = e.target.closest('[data-animal-image]'); if (b) selectAnimalColor(b.dataset.animalImage,b.dataset.animalColor);
+});
+$('farewellPhrase').addEventListener('input', e => {
+  const chars = Array.from(e.target.value).slice(0,30);
+  if(e.target.value !== chars.join('')) e.target.value = chars.join('');
+  $('farewellPhraseCount').textContent = chars.length + '/30 caracteres';
+  refreshRemisionPreview();
+});
 $('weightRange').onchange = e => {
   state.weight = e.target.value; state.weightConfirmed = false; updatePetFlow();
   const u = getUrn(state.urnId);
@@ -982,16 +1005,14 @@ async function sendRemisionToClient(){
   const btn=$('sendRemisionToClient');btn.disabled=true;
   try{
     const file=await createRemisionFile();
-    if(navigator.canShare && navigator.canShare({files:[file]}) && navigator.share){
+    if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
       await navigator.share({files:[file],title:'Nota de remisión NEXTLI',text:'Nota de remisión de '+val('petName')});
       return;
     }
-    if(navigator.share){
-      await navigator.share({title:'Nota de remisión NEXTLI',text:'Tu navegador no permite adjuntar el PDF directamente. Descarga el archivo y compártelo desde tu aplicación.'});
-    }
-    const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();
+    const url=URL.createObjectURL(file),a=document.createElement('a');
+    a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();
     setTimeout(()=>URL.revokeObjectURL(url),60000);
-    alert('El PDF se descargó. Desde el menú Compartir de tu teléfono, selecciona WhatsApp y después el chat del cliente.');
+    alert('Tu navegador no permite compartir el PDF directamente. El archivo se descargó; abre el menú Compartir del teléfono, selecciona WhatsApp y elige al cliente.');
   }catch(e){if(e&&e.name!=='AbortError'){console.error(e);alert('No se pudo compartir la nota PDF. Intenta descargarla y compartirla desde tu teléfono.');}}
   finally{btn.disabled=false;}
 }
