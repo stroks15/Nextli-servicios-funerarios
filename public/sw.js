@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nextli-configurator-v4-animal-catalog-share-pdf';
+const CACHE_NAME = 'nextli-configurator-v5-paquete-plus';
 const CORE = [
   '/',
   '/?modo=trabajador',
@@ -11,6 +11,7 @@ const CORE = [
   '/app.js',
   '/frame-icons.svg',
   '/images/urna-clasica.jpg',
+  '/images/paquete-plus.jpg',
   '/manifest.webmanifest',
   '/images/nextli-logo.png'
 ];
