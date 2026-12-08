@@ -170,7 +170,7 @@ function selectAnimalColor(image, color) {
 
 let workerMode = false, logoTaps = 0, workerUnlockArmed = false, workerUnlockTimer = null;
 const WORKER_UNLOCK_WINDOW = 3000;
-let state = { extraQuantities: {}, service: null, species: '', otherSpecies: '', breed: '', animalKey: '', animalImage: '', weight: '', weightConfirmed: false, urnId: null, plus: false, huella: false, cert: false, plusQty: 0, huellaQty: 0, certQty: 0, petColor: '', petColorOther: '', color: 'Plateado', frame: 'Plateado', frameIcons: [], frameIconColor: 'Negro', plusMessage: '', vinylExtraColor: 'Plateado', vinylExtraMessage: '', additionalNote: '', discountAmount: 0, discountReason: '', paymentStatus: 'No pagado', paymentOther: '' };
+let state = { extraQuantities: {}, service: null, species: '', otherSpecies: '', breed: '', animalKey: '', animalImage: '', weight: '', weightConfirmed: false, urnId: null, plus: false, huella: false, cert: false, plusQty: 0, huellaQty: 0, certQty: 0, petColor: '', petColorOther: '', color: 'Plateado', frame: 'Plateado', frameIcons: [], frameIconColor: 'Negro', vinylExtraColor: 'Plateado', additionalNote: '', discountAmount: 0, discountReason: '', paymentStatus: 'No pagado', paymentOther: '' };
 
 const $ = id => document.getElementById(id);
 const val = id => (($(id)?.value || '').trim() || '—');
@@ -204,7 +204,7 @@ function goTo(step) {
   $('stepProgressLabel').textContent = `Paso ${step} de 5`;
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if (step === 2) urnCarousel.refresh();
-  if (step === 3) extrasCarousel.refresh();
+  if (step === 3) { extrasCarousel.refresh(); updatePersonalizationPreviews(); }
 }
 
 /* ---------- Carrusel (scroll-snap + flechas + puntos) ---------- */
@@ -374,7 +374,7 @@ function buildExtraCards() {
       config.className = 'personalization-config';
       config.dataset.vinylExtraConfig = '';
       config.hidden = true;
-      config.innerHTML = '<h6>Personaliza el vinilo de la misma urna</h6><div class="urn-preview-shell"><img src="/images/urna-clasica.jpg" alt="Muestra de personalización de vinilo aplicada a la misma urna" loading="lazy"><svg class="urn-vinyl-art" viewBox="0 0 512 288" aria-hidden="true"><g class="urn-vinyl-mark"><text x="256" y="237" text-anchor="middle" class="urn-vinyl-name">Luna ♡</text><path d="M205 246 Q256 260 307 246" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><text x="256" y="270" text-anchor="middle" class="urn-vinyl-caption">Siempre en mi corazón</text></g></svg></div><div class="vinyl-colors" role="group" aria-label="Color del vinilo de la misma urna">' + ['Plateado','Blanco','Negro','Dorado'].map(color => '<button type="button" class="color-swatch ' + (color === state.vinylExtraColor ? 'selected' : '') + '" data-vinyl-extra-color="' + color + '" aria-pressed="' + (color === state.vinylExtraColor) + '">' + color + '</button>').join('') + '</div><div class="field vinyl-message-field"><label>Mensaje personalizado para la urna (opcional)</label><textarea data-vinyl-extra-message maxlength="25" rows="2" placeholder="Ej. Siempre en mi corazón…">' + esc(state.vinylExtraMessage) + '</textarea><small data-vinyl-extra-count>' + Array.from(state.vinylExtraMessage).length + '/25 caracteres</small></div>';
+      config.innerHTML = '<h6>Personaliza el vinilo de la misma urna</h6><div class="urn-preview-shell"><img src="/images/urna-clasica.jpg" alt="Muestra de personalización de vinilo aplicada a la misma urna" loading="lazy"><svg class="urn-vinyl-art" viewBox="0 0 512 288" aria-hidden="true" style="filter:drop-shadow(0 1px 1px rgba(11,25,44,.45))"><g class="urn-vinyl-mark"><text x="256" y="237" text-anchor="middle" class="urn-vinyl-name" style="paint-order:stroke;stroke:rgba(11,25,44,.32);stroke-width:1.5px">Luna ♡</text><path d="M205 246 Q256 260 307 246" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><text x="256" y="270" text-anchor="middle" class="urn-vinyl-caption" style="paint-order:stroke;stroke:rgba(11,25,44,.32);stroke-width:1.5px">Fecha en que partió</text></g></svg></div><div class="vinyl-colors" role="group" aria-label="Color del vinilo de la misma urna">' + ['Plateado','Blanco','Negro','Dorado'].map(color => '<button type="button" class="color-swatch ' + (color === state.vinylExtraColor ? 'selected' : '') + '" data-vinyl-extra-color="' + color + '" aria-pressed="' + (color === state.vinylExtraColor) + '">' + color + '</button>').join('') + '</div><p class="vinyl-engrave-note">♡ En la urna grabaremos con amor el nombre de tu compañero y la fecha en que partió, en el color de vinilo que elijas.</p>';
       c.querySelector('.pcard-body').appendChild(config);
       // Los controles internos pertenecen al formulario de personalización, no al clic de selección de la tarjeta.
       config.addEventListener('click', e => e.stopPropagation());
@@ -385,14 +385,6 @@ function buildExtraCards() {
         updatePersonalizationPreviews();
         refreshExtraCards();
       }));
-      const extraMessage = config.querySelector('[data-vinyl-extra-message]');
-      extraMessage.addEventListener('input', () => {
-        const chars = Array.from(extraMessage.value).slice(0,25);
-        state.vinylExtraMessage = chars.join('');
-        if (extraMessage.value !== state.vinylExtraMessage) extraMessage.value = state.vinylExtraMessage;
-        config.querySelector('[data-vinyl-extra-count]').textContent = chars.length + '/25 caracteres';
-        refreshRemisionPreview();
-      });
     }
     const tog = () => toggleExtra(x.id);
     c.onclick = e => { if (e.target.closest('.personalization-config,[data-qty-change],[data-vinyl-extra-color]')) return; tog(); };
@@ -447,7 +439,6 @@ function setExtraQty(id, qty) {
       state.extraQuantities['vinilo-personalizado'] = 0;
       state['vinilo-personalizado'] = false;
       state.vinylExtraColor = 'Plateado';
-      state.vinylExtraMessage = '';
       commitExtraQty('plus', next);
     });
     return;
@@ -466,8 +457,6 @@ function refreshExtraCards() {
     c.setAttribute('aria-pressed', qty > 0 ? 'true' : 'false');
     const config = c.querySelector('[data-vinyl-extra-config]'); if (config) config.hidden = !(qty > 0);
     c.querySelectorAll('[data-vinyl-extra-color]').forEach(b => { const selected = b.dataset.vinylExtraColor === state.vinylExtraColor; b.classList.toggle('selected', selected); b.setAttribute('aria-pressed', String(selected)); });
-    const extraMessage = c.querySelector('[data-vinyl-extra-message]'); if (extraMessage && extraMessage.value !== state.vinylExtraMessage) extraMessage.value = state.vinylExtraMessage;
-    const extraCount = c.querySelector('[data-vinyl-extra-count]'); if (extraCount) extraCount.textContent = Array.from(state.vinylExtraMessage).length + '/25 caracteres';
   });
   $('frameWrap').style.display = state.plus ? 'block' : 'none'; $('colorWrap').style.display = state.plus ? 'block' : 'none';
 }
@@ -491,7 +480,7 @@ function total() { return Math.max(0, subtotal() - appliedDiscount()); }
 function updateTotal() { $('runningTotal3').textContent = 'Total: ' + money(total()) + ' MXN'; updatePayNote(); }
 function extrasList() {
   if (isCom()) return [];
-  return [...INV.extras().filter(x => extraQty(x.id) > 0).map(x => `${extraQty(x.id)}x ${x.name} (+${money(extraQty(x.id) * x.price)} MXN)`), state.plus ? `Color del marco incluido: ${state.frame}` : null, state.plus && state.frameIcons.length ? `Iconos del marco: ${state.frameIcons.map(id => FRAME_ICON_OPTIONS.find(x => x.id === id)?.label || id).join(", ")}` : null, state.plus && state.frameIcons.length ? `Color de los iconos: ${state.frameIconColor}` : null, state.plus ? `Vinilo premium de la urna incluida: ${state.color}` : null, state.plus && state.plusMessage.trim() ? `Mensaje de la urna Plus: ${state.plusMessage.trim()}` : null, extraQty('vinilo-personalizado') > 0 ? `Color del vinilo de la urna: ${state.vinylExtraColor}` : null, extraQty('vinilo-personalizado') > 0 && state.vinylExtraMessage.trim() ? `Mensaje personalizado de la urna: ${state.vinylExtraMessage.trim()}` : null].filter(Boolean);
+  return [...INV.extras().filter(x => extraQty(x.id) > 0).map(x => `${extraQty(x.id)}x ${x.name} (+${money(extraQty(x.id) * x.price)} MXN)`), state.plus ? `Color del marco incluido: ${state.frame}` : null, state.plus && state.frameIcons.length ? `Iconos del marco: ${state.frameIcons.map(id => FRAME_ICON_OPTIONS.find(x => x.id === id)?.label || id).join(", ")}` : null, state.plus && state.frameIcons.length ? `Color de los iconos: ${state.frameIconColor}` : null, state.plus ? `Vinilo premium de la urna incluida: ${state.color}` : null, extraQty('vinilo-personalizado') > 0 ? `Color del vinilo de la urna: ${state.vinylExtraColor}` : null].filter(Boolean);
 }
 function colorHex(color) { return ({ Plateado: '#aeb4bd', Blanco: '#f7f5ef', Negro: '#171719', Dorado: '#c69a45' })[color] || '#aeb4bd'; }
 const FRAME_ICON_OPTIONS = [
@@ -555,6 +544,17 @@ function updatePersonalizationPreviews() {
   document.querySelectorAll('.urn-preview-shell').forEach(shell => {
     const isExtra = !!shell.closest('[data-vinyl-extra-config]');
     shell.style.setProperty('--vinyl-color', vinylPalette[isExtra ? state.vinylExtraColor : state.color] || vinylPalette.Plateado);
+  });
+  // El grabado de la urna lleva el nombre y la fecha en que partió;
+  // si aún no se capturan, se muestra el ejemplo.
+  const engraveNameVal = val('petName');
+  const engraveName = (engraveNameVal && engraveNameVal !== '—') ? engraveNameVal.slice(0, 20) : 'Luna';
+  const engraveDate = fmtDate() !== '—' ? fmtDate() : 'Fecha en que partió';
+  document.querySelectorAll('.urn-vinyl-art').forEach(svg => {
+    const nameEl = svg.querySelector('.urn-vinyl-name');
+    const capEl = svg.querySelector('.urn-vinyl-caption');
+    if (nameEl) nameEl.textContent = engraveName + ' ♡';
+    if (capEl) capEl.textContent = engraveDate;
   });
   const frameGroup = $('frameDecorations');
   if (frameGroup) {
@@ -694,8 +694,8 @@ function renderSummary() {
   const urn = getUrn(state.urnId), plus = getExtra('plus'), vinyl = getExtra('vinilo-personalizado');
   const colorSelect = (field, label, selected) => `<div class="summary-line summary-edit-line"><span>${label}</span><select data-summary-field="${field}" aria-label="${label}">${['Plateado','Blanco','Negro','Dorado'].map(c => `<option value="${c}" ${c===selected?'selected':''}>${c}</option>`).join('')}</select></div>`;
   const editLine = (field, label, type='text') => `<div class="summary-line summary-edit-line"><span>${label}</span><input data-summary-field="${field}" type="${type}" value="${esc($(field)?.value||'')}" aria-label="${label}" ${type==='tel'?'inputmode="tel"':''}></div>`;
-  const plusLines = state.plus ? line('Paquete Plus', (plus?.name || 'Paquete Plus') + ' (+' + money((plus?.price || 0) * extraQty('plus')) + ' MXN)') + line('Cuadro con fotografía y marco', 'Incluido') + colorSelect('frame','Color del marco',state.frame) + line('Iconos elegidos para el marco',state.frameIcons.map(id => FRAME_ICON_OPTIONS.find(x=>x.id===id)?.label || id).join(', ') || 'Sin iconos') + line('Color de los iconos',state.frameIcons.length ? state.frameIconColor : '—') + colorSelect('color','Vinilo premium de la urna',state.color) + '<div class="summary-edit-message"><label for="summaryPlusMessage">Mensaje personalizado de la urna (máximo 25 caracteres)</label><textarea id="summaryPlusMessage" data-summary-field="plusMessage" maxlength="25" rows="2">' + esc(state.plusMessage) + '</textarea><small><span id="summaryPlusCount">' + Array.from(state.plusMessage).length + '</span>/25 caracteres</small></div>' : '';
-  const vinylLines = extraQty('vinilo-personalizado') > 0 ? line('Personalización de vinil en la misma urna', (vinyl?.name || 'Personalización de vinil') + ' (+' + money((vinyl?.price || 100) * extraQty('vinilo-personalizado')) + ' MXN)') + colorSelect('vinylExtraColor','Color del vinilo de la urna',state.vinylExtraColor) + '<div class="summary-edit-message"><label>Mensaje personalizado de la urna (máximo 25 caracteres)</label><textarea data-summary-field="vinylExtraMessage" maxlength="25" rows="2">' + esc(state.vinylExtraMessage) + '</textarea><small><span id="summaryExtraMessageCount">' + Array.from(state.vinylExtraMessage).length + '</span>/25 caracteres</small></div>' : '';
+  const plusLines = state.plus ? line('Paquete Plus', (plus?.name || 'Paquete Plus') + ' (+' + money((plus?.price || 0) * extraQty('plus')) + ' MXN)') + line('Cuadro con fotografía y marco', 'Incluido') + colorSelect('frame','Color del marco',state.frame) + line('Iconos elegidos para el marco',state.frameIcons.map(id => FRAME_ICON_OPTIONS.find(x=>x.id===id)?.label || id).join(', ') || 'Sin iconos') + line('Color de los iconos',state.frameIcons.length ? state.frameIconColor : '—') + colorSelect('color','Vinilo premium de la urna',state.color) + line('Grabado en la urna', 'Nombre y fecha en que partió') : '';
+  const vinylLines = extraQty('vinilo-personalizado') > 0 ? line('Personalización de vinil en la misma urna', (vinyl?.name || 'Personalización de vinil') + ' (+' + money((vinyl?.price || 100) * extraQty('vinilo-personalizado')) + ' MXN)') + colorSelect('vinylExtraColor','Color del vinilo de la urna',state.vinylExtraColor) + line('Grabado en la urna', 'Nombre y fecha en que partió') : '';
   const otherExtras = INV.extras().filter(x => !['plus','vinilo-personalizado'].includes(x.id) && extraQty(x.id) > 0).map(x => line('Complemento', `${extraQty(x.id)}x ${x.name} (+${money(extraQty(x.id) * x.price)} MXN)`)).join('');
   const discountLines = workerMode ? '<div class="summary-edit-message"><label>Descuento (solo Modo Trabajador)</label><div style="display:grid;grid-template-columns:minmax(110px,140px) 1fr;gap:8px"><input data-summary-field="discountAmount" type="number" min="0" step="1" max="' + subtotal() + '" value="' + (Number(state.discountAmount)||0) + '" placeholder="Cantidad en MXN" aria-label="Cantidad del descuento"><input data-summary-field="discountReason" type="text" maxlength="120" value="' + esc(state.discountReason) + '" placeholder="Motivo del descuento" aria-label="Motivo del descuento"></div></div><div id="summaryDiscountApplied">' + (appliedDiscount()>0 ? line('Descuento aplicado', '-' + money(appliedDiscount()) + (state.discountReason.trim() ? ' · ' + state.discountReason.trim() : '')) : '') + '</div>' : '';
   const additionalNoteLine = '<div class="summary-edit-message"><label for="summaryAdditionalNote">Nota adicional del pedido (opcional)</label><textarea id="summaryAdditionalNote" data-summary-field="additionalNote" maxlength="400" rows="3" placeholder="Escribe aquí alguna indicación adicional…">' + esc(state.additionalNote) + '</textarea><small>' + Array.from(state.additionalNote).length + '/400 caracteres</small></div>';
@@ -703,17 +703,7 @@ function renderSummary() {
   $('summaryBox').querySelectorAll('[data-summary-field]').forEach(control => {
     const update = () => {
       const field = control.dataset.summaryField, value = control.value;
-      if (field === 'plusMessage' || field === 'vinylExtraMessage') {
-        const chars = typeof Intl !== 'undefined' && Intl.Segmenter ? Array.from(new Intl.Segmenter('es',{granularity:'grapheme'}).segment(value),part=>part.segment).slice(0,25) : Array.from(value).slice(0,25);
-        const limited = chars.join('');
-        state[field] = limited;
-        if (control.value !== limited) control.value = limited;
-        const original = field === 'plusMessage' ? $('plusMessage') : document.querySelector('[data-vinyl-extra-message]');
-        if (original) original.value = limited;
-        const count = $(field === 'plusMessage' ? 'summaryPlusCount' : 'summaryExtraMessageCount'); if (count) count.textContent = String(chars.length);
-        const originalCount = field === 'plusMessage' ? $('plusMessageCount') : document.querySelector('[data-vinyl-extra-count]');
-        if (originalCount) originalCount.textContent = chars.length + '/25 caracteres';
-      } else if (field === 'additionalNote') {
+      if (field === 'additionalNote') {
         state.additionalNote = value.slice(0,400);
         const count = control.parentElement.querySelector('small'); if (count) count.textContent = Array.from(state.additionalNote).length + '/400 caracteres';
       } else if (field === 'discountAmount') {
@@ -806,11 +796,11 @@ $('petColorOther').oninput = e => { state.petColorOther = e.target.value; update
 $('petColorChoices').addEventListener('click', e => {
   const b = e.target.closest('[data-animal-image]'); if (b) selectAnimalColor(b.dataset.animalImage,b.dataset.animalColor);
 });
-const farePhraseCountInit = $('farewellPhraseCount'); if (farePhraseCountInit) farePhraseCountInit.textContent = Array.from($('farewellPhrase').value).length + '/30 caracteres';
+const farePhraseCountInit = $('farewellPhraseCount'); if (farePhraseCountInit) farePhraseCountInit.textContent = Array.from($('farewellPhrase').value).length + '/60 caracteres';
 $('farewellPhrase').addEventListener('input', e => {
-  const chars = Array.from(e.target.value).slice(0,30);
+  const chars = Array.from(e.target.value).slice(0,60);
   if(e.target.value !== chars.join('')) e.target.value = chars.join('');
-  $('farewellPhraseCount').textContent = chars.length + '/30 caracteres';
+  $('farewellPhraseCount').textContent = chars.length + '/60 caracteres';
   refreshRemisionPreview();
 });
 $('weightRange').onchange = e => {
@@ -842,17 +832,6 @@ $('frameIconColorRow')?.addEventListener('click', e => {
   updatePersonalizationPreviews();
 });
 document.querySelectorAll('[data-color]').forEach(x => x.onclick = () => { document.querySelectorAll('[data-color]').forEach(y => { y.classList.remove('selected'); y.setAttribute('aria-pressed','false'); }); x.classList.add('selected'); x.setAttribute('aria-pressed','true'); state.color = x.dataset.color; updatePersonalizationPreviews(); });
-$('plusMessage').oninput = e => {
-  const raw = String(e.target.value || '');
-  const parts = typeof Intl !== 'undefined' && Intl.Segmenter
-    ? Array.from(new Intl.Segmenter('es', { granularity: 'grapheme' }).segment(raw), part => part.segment)
-    : Array.from(raw);
-  const limited = parts.slice(0,25);
-  state.plusMessage = limited.join('');
-  if (e.target.value !== state.plusMessage) e.target.value = state.plusMessage;
-  $('plusMessageCount').textContent = `${limited.length}/25 caracteres`;
-  refreshRemisionPreview();
-};
 $('next3').onclick = () => { if (state.plus && state.frameIcons.length < 1) { alert('Selecciona al menos un icono y hasta un máximo de tres para el marco.'); $('frameIconPicker')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; } goTo(4); };
 document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => {
   const to = +b.dataset.back;
@@ -956,13 +935,13 @@ function remisionRows() {
     rows.push({label:'Iconos del marco',detail:state.frameIcons.map(id=>FRAME_ICON_OPTIONS.find(x=>x.id===id)?.label||id).join(', ')||'Sin iconos',iconIds:[...state.frameIcons]});
     if(state.frameIcons.length) rows.push({label:'Color de los iconos',detail:state.frameIconColor});
     rows.push({label:'Color del vinilo premium de la misma urna',detail:state.color});
-    if(state.plusMessage.trim()) rows.push({label:'Mensaje personalizado de la urna',detail:state.plusMessage.trim()});
+    rows.push({label:'Grabado en la urna',detail:'Nombre y fecha en que partió'});
   }
   if(extraQty('vinilo-personalizado')>0) {
     const vinyl=getExtra('vinilo-personalizado');
     rows.push({label:'Personalización de vinil en la misma urna',qty:extraQty('vinilo-personalizado'),unit:money(vinyl?.price||100)+' MXN',amount:money((vinyl?.price||100)*extraQty('vinilo-personalizado'))+' MXN'});
     rows.push({label:'Color del vinilo',detail:state.vinylExtraColor});
-    if(state.vinylExtraMessage.trim()) rows.push({label:'Mensaje personalizado de la urna',detail:state.vinylExtraMessage.trim()});
+    rows.push({label:'Grabado en la urna',detail:'Nombre y fecha en que partió'});
   }
   INV.extras().filter(x=>!['plus','vinilo-personalizado'].includes(x.id)&&extraQty(x.id)>0).forEach(x=>rows.push({label:x.name,qty:extraQty(x.id),unit:money(x.price)+' MXN',amount:money(extraQty(x.id)*x.price)+' MXN'}));
   if (state.additionalNote.trim()) rows.push({label:'Nota adicional del pedido',detail:state.additionalNote.trim()});
