@@ -428,12 +428,36 @@
     ctx.font = script(ts);
     ctx.fillText('Certificado de cremación', REF_W / 2, 152);
 
-    // Subtítulo (dos líneas, mayúsculas)
-    ctx.font = serif(27, 500);
-    ctx.fillStyle = '#1b1810';
-    if (ctx.letterSpacing !== undefined) ctx.letterSpacing = '1px';
-    SUBTITLE.forEach((line, i) => ctx.fillText(line, REF_W / 2, 214 + i * 35));
-    if (ctx.letterSpacing !== undefined) ctx.letterSpacing = '0px';
+    // Subtítulo: el mensaje personalizado ocupa el lugar del texto de honor;
+    // sin mensaje, se mantiene el texto de honor.
+    const honorPhrase = (d.farewellPhrase || '').trim();
+    if (honorPhrase) {
+      const phraseFont = sz => serif(sz, 600, 'italic');
+      let phraseLines = [honorPhrase];
+      ctx.font = phraseFont(27);
+      if (ctx.measureText(honorPhrase).width > 820) {
+        const words = honorPhrase.split(/\s+/).filter(Boolean);
+        let best = null;
+        for (let i = 1; i < words.length; i++) {
+          const a = words.slice(0, i).join(' '), b = words.slice(i).join(' ');
+          const diff = Math.abs(a.length - b.length);
+          if (!best || diff < best.diff) best = { lines: [a, b], diff };
+        }
+        if (best) phraseLines = best.lines;
+      }
+      ctx.fillStyle = '#1b1810';
+      phraseLines.forEach((line, i) => {
+        const fs = fitFont(ctx, line, phraseFont, 27, 17, 820);
+        ctx.font = phraseFont(fs);
+        ctx.fillText(line, REF_W / 2, 214 + i * 35);
+      });
+    } else {
+      ctx.font = serif(27, 500);
+      ctx.fillStyle = '#1b1810';
+      if (ctx.letterSpacing !== undefined) ctx.letterSpacing = '1px';
+      SUBTITLE.forEach((line, i) => ctx.fillText(line, REF_W / 2, 214 + i * 35));
+      if (ctx.letterSpacing !== undefined) ctx.letterSpacing = '0px';
+    }
 
     // Emblema del animal sin círculo, colocado a la izquierda del nombre como en la referencia.
     // La ilustración cambia de especie, raza y color según los datos capturados.
@@ -448,14 +472,8 @@
     const ns = fitFont(ctx, name, script, 84, 30, nameMax);
     ctx.font = script(ns);
     ctx.fillText(name, nameCx, 360);
-    if (d.farewellPhrase && d.farewellPhrase.trim()) {
-      ctx.textAlign = 'center'; ctx.fillStyle = COLORS.ink;
-      const phraseSize = fitFont(ctx, d.farewellPhrase.trim(), s => serif(s, 600, 'italic'), 27, 17, nameMax);
-      ctx.font = serif(phraseSize, 600, 'italic');
-      ctx.fillText(d.farewellPhrase.trim(), nameCx, 394);
-    }
     ctx.fillStyle = COLORS.ink;
-    ctx.fillRect(nameCx - 232, d.farewellPhrase && d.farewellPhrase.trim() ? 420 : 396, 464, 2.2);
+    ctx.fillRect(nameCx - 232, 396, 464, 2.2);
 
     // Bloque de datos
     const rows = [
