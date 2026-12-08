@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nextli-configurator-v1';
+const CACHE_NAME = 'nextli-configurator-v5-paquete-plus';
 const CORE = [
   '/',
   '/?modo=trabajador',
@@ -9,6 +9,9 @@ const CORE = [
   '/certificate.js',
   '/inventory.js',
   '/app.js',
+  '/frame-icons.svg',
+  '/images/urna-clasica.jpg',
+  '/images/paquete-plus.jpg',
   '/manifest.webmanifest',
   '/images/nextli-logo.png'
 ];

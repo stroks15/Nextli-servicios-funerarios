@@ -316,6 +316,7 @@
       .toLowerCase().trim().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
   }
   async function petStaticIllustration(d) {
+    if (d.imageUrl) { const chosen = await loadImage(d.imageUrl); if (chosen) return d.imageUrl; }
     const species = d.kind === 'perro' || d.kind === 'gato'
       ? d.kind : (d.otherSpecies || d.kind || 'otro');
     const breed = d.breed && d.breed !== '—' ? d.breed : 'mestizo';
@@ -334,7 +335,7 @@
     return null;
   }
   async function petIllustrationData(d) {
-    const key = petArtKey(d);
+    const key = petArtKey(d) + '|' + String(d.imageUrl || '');
     const staticImage = await petStaticIllustration(d);
     if (staticImage) return staticImage;
     try {
@@ -427,12 +428,36 @@
     ctx.font = script(ts);
     ctx.fillText('Certificado de cremación', REF_W / 2, 152);
 
-    // Subtítulo (dos líneas, mayúsculas)
-    ctx.font = serif(27, 500);
-    ctx.fillStyle = '#1b1810';
-    if (ctx.letterSpacing !== undefined) ctx.letterSpacing = '1px';
-    SUBTITLE.forEach((line, i) => ctx.fillText(line, REF_W / 2, 214 + i * 35));
-    if (ctx.letterSpacing !== undefined) ctx.letterSpacing = '0px';
+    // Subtítulo: el mensaje personalizado ocupa el lugar del texto de honor;
+    // sin mensaje, se mantiene el texto de honor.
+    const honorPhrase = (d.farewellPhrase || '').trim();
+    if (honorPhrase) {
+      const phraseFont = sz => serif(sz, 600, 'italic');
+      let phraseLines = [honorPhrase];
+      ctx.font = phraseFont(27);
+      if (ctx.measureText(honorPhrase).width > 820) {
+        const words = honorPhrase.split(/\s+/).filter(Boolean);
+        let best = null;
+        for (let i = 1; i < words.length; i++) {
+          const a = words.slice(0, i).join(' '), b = words.slice(i).join(' ');
+          const diff = Math.abs(a.length - b.length);
+          if (!best || diff < best.diff) best = { lines: [a, b], diff };
+        }
+        if (best) phraseLines = best.lines;
+      }
+      ctx.fillStyle = '#1b1810';
+      phraseLines.forEach((line, i) => {
+        const fs = fitFont(ctx, line, phraseFont, 27, 17, 820);
+        ctx.font = phraseFont(fs);
+        ctx.fillText(line, REF_W / 2, 214 + i * 35);
+      });
+    } else {
+      ctx.font = serif(27, 500);
+      ctx.fillStyle = '#1b1810';
+      if (ctx.letterSpacing !== undefined) ctx.letterSpacing = '1px';
+      SUBTITLE.forEach((line, i) => ctx.fillText(line, REF_W / 2, 214 + i * 35));
+      if (ctx.letterSpacing !== undefined) ctx.letterSpacing = '0px';
+    }
 
     // Emblema del animal sin círculo, colocado a la izquierda del nombre como en la referencia.
     // La ilustración cambia de especie, raza y color según los datos capturados.
@@ -530,47 +555,53 @@
     });
   }
 
-  function buildPdf(jpeg, imgW, imgH, title) {
-    const enc = new TextEncoder();
-    const parts = [];
-    const offsets = [];
-    let length = 0;
-    const push = data => {
-      const bytes = typeof data === 'string' ? enc.encode(data) : data;
-      parts.push(bytes); length += bytes.length;
+  function buildPdf(jpeg, imgW, imgH, title, pageWidth, pageHeight) {
+    const enc = new TextEncoder(), chunks = [], offsets = [0];
+    const pdfW = Number(pageWidth) > 0 ? Number(pageWidth) : PAGE_W;
+    const pdfH = Number(pageHeight) > 0 ? Number(pageHeight) : PAGE_H;
+    let byteLength = 0;
+    const push = value => {
+      const bytes = typeof value === 'string' ? enc.encode(value) : value;
+      chunks.push(bytes); byteLength += bytes.byteLength;
     };
-    const obj = (n, body) => { offsets[n] = length; push(`${n} 0 obj\n`); push(body); push('\nendobj\n'); };
-
-    push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
-    obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
-    obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
-    obj(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PAGE_W} ${PAGE_H}] /Resources << /XObject << /Im0 4 0 R >> /ProcSet [/PDF /ImageC] >> /Contents 5 0 R >>`);
-    // Imagen
-    offsets[4] = length;
-    push(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${imgW} /Height ${imgH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`);
-    push(jpeg);
-    push('\nendstream\nendobj\n');
-    const content = `q ${PAGE_W} 0 0 ${PAGE_H} 0 0 cm /Im0 Do Q`;
-    obj(5, `<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
-    const safeTitle = String(title || 'Certificado de cremación').replace(/[()\\]/g, '').replace(/[^\x20-\x7E]/g, '');
-    obj(6, `<< /Title (${safeTitle}) /Producer (NEXTLI) >>`);
-
-    const xrefPos = length;
-    let xref = `xref\n0 7\n0000000000 65535 f \n`;
-    for (let i = 1; i <= 6; i++) xref += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+    const object = (id, body) => {
+      offsets[id] = byteLength;
+      push(id + ' 0 obj\n'); push(body); push('\nendobj\n');
+    };
+    if (!(jpeg instanceof Uint8Array) || jpeg.length < 4 || jpeg[0] !== 0xff || jpeg[1] !== 0xd8 || jpeg[jpeg.length-2] !== 0xff || jpeg[jpeg.length-1] !== 0xd9) {
+      throw new Error('La imagen de la nota no es un JPEG válido.');
+    }
+    push(new Uint8Array([37,80,68,70,45,49,46,52,10,37,226,227,207,211,10]));
+    object(1, '<< /Type /Catalog /Pages 2 0 R >>');
+    object(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+    object(3, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pdfW + ' ' + pdfH + '] /Resources << /XObject << /Im0 4 0 R >> /ProcSet [/PDF /ImageC] >> /Contents 5 0 R >>');
+    offsets[4] = byteLength;
+    push('4 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + imgW + ' /Height ' + imgH + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpeg.byteLength + ' >>\nstream\n');
+    push(jpeg); push('\nendstream\nendobj\n');
+    const contentBytes = enc.encode('q ' + pdfW + ' 0 0 ' + pdfH + ' 0 0 cm /Im0 Do Q');
+    object(5, '<< /Length ' + contentBytes.byteLength + ' >>\nstream\n' + new TextDecoder().decode(contentBytes) + '\nendstream');
+    const safeTitle = String(title || 'Nota de remisión NEXTLI').replace(/[()\\]/g, '').replace(/[^\x20-\x7E]/g, '');
+    object(6, '<< /Title (' + safeTitle + ') /Producer (NEXTLI) >>');
+    const xrefOffset = byteLength;
+    let xref = 'xref\n0 7\n0000000000 65535 f \n';
+    for (let i=1;i<=6;i++) xref += String(offsets[i]).padStart(10,'0') + ' 00000 n \n';
     push(xref);
-    push(`trailer\n<< /Size 7 /Root 1 0 R /Info 6 0 R >>\nstartxref\n${xrefPos}\n%%EOF`);
-
-    const out = new Uint8Array(length);
-    let p = 0;
-    parts.forEach(b => { out.set(b, p); p += b.length; });
+    push('trailer\n<< /Size 7 /Root 1 0 R /Info 6 0 R >>\nstartxref\n' + xrefOffset + '\n%%EOF\n');
+    const out = new Uint8Array(byteLength);
+    let cursor=0; for (const part of chunks) { out.set(part,cursor); cursor+=part.byteLength; }
     return out;
   }
 
-  async function toPdfBlob(canvas, title) {
-    const jpeg = await canvasToJpegBytes(canvas, 0.93);
-    const bytes = buildPdf(jpeg, canvas.width, canvas.height, title);
-    return new Blob([bytes], { type: 'application/pdf' });
+  async function toPdfBlob(canvas, title, options) {
+    if (!canvas || !canvas.width || !canvas.height) throw new Error('El lienzo del documento está vacío.');
+    const jpeg = await canvasToJpegBytes(canvas, 0.94);
+    const opts = options || {};
+    const pageWidth = Number(opts.pageWidth) > 0 ? Number(opts.pageWidth) : PAGE_W;
+    const pageHeight = Number(opts.pageHeight) > 0 ? Number(opts.pageHeight) : PAGE_H;
+    const bytes = buildPdf(jpeg, canvas.width, canvas.height, title, pageWidth, pageHeight);
+    const blob = new Blob([bytes], { type: 'application/pdf' });
+    if (blob.size < 1000) throw new Error('El archivo PDF generado está incompleto.');
+    return blob;
   }
 
   window.NextliCertificate = { render, toPdfBlob, formatDate, formatAge, speciesLabel, REF_W, REF_H };
