@@ -861,6 +861,16 @@ $('frameIconColorRow')?.addEventListener('click', e => {
 document.querySelectorAll('[data-color]').forEach(x => x.onclick = () => { document.querySelectorAll('[data-color]').forEach(y => { y.classList.remove('selected'); y.setAttribute('aria-pressed','false'); }); x.classList.add('selected'); x.setAttribute('aria-pressed','true'); state.color = x.dataset.color; updatePersonalizationPreviews(); });
 $('next3').onclick = () => { if (state.plus && state.frameIcons.length < 1) { alert('Selecciona al menos un icono y hasta un máximo de tres para el marco.'); $('frameIconPicker')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; } goTo(4); };
 document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => {
+  // Botón «Volver a la bienvenida» del paso 1: usa el mismo historial
+  // que los demás botones Atrás y que el botón atrás del teléfono.
+  // Sin historial propio (p. ej. recarga o modo trabajador), vuelve
+  // directo a la bienvenida sin salir de la página.
+  if (b.dataset.back === 'welcome') {
+    if (navDepth > 0) { history.back(); return; }
+    try { history.replaceState({ nextliStep: 'welcome' }, ''); } catch (e) { /* sin historial */ }
+    showWelcome();
+    return;
+  }
   const to = +b.dataset.back;
   const target = to === 3 && isCom() ? 2 : to;
   // El botón Atrás de la página usa el mismo historial que el botón
