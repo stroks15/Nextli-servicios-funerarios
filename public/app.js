@@ -198,14 +198,41 @@ function buildTrack() {
 }
 buildTrack();
 
-function goTo(step) {
+/* ---------- Botón atrás del teléfono: vuelve al paso anterior ---------- */
+// Cada avance del configurador guarda su paso en el historial del
+// navegador. Así, el botón atrás del teléfono (y el del navegador)
+// vuelve al paso anterior en vez de salir de la página.
+let currentStep = 1;
+let navDepth = 0; // pasos propios apilados sobre la entrada inicial
+function pushStep(step) {
+  try { history.pushState({ nextliStep: step }, ''); navDepth++; } catch (e) { /* sin historial */ }
+}
+function showWelcome() {
+  navDepth = 0;
+  document.body.classList.remove('app-ready');
+  const w = $('welcomeScreen');
+  if (w) { w.removeAttribute('aria-hidden'); w.hidden = false; }
+}
+
+function goTo(step, opts) {
   document.querySelectorAll('.step-panel').forEach(p => p.classList.toggle('active', +p.dataset.step === step));
   for (let i = 1; i <= 5; i++) { $('dot' + i)?.classList.toggle('active', i === step); $('dot' + i)?.classList.toggle('done', i < step); }
   $('stepProgressLabel').textContent = `Paso ${step} de 5`;
+  currentStep = step;
+  if (!opts || opts.push !== false) pushStep(step);
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if (step === 2) urnCarousel.refresh();
   if (step === 3) { extrasCarousel.refresh(); updatePersonalizationPreviews(); }
 }
+
+window.addEventListener('popstate', function(event) {
+  const s = event.state && event.state.nextliStep;
+  if (s === 'welcome') { showWelcome(); return; }
+  if (typeof s === 'number' && s >= 1 && s <= 5) {
+    navDepth = Math.max(0, navDepth - 1);
+    goTo(s, { push: false });
+  }
+});
 
 /* ---------- Carrusel (scroll-snap + flechas + puntos) ---------- */
 function initCarousel(rootId, trackId, dotsId) {
@@ -835,7 +862,13 @@ document.querySelectorAll('[data-color]').forEach(x => x.onclick = () => { docum
 $('next3').onclick = () => { if (state.plus && state.frameIcons.length < 1) { alert('Selecciona al menos un icono y hasta un máximo de tres para el marco.'); $('frameIconPicker')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; } goTo(4); };
 document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => {
   const to = +b.dataset.back;
-  goTo(to === 3 && isCom() ? 2 : to);
+  const target = to === 3 && isCom() ? 2 : to;
+  // El botón Atrás de la página usa el mismo historial que el botón
+  // atrás del teléfono, para que ambos vuelvan al paso anterior.
+  // Sin historial propio (p. ej. recarga a mitad del flujo), vuelve
+  // directo al paso anterior sin salir de la página.
+  if (navDepth > 0) { history.back(); return; }
+  goTo(target, { push: false });
 });
 $('paymentStatus').onchange = e => { $('paymentOther').style.display = e.target.value === 'Otro' ? 'block' : 'none'; state.paymentStatus = e.target.value; updatePayNote(); };
 $('paymentOther').oninput = e => { state.paymentOther = e.target.value; updatePayNote(); };
@@ -1132,9 +1165,15 @@ renderUrns(); renderExtras(); updatePriceLabels(); syncUrnControls(); updateTota
   var params = new URLSearchParams(window.location.search);
   var workerLaunch = params.get('modo') === 'trabajador';
 
+  // Entrada inicial del historial: la bienvenida (o el paso 1 si se abre
+  // directo en modo trabajador). Así, el botón atrás del teléfono desde
+  // el paso 1 vuelve a la bienvenida en vez de salir de la página.
+  try { history.replaceState({ nextliStep: workerLaunch ? 1 : 'welcome' }, ''); } catch (e) { /* sin historial */ }
+
   function enterApp(asWorker) {
     document.body.classList.add('app-ready');
     if (welcome) welcome.setAttribute('aria-hidden', 'true');
+    if (!asWorker) pushStep(1);
     if (asWorker && !workerMode) activateWorker();
     if (asWorker) {
       // Mantener la URL de inicio de la app instalada en modo trabajador.
