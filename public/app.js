@@ -89,13 +89,59 @@ function animalChoicesForCategory(category) {
 function selectedAnimalImages() {
   return ANIMAL_IMAGES.filter(x => state.animalKey && animalChoiceKey(x) === state.animalKey);
 }
+// Variantes naturales ampliadas por raza. Los nombres se convierten en opciones
+// aunque todavía no exista un PNG estático: el certificado usa el generador IA.
+const ANIMAL_BREED_NATURAL_COLORS = {
+  akita:['rojo','atigrado','sesamo','plata'], basset_hound:['tricolor','limon_blanco','rojo_blanco'], beagle:['tricolor','limon_blanco','chocolate_blanco'],
+  border_collie:['azul_merle','rojo_merle','sable_blanco','chocolate_blanco'], boxer:['leonado','atigrado','blanco'],
+  bulldog_frances:['atigrado','leonado','crema','blanco_negro','atigrado_blanco'], bulldog_ingles:['leonado','atigrado','rojo','blanco_rojo'],
+  chihuahua:['miel_solid','crema','chocolate','negro_fuego','azul','rojo','atigrado','lila'], chow_chow:['rojo','azul','canela'],
+  cocker_spaniel:['negro','dorado','ruano_azul','ruano_naranja','chocolate','negro_fuego'], corgi:['rojo_blanco','sable_blanco','leonado_blanco'],
+  dalmata:['blanco_negro','blanco_higado'], doberman:['negro_fuego','rojo_fuego','azul_fuego','isabela_fuego'],
+  golden_retriever:['crema','dorado_claro','dorado_oscuro'], gran_danes:['arlequin','atigrado','leonado','azul','mantle'],
+  husky_siberiano:['gris_blanco','negro_blanco','rojo_blanco','agouti_blanco','blanco_solido'],
+  labrador:['amarillo','chocolate','negro','rojo_zorro','amarillo_claro'], maltes:['blanco','marfil'],
+  pastor_aleman:['negro_fuego','sable','negro_solido','bicolor','gris_lobo'], pastor_belga:['malinois_leonado','groenendael_negro','tervueren_leonado','laekenois_leonado'],
+  pitbull:['azul','atigrado','rojo','leonado','gris','blanco_negro'], pomerania:['naranja','crema','sable_naranja','negro','blanco','chocolate','beaver','particolor'],
+  poodle:['blanco','negro','cafe','gris','albaricoque','rojo','plata','crema'], pug:['beige','albaricoque','plata','negro'], rottweiler:['negro_fuego'],
+  salchicha:['rojo','negro_fuego','chocolate_fuego','crema','jabal','atigrado','arlequin'], samoyedo:['blanco','crema'],
+  schnauzer_miniatura:['sal_y_pimienta','negro_plata','negro_solido','blanco'], shih_tzu:['dorado_blanco','negro_blanco','plata_blanco','atigrado_blanco','negro_solido','higado'],
+  weimaraner:['gris_plata','gris_azulado'], xoloitzcuintli:['negro','gris','pizarra','bronce','rojizo'],
+  yorkshire_terrier:['negro_dorado','azul_dorado','negro_tostado','azul_acero_dorado']
+};
+function naturalColorOptionsForBreed(item) {
+  const existing = selectedAnimalImages().map(x => ({ color:x.color, image:x.image }));
+  const seen = new Set(existing.map(x => x.color));
+  const extras = (ANIMAL_BREED_NATURAL_COLORS[item.breed] || []).filter(color => !seen.has(color)).map(color => ({ color, image:'' }));
+  // Imágenes detectadas como incorrectas al revisar las páginas 1–7 del catálogo:
+  // - Dóberman café_fuego: el PNG muestra negro y fuego, igual que negro_fuego.
+  // - Chihuahua miel: el PNG tiene pecho y zonas blancas; no representa miel sólido.
+  // Se conservan las opciones, pero sin reutilizar esas ilustraciones equivocadas.
+  const incorrect = item.breed === 'doberman'
+    ? new Set(['cafe_fuego'])
+    : item.breed === 'chihuahua'
+      ? new Set(['miel'])
+      : new Set();
+  existing.forEach(option => { if (incorrect.has(option.color)) option.image = ''; });
+  return [...existing, ...extras];
+}
+function animalColorSwatch(slug) {
+  const s = slug.toLowerCase();
+  if (/blanco|crema|marfil/.test(s)) return 'linear-gradient(135deg,#fff 0 48%,#eee4d2 49% 100%)';
+  if (/negro/.test(s)) return 'linear-gradient(135deg,#171717 0 50%,#a66b37 51% 100%)';
+  if (/azul|gris|plata/.test(s)) return 'linear-gradient(135deg,#78818c 0 50%,#d7dce1 51% 100%)';
+  if (/chocolate|higado|cafe|jabal/.test(s)) return 'linear-gradient(135deg,#553522 0 50%,#a8784d 51% 100%)';
+  if (/miel|dorado|amarillo|leonado|naranja|rojo|albaricoque|zorro/.test(s)) return 'linear-gradient(135deg,#d89b42 0 50%,#f0d39a 51% 100%)';
+  if (/merle|arlequin|particolor|tricolor|atigrado|blanco_/.test(s)) return 'linear-gradient(135deg,#fff 0 30%,#292929 31% 65%,#a8784d 66% 100%)';
+  return 'linear-gradient(135deg,#9b7658,#e4d2b7)';
+}
 function animalColorLabel(slug) {
   const labels = { cafe:'Café', cafe_blanco:'Café y blanco', cafe_fuego:'Café fuego', negro_fuego:'Negro y fuego',
     negro_blanco:'Negro y blanco', blanco_negro:'Blanco y negro', blanco_cafe:'Blanco y café', gris_blanco:'Gris y blanco',
     crema_cafe:'Crema y café', naranja_atigrado:'Naranja atigrado', gris_atigrado:'Gris atigrado', calico_tricolor:'Calicó tricolor',
     tricolor:'Tricolor', amarillo:'Amarillo', azul:'Azul', verde:'Verde', rojo:'Rojo', naranja:'Naranja', dorado:'Dorado',
     blanco:'Blanco', negro:'Negro', gris:'Gris', rosa:'Rosa', beige:'Beige', beige_blanco:'Beige y blanco', atigrado:'Atigrado', chocolate:'Chocolate', crema:'Crema', miel_blanco:'Miel y blanco', negro_dorado:'Negro y dorado',
-    miel:'Miel', amarillo:'Amarillo' };
+    miel:'Miel', miel_solid:'Miel sólido', jabal:'Jabalí', limon_blanco:'Limón y blanco', rojo_blanco:'Rojo y blanco', chocolate_blanco:'Chocolate y blanco', azul_merle:'Azul merle', rojo_merle:'Rojo merle', sable_blanco:'Sable y blanco', sesamo:'Sésamo', plata:'Plata', leonado:'Leonado', atigrado_blanco:'Atigrado y blanco', blanco_rojo:'Blanco y rojo', rojo:'Rojo', azul:'Azul', canela:'Canela', ruano_azul:'Ruano azul', ruano_naranja:'Ruano naranja', negro_fuego:'Negro y fuego', rojo_fuego:'Rojo y fuego', azul_fuego:'Azul y fuego', isabela_fuego:'Isabela y fuego', dorado_claro:'Dorado claro', dorado_oscuro:'Dorado oscuro', arlequin:'Arlequín', mantle:'Mantle', agouti_blanco:'Agutí y blanco', blanco_solido:'Blanco sólido', rojo_zorro:'Rojo zorro', amarillo_claro:'Amarillo claro', marfil:'Marfil', negro_solido:'Negro sólido', bicolor:'Bicolor', gris_lobo:'Gris lobo', malinois_leonado:'Leonado malinois', groenendael_negro:'Negro groenendael', tervueren_leonado:'Leonado tervueren', laekenois_leonado:'Leonado laekenois', albaricoque:'Albaricoque', rojo:'Rojo', plata:'Plata', sable_naranja:'Sable naranja', beaver:'Beaver', particolor:'Particolor', leonado:'Leonado', chocolate_fuego:'Chocolate y fuego', jabal:'Jabalí', sal_y_pimienta:'Sal y pimienta', negro_plata:'Negro y plata', dorado_blanco:'Dorado y blanco', plata_blanco:'Plata y blanco', higado:'Hígado', gris_plata:'Gris plata', gris_azulado:'Gris azulado', pizarra:'Pizarra', rojizo:'Rojizo', azul_acero_dorado:'Azul acero y dorado', negro_tostado:'Negro y tostado' };
   return labels[slug] || slug.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
 }
 function renderAnimalChoices() {
@@ -130,15 +176,19 @@ function updateAnimalSelection(value) {
     state.breed = item.breed ? animalLabel(item.breed) : '';
     state.otherSpecies = animalLabel(item.animal);
     const thumb = $('animalThumbPreview');
-    thumb.innerHTML = '<img src="' + item.image + '" alt="' + esc(display) + '" loading="lazy"><span>' + esc(display) + '</span>';
+    const breedThumb = item.breed === 'doberman'
+      ? (ANIMAL_IMAGES.find(x => x.animal === 'perro' && x.breed === 'doberman' && x.color === 'negro_fuego') || item).image
+      : item.image;
+    thumb.innerHTML = '<img src="' + breedThumb + '" alt="' + esc(display) + '" loading="lazy"><span>' + esc(display) + '</span>';
     revealStepField('animalThumbPreview', true);
     revealStepField('customAnimalField', false);
-    const colors = selectedAnimalImages();
+    const colors = naturalColorOptionsForBreed(item);
     $('petColor').innerHTML = '<option value="">Selecciona el color…</option>' + colors.map(x =>
       '<option value="' + esc(x.color) + '">' + esc(animalColorLabel(x.color)) + '</option>').join('');
     $('petColorChoices').innerHTML = colors.map(x =>
-      '<button type="button" class="animal-color-option" data-animal-image="' + esc(x.image) + '" data-animal-color="' + esc(x.color) + '">' +
-      '<img src="' + x.image + '" alt="" loading="lazy" decoding="async"><span>' + esc(animalColorLabel(x.color)) + '</span></button>').join('');
+      '<button type="button" class="animal-color-option" data-animal-image="' + esc(x.image || '') + '" data-animal-color="' + esc(x.color) + '">' +
+      (x.image ? '<img src="' + x.image + '" alt="" loading="lazy" decoding="async">' : '<span class="animal-color-swatch" style="background:' + animalColorSwatch(x.color) + '"></span>') +
+      '<span>' + esc(animalColorLabel(x.color)) + '</span></button>').join('');
   } else if (value === '__custom__') {
     state.breed = 'No especificada';
     state.otherSpecies = '';
@@ -162,7 +212,7 @@ function selectAnimalColor(image, color) {
   $('petColor').value = color;
   $('petColorOther').value = '';
   $('petColorOther').style.display = 'none';
-  $('petColorChoices').querySelectorAll('.animal-color-option').forEach(b => b.classList.toggle('selected', b.dataset.animalImage === image));
+  $('petColorChoices').querySelectorAll('.animal-color-option').forEach(b => b.classList.toggle('selected', b.dataset.animalColor === color));
   updatePetFlow();
   refreshRemisionPreview();
 }

@@ -35,3 +35,10 @@ Para especies distintas de perro o gato, el primer segmento debe coincidir con e
 3. Si no existe ninguna de las anteriores, NEXTLI intenta generar la ilustración con IA y conserva su ilustración vectorial de respaldo.
 
 Los archivos que agregues a esta carpeta estarán disponibles en producción después de que el cambio se integre y se despliegue en Vercel.
+
+
+## Variantes caninas adicionales
+
+El selector NEXTLI incluye variantes naturales adicionales por raza aunque todavía no exista un PNG estático para cada combinación. Para esas combinaciones, el certificado solicita una ilustración a la API de generación con la raza y el patrón/color elegidos; el resultado se guarda en la caché local del navegador. Para disponer de PNG permanentes en este directorio, cada combinación deberá exportarse y validarse visualmente antes de incorporarla al repositorio.
+
+La variante `perro__doberman__cafe_fuego.png` se omite temporalmente en el certificado porque la ilustración actual muestra un dóberman negro y fuego, no café y fuego. No se debe reutilizar ni renombrar la imagen actual como si fuera correcta.
