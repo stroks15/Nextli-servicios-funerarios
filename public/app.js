@@ -104,7 +104,7 @@ const ANIMAL_BREED_NATURAL_COLORS = {
   pastor_aleman:['negro_fuego','sable','negro_solido','bicolor','gris_lobo'], pastor_belga:['malinois_leonado','groenendael_negro','tervueren_leonado','laekenois_leonado'],
   pitbull:['azul','atigrado','rojo','leonado','gris','blanco_negro'], pomerania:['naranja','crema','sable_naranja','negro','blanco','chocolate','beaver','particolor'],
   poodle:['blanco','negro','cafe','gris','albaricoque','rojo','plata','crema'], pug:['beige','albaricoque','plata','negro'], rottweiler:['negro_fuego'],
-  salchicha:['rojo','negro_fuego','chocolate_fuego','crema','jabalí','atigrado','arlequin'], samoyedo:['blanco','crema'],
+  salchicha:['rojo','negro_fuego','chocolate_fuego','crema','jabal','atigrado','arlequin'], samoyedo:['blanco','crema'],
   schnauzer_miniatura:['sal_y_pimienta','negro_plata','negro_solido','blanco'], shih_tzu:['dorado_blanco','negro_blanco','plata_blanco','atigrado_blanco','negro_solido','higado'],
   weimaraner:['gris_plata','gris_azulado'], xoloitzcuintli:['negro','gris','pizarra','bronce','rojizo'],
   yorkshire_terrier:['negro_dorado','azul_dorado','negro_tostado','azul_acero_dorado']
@@ -113,11 +113,16 @@ function naturalColorOptionsForBreed(item) {
   const existing = selectedAnimalImages().map(x => ({ color:x.color, image:x.image }));
   const seen = new Set(existing.map(x => x.color));
   const extras = (ANIMAL_BREED_NATURAL_COLORS[item.breed] || []).filter(color => !seen.has(color)).map(color => ({ color, image:'' }));
-  // La ilustración actual de doberman café_fuego no representa ese patrón: no mostrarla.
-  if (item.breed === 'doberman') {
-    const wrong = existing.find(x => x.color === 'cafe_fuego');
-    if (wrong) wrong.image = '';
-  }
+  // Imágenes detectadas como incorrectas al revisar las páginas 1–7 del catálogo:
+  // - Dóberman café_fuego: el PNG muestra negro y fuego, igual que negro_fuego.
+  // - Chihuahua miel: el PNG tiene pecho y zonas blancas; no representa miel sólido.
+  // Se conservan las opciones, pero sin reutilizar esas ilustraciones equivocadas.
+  const incorrect = item.breed === 'doberman'
+    ? new Set(['cafe_fuego'])
+    : item.breed === 'chihuahua'
+      ? new Set(['miel'])
+      : new Set();
+  existing.forEach(option => { if (incorrect.has(option.color)) option.image = ''; });
   return [...existing, ...extras];
 }
 function animalColorSwatch(slug) {
@@ -136,7 +141,7 @@ function animalColorLabel(slug) {
     crema_cafe:'Crema y café', naranja_atigrado:'Naranja atigrado', gris_atigrado:'Gris atigrado', calico_tricolor:'Calicó tricolor',
     tricolor:'Tricolor', amarillo:'Amarillo', azul:'Azul', verde:'Verde', rojo:'Rojo', naranja:'Naranja', dorado:'Dorado',
     blanco:'Blanco', negro:'Negro', gris:'Gris', rosa:'Rosa', beige:'Beige', beige_blanco:'Beige y blanco', atigrado:'Atigrado', chocolate:'Chocolate', crema:'Crema', miel_blanco:'Miel y blanco', negro_dorado:'Negro y dorado',
-    miel:'Miel', miel_solid:'Miel sólido', limon_blanco:'Limón y blanco', rojo_blanco:'Rojo y blanco', chocolate_blanco:'Chocolate y blanco', azul_merle:'Azul merle', rojo_merle:'Rojo merle', sable_blanco:'Sable y blanco', sesamo:'Sésamo', plata:'Plata', leonado:'Leonado', atigrado_blanco:'Atigrado y blanco', blanco_rojo:'Blanco y rojo', rojo:'Rojo', azul:'Azul', canela:'Canela', ruano_azul:'Ruano azul', ruano_naranja:'Ruano naranja', negro_fuego:'Negro y fuego', rojo_fuego:'Rojo y fuego', azul_fuego:'Azul y fuego', isabela_fuego:'Isabela y fuego', dorado_claro:'Dorado claro', dorado_oscuro:'Dorado oscuro', arlequin:'Arlequín', mantle:'Mantle', agouti_blanco:'Agutí y blanco', blanco_solido:'Blanco sólido', rojo_zorro:'Rojo zorro', amarillo_claro:'Amarillo claro', marfil:'Marfil', negro_solido:'Negro sólido', bicolor:'Bicolor', gris_lobo:'Gris lobo', malinois_leonado:'Leonado malinois', groenendael_negro:'Negro groenendael', tervueren_leonado:'Leonado tervueren', laekenois_leonado:'Leonado laekenois', albaricoque:'Albaricoque', rojo:'Rojo', plata:'Plata', sable_naranja:'Sable naranja', beaver:'Beaver', particolor:'Particolor', leonado:'Leonado', chocolate_fuego:'Chocolate y fuego', jabal:'Jabalí', sal_y_pimienta:'Sal y pimienta', negro_plata:'Negro y plata', dorado_blanco:'Dorado y blanco', plata_blanco:'Plata y blanco', higado:'Hígado', gris_plata:'Gris plata', gris_azulado:'Gris azulado', pizarra:'Pizarra', rojizo:'Rojizo', azul_acero_dorado:'Azul acero y dorado', negro_tostado:'Negro y tostado' };
+    miel:'Miel', miel_solid:'Miel sólido', jabal:'Jabalí', limon_blanco:'Limón y blanco', rojo_blanco:'Rojo y blanco', chocolate_blanco:'Chocolate y blanco', azul_merle:'Azul merle', rojo_merle:'Rojo merle', sable_blanco:'Sable y blanco', sesamo:'Sésamo', plata:'Plata', leonado:'Leonado', atigrado_blanco:'Atigrado y blanco', blanco_rojo:'Blanco y rojo', rojo:'Rojo', azul:'Azul', canela:'Canela', ruano_azul:'Ruano azul', ruano_naranja:'Ruano naranja', negro_fuego:'Negro y fuego', rojo_fuego:'Rojo y fuego', azul_fuego:'Azul y fuego', isabela_fuego:'Isabela y fuego', dorado_claro:'Dorado claro', dorado_oscuro:'Dorado oscuro', arlequin:'Arlequín', mantle:'Mantle', agouti_blanco:'Agutí y blanco', blanco_solido:'Blanco sólido', rojo_zorro:'Rojo zorro', amarillo_claro:'Amarillo claro', marfil:'Marfil', negro_solido:'Negro sólido', bicolor:'Bicolor', gris_lobo:'Gris lobo', malinois_leonado:'Leonado malinois', groenendael_negro:'Negro groenendael', tervueren_leonado:'Leonado tervueren', laekenois_leonado:'Leonado laekenois', albaricoque:'Albaricoque', rojo:'Rojo', plata:'Plata', sable_naranja:'Sable naranja', beaver:'Beaver', particolor:'Particolor', leonado:'Leonado', chocolate_fuego:'Chocolate y fuego', jabal:'Jabalí', sal_y_pimienta:'Sal y pimienta', negro_plata:'Negro y plata', dorado_blanco:'Dorado y blanco', plata_blanco:'Plata y blanco', higado:'Hígado', gris_plata:'Gris plata', gris_azulado:'Gris azulado', pizarra:'Pizarra', rojizo:'Rojizo', azul_acero_dorado:'Azul acero y dorado', negro_tostado:'Negro y tostado' };
   return labels[slug] || slug.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
 }
 function renderAnimalChoices() {
