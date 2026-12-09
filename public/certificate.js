@@ -324,11 +324,14 @@
     const base = [petImageSlug(species), petImageSlug(breed), petImageSlug(color)].join('__');
     // Convención de archivos en public/images/mascotas:
     // especie__raza__color.png (ej. perro__pastor_aleman__negro.png).
-    // La ilustración etiquetada como doberman café_fuego muestra en realidad
-    // un ejemplar negro y fuego. Se omite el PNG erróneo hasta sustituirlo.
-    const isIncorrectDobermanArt = petImageSlug(species) === 'perro'
-      && petImageSlug(breed) === 'doberman' && petImageSlug(color) === 'cafe_fuego';
-    const candidates = isIncorrectDobermanArt ? [] : [
+    // Imágenes revisadas en el catálogo: evitar reutilizar archivos con patrón equivocado.
+    // Dóberman café_fuego es en realidad negro y fuego; Chihuahua miel incluye blanco
+    // en pecho/cara y no representa un pelaje miel uniforme.
+    const isIncorrectDogArt = petImageSlug(species) === 'perro' && (
+      (petImageSlug(breed) === 'doberman' && petImageSlug(color) === 'cafe_fuego')
+      || (petImageSlug(breed) === 'chihuahua' && petImageSlug(color) === 'miel')
+    );
+    const candidates = isIncorrectDogArt ? [] : [
       '/images/mascotas/' + base + '.png',
       '/images/mascotas/' + petImageSlug(species) + '__' + petImageSlug(color) + '.png'
     ];
