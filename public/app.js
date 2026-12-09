@@ -171,7 +171,10 @@ function updateAnimalSelection(value) {
     state.breed = item.breed ? animalLabel(item.breed) : '';
     state.otherSpecies = animalLabel(item.animal);
     const thumb = $('animalThumbPreview');
-    thumb.innerHTML = '<img src="' + item.image + '" alt="' + esc(display) + '" loading="lazy"><span>' + esc(display) + '</span>';
+    const breedThumb = item.breed === 'doberman'
+      ? (ANIMAL_IMAGES.find(x => x.animal === 'perro' && x.breed === 'doberman' && x.color === 'negro_fuego') || item).image
+      : item.image;
+    thumb.innerHTML = '<img src="' + breedThumb + '" alt="' + esc(display) + '" loading="lazy"><span>' + esc(display) + '</span>';
     revealStepField('animalThumbPreview', true);
     revealStepField('customAnimalField', false);
     const colors = naturalColorOptionsForBreed(item);
