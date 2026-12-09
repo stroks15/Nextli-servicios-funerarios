@@ -55,6 +55,7 @@ module.exports = async function handler(req, res) {
   const species = clean(body.species);
   const breed = clean(body.breed);
   const color = clean(body.color);
+  const colorDescription = color.replace(/_/g, ' ');
   if (!species || !breed || !color) {
     return send(res, 400, { error: 'Se requiere especie, raza y color del pelaje.' });
   }
@@ -64,7 +65,7 @@ module.exports = async function handler(req, res) {
     'Animal species: ' + species + '. Exact breed: ' + breed + '. Exact coat color and pattern selected by the family: ' + color + '.',
     'Make the breed recognizable and anatomically accurate: breed-specific head and muzzle, ears, body proportions, legs, tail, coat length, fur texture and characteristic markings.',
     'Show the complete animal standing naturally in a gentle three-quarter side view. All four paws and the complete tail must be visible. Center the subject with generous margins.',
-    'Apply the exact requested coat color. Do not substitute colors or add unrequested markings. Natural eyes, anatomically correct paws, fine individual fur detail.',
+    'Apply the exact requested coat color and markings: ' + colorDescription + '. Interpret the color as a natural canine coat description, not as a breed name. Do not substitute colors or add unrequested markings. Natural eyes, anatomically correct paws, fine individual fur detail.',
     'Isolated animal only, transparent background, no scenery, no floor, no cast shadow, no accessories, no collar, no clothes, no text, no frame, no watermark.',
     'Soft professional studio lighting, realistic photographic texture, refined natural appearance. Square PNG composition.'
   ].join(' ');
