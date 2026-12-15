@@ -640,6 +640,25 @@ function nowStamp() {
   return new Date().toLocaleString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
 }
 
+/* ---------- Número de pedido ----------
+   Se crea automáticamente y al azar, una sola vez por pedido (cada vez
+   que se abre la página). No se muestra en pantalla: solo aparece en el
+   mensaje de WhatsApp que envía el cliente, en los textos que envía el
+   trabajador y en la nota de remisión en PDF. Así cada pedido queda
+   identificado con un número único que no se repite y que nadie puede
+   adivinar para entrar a un pedido que no es el suyo. */
+let orderNumber = '';
+function getOrderNumber() {
+  if (orderNumber) return orderNumber;
+  const alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // sin 0/O ni 1/I/L, para no confundir al dictarlo
+  const bytes = new Uint8Array(8);
+  if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(bytes);
+  else for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+  const code = Array.from(bytes, b => alphabet[b % alphabet.length]).join('');
+  orderNumber = 'NXT-' + code.slice(0, 4) + '-' + code.slice(4);
+  return orderNumber;
+}
+
 function buildMessage(audience) {
   const urn = getUrn(state.urnId);
   const serviceName = isCom() ? 'Cremación Comunitaria' : 'Cremación Individual';
@@ -653,6 +672,7 @@ function buildMessage(audience) {
     const p = paymentInfo();
     const lines = [
       '*🐾 NUEVA ORDEN — NEXTLI*',
+      `*Número de pedido:* ${getOrderNumber()}`,
       `_Capturada en Modo Trabajador · ${nowStamp()}_`,
       '------------------------------',
       '*SERVICIO*',
@@ -688,6 +708,7 @@ function buildMessage(audience) {
   }
 
   let m = `*LEVANTAMIENTO DE ORDEN — NEXTLI*
+*Número de pedido:* ${getOrderNumber()}
 ------------------------------
 *Servicio:* ${serviceName}
 *Mascota:* ${val('petName')}
@@ -710,7 +731,7 @@ ${discountLines.join('\n')}${discountLines.length ? '\n' : ''}*Total estimado:* 
     m += `\n\n*PAGO:* ${p.label}\n*Abonado:* ${money(p.paid)} MXN\n*Saldo pendiente:* ${money(p.balance)} MXN`;
   }
   if (audience === 'cliente' || audience === 'recibo') {
-    m = '*NOTA DE TU SOLICITUD NEXTLI*\n\n' + m + '\n\nGracias por confiarnos a tu compañero en un momento tan especial. Estamos contigo. 🤍';
+    m = '*NOTA DE TU SOLICITUD NEXTLI*\n\n' + m + '\n\nGuarda tu número de pedido *' + getOrderNumber() + '* para preguntar por el estado de tu servicio.\n\nGracias por confiarnos a tu compañero en un momento tan especial. Estamos contigo. 🤍';
   }
   return m;
 }
@@ -1036,7 +1057,8 @@ async function buildRemisionCanvas() {
   ctx.fillStyle=ink;ctx.font='bold 44px Georgia';ctx.fillText('NEXTLI',M+155,86);
   ctx.font='17px Arial';ctx.fillStyle=muted;ctx.fillText('SERVICIOS FUNERARIOS · ACOMPAÑAMIENTO CON AMOR',M+157,118);
   ctx.textAlign='right';ctx.font='bold 35px Arial';ctx.fillStyle=ink;ctx.fillText('NOTA DE REMISIÓN',W-M,76);
-  ctx.font='17px Arial';ctx.fillStyle=muted;ctx.fillText('Fecha: '+nowStamp(),W-M,108);ctx.textAlign='left';
+  ctx.font='17px Arial';ctx.fillStyle=muted;ctx.fillText('Fecha: '+nowStamp(),W-M,108);
+  ctx.font='bold 19px Arial';ctx.fillStyle=ink;ctx.fillText('Pedido: '+getOrderNumber(),W-M,136);ctx.textAlign='left';
   ctx.fillStyle=gold;ctx.fillRect(M,153,W-2*M,4);
   ctx.fillStyle=sage;roundedBox(ctx,M,171,W-2*M,42,10,sage,null);
   ctx.font='15px Arial';ctx.fillStyle=ink;ctx.fillText('NEXTLI · Cremación de mascotas con acompañamiento y respeto',M+18,198);
@@ -1105,7 +1127,7 @@ async function createRemisionFile(){
   remisionCanvas=await buildRemisionCanvas();
   const blob=await CERT.toPdfBlob(remisionCanvas,'Nota de remision NEXTLI',{pageWidth:595.28,pageHeight:595.28*remisionCanvas.height/remisionCanvas.width});
   if(!(blob instanceof Blob)||blob.type!=='application/pdf'||blob.size<1000)throw new Error('El PDF generado no es válido.');
-  return new File([blob],'Nota-Remision-'+safe(val('petName'))+'-'+safe(val('ownerName'))+'.pdf',{type:'application/pdf'});
+  return new File([blob],'Nota-Remision-'+getOrderNumber()+'-'+safe(val('petName'))+'-'+safe(val('ownerName'))+'.pdf',{type:'application/pdf'});
 }
 async function downloadRemisionPdf(){
   if(!workerMode)return;const btn=$('downloadRemisionPdfPreview');if(btn)btn.disabled=true;
@@ -1119,7 +1141,7 @@ async function sendRemisionToClient(){
   try{
     const file=await createRemisionFile();
     if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
-      await navigator.share({files:[file],title:'Nota de remisión NEXTLI',text:'Nota de remisión de '+val('petName')});
+      await navigator.share({files:[file],title:'Nota de remisión NEXTLI',text:'Nota de remisión de '+val('petName')+' · Pedido '+getOrderNumber()});
       return;
     }
     const url=URL.createObjectURL(file),a=document.createElement('a');
