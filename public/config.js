@@ -230,10 +230,14 @@ window.addEventListener('load', function () {
   };
 
   var origPdf = C.toPdfBlob;
-  C.toPdfBlob = async function (canvas, title) {
-    var blob = await origPdf.call(C, canvas, title);
+  // Pasa también las opciones de página: sin esto, la nota de remisión
+  // (vertical) salía estirada en la página horizontal del certificado.
+  C.toPdfBlob = async function (canvas, title, options) {
+    var blob = await origPdf.call(C, canvas, title, options);
     try {
-      if (CFG.DRIVE_BACKUP_URL) {
+      // El respaldo en Drive es solo para certificados (traen folio);
+      // la nota de remisión no se respalda por esta vía.
+      if (CFG.DRIVE_BACKUP_URL && canvas.nextliFolio) {
         var r = new FileReader();
         r.onload = function () {
           fetch(CFG.DRIVE_BACKUP_URL, {
