@@ -736,6 +736,295 @@ ${discountLines.join('\n')}${discountLines.length ? '\n' : ''}*Total estimado:* 
   return m;
 }
 
+
+/* ---------- Nota de remisión desde el mensaje del cliente ----------
+   Solo Modo Trabajador: el cliente llena los pasos y envía su solicitud
+   por WhatsApp (buildMessage('cliente')). Aquí se pega ese mensaje y se
+   identifica todo lo que trae —número de pedido, servicio, animal
+   seleccionado con su imagen, urna, complementos y datos— para rellenar
+   el estado como si se hubiera capturado, sin volver a teclearlo.
+   Lo que no se pueda identificar se avisa con honestidad, sin inventar. */
+function normTxt(s) {
+  return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+function parseMoneyTxt(s) {
+  const m = String(s || '').replace(/,/g, '').match(/-?\d+(?:\.\d+)?/);
+  return m ? Math.round(Number(m[0])) : null;
+}
+function parseDateTxt(s) {
+  const t = String(s || '').trim();
+  let m = t.match(/(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return m[1] + '-' + m[2] + '-' + m[3];
+  m = t.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+  if (m) return m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+  const meses = { enero: '01', febrero: '02', marzo: '03', abril: '04', mayo: '05', junio: '06', julio: '07', agosto: '08', septiembre: '09', setiembre: '09', octubre: '10', noviembre: '11', diciembre: '12' };
+  m = normTxt(t).match(/(\d{1,2}) de ([a-z]+) de (\d{4})/);
+  if (m && meses[m[2]]) return m[3] + '-' + meses[m[2]] + '-' + m[1].padStart(2, '0');
+  return '';
+}
+function clientMessageFields(text) {
+  const fields = {};
+  let lastLabel = '';
+  String(text || '').split(/\r?\n/).forEach(raw => {
+    const line = raw.replace(/[*_~]/g, '').trim();
+    if (!line) return;
+    const bullet = line.match(/^[•\-–]\s*(.+)$/);
+    if (bullet && lastLabel === 'adicionales') {
+      fields.adicionales = (fields.adicionales ? fields.adicionales + ', ' : '') + bullet[1].trim();
+      return;
+    }
+    const m = line.match(/^([^:]{2,40}):\s*(.*)$/);
+    if (!m) return;
+    const label = normTxt(m[1].replace(/^[^\p{L}]+/u, ''));
+    if (!label) return;
+    lastLabel = label;
+    if (!(label in fields) || fields[label] === '' || fields[label] === '—') fields[label] = m[2].trim();
+  });
+  return fields;
+}
+const BREED_ALIASES = { cocker: 'cocker_spaniel', schnauzer: 'schnauzer_miniatura', yorkshire: 'yorkshire_terrier', bengali: 'bengala', chihuahueno: 'chihuahua', 'gato domestico': '', 'sin raza': '', mestizo: '' };
+function resolveAnimal(speciesTxt, breedTxt, colorTxt) {
+  const sp = normTxt(speciesTxt), br = normTxt(breedTxt), col = normTxt(colorTxt);
+  const choices = [];
+  const seen = new Set();
+  ANIMAL_IMAGES.forEach(x => { const k = animalChoiceKey(x); if (!seen.has(k)) { seen.add(k); choices.push(x); } });
+  let item = null;
+  if (br && br !== 'no especificada') {
+    item = choices.find(x => normTxt(animalLabel(x.breed)) === br)
+      || choices.find(x => BREED_ALIASES[br] !== undefined && x.breed === BREED_ALIASES[br] && normTxt(animalLabel(x.animal)) === sp)
+      || choices.find(x => x.breed && normTxt(animalLabel(x.breed)).includes(br));
+  }
+  if (!item && sp) {
+    // Especie/raza como «Periquito / Australiano», «Conejo / Lop» o solo «Conejo».
+    item = choices.find(x => normTxt(animalLabel(x.animal)) === sp && (!br || normTxt(animalLabel(x.breed)) === br))
+      || choices.find(x => normTxt(animalLabel(x.animal)) === br)
+      || choices.find(x => normTxt(animalLabel(x.animal)) === sp && !x.breed);
+  }
+  if (!item) return null;
+  const images = ANIMAL_IMAGES.filter(x => animalChoiceKey(x) === animalChoiceKey(item));
+  const image = col ? images.find(x => normTxt(animalColorLabel(x.color)) === col) : null;
+  return { item, image: image || null };
+}
+function parseClientMessage(text) {
+  const clean = String(text || '').replace(/[*_~]/g, '');
+  const f = clientMessageFields(text);
+  const get = (...labels) => { for (const l of labels) { const v = f[normTxt(l)]; if (v && v !== '—') return v; } return ''; };
+  const data = { extras: {}, frameIcons: [] };
+  const identified = [], missing = [], warnings = [];
+  const order = clean.toUpperCase().match(/NXT-[A-Z0-9]{4}-[A-Z0-9]{4}/);
+  data.orderNumber = order ? order[0] : '';
+  if (data.orderNumber) identified.push('Número de pedido ' + data.orderNumber); else missing.push('número de pedido (NXT-XXXX-XXXX)');
+  const serviceTxt = normTxt(get('Servicio'));
+  data.service = serviceTxt.includes('comunitaria') ? 'comunitaria' : serviceTxt.includes('individual') ? 'individual' : '';
+  if (data.service) identified.push('Servicio: cremación ' + data.service); else missing.push('servicio (individual o comunitaria)');
+  data.petName = get('Mascota', 'Nombre');
+  if (data.petName) identified.push('Compañero: ' + data.petName); else missing.push('nombre de la mascota');
+  const speciesBreed = get('Especie / raza', 'Especie', 'Raza');
+  const parts = speciesBreed.split('/').map(s => s.trim()).filter(Boolean);
+  data.speciesTxt = parts[0] || ''; data.breedTxt = parts[1] || '';
+  data.colorTxt = get('Color');
+  const animal = resolveAnimal(data.speciesTxt, data.breedTxt, data.colorTxt);
+  data.animal = animal;
+  if (animal) {
+    const label = animal.item.breed ? animalLabel(animal.item.breed) : animalLabel(animal.item.animal);
+    identified.push('Animal seleccionado: ' + label + (data.colorTxt ? ' · ' + data.colorTxt : ''));
+    if (data.colorTxt && !animal.image) warnings.push('El color «' + data.colorTxt + '» no coincide con una imagen del catálogo; la nota irá sin la foto del animal.');
+    if (!data.colorTxt) missing.push('color del animal');
+  } else if (speciesBreed) {
+    missing.push('animal del catálogo («' + speciesBreed + '» no se identificó; quedará como animal personalizado, sin imagen)');
+    if (!data.colorTxt) missing.push('color del animal');
+  } else missing.push('especie / raza del animal');
+  data.age = get('Edad');
+  if (!data.age) missing.push('edad de la mascota');
+  const weightTxt = normTxt(get('Tamaño / peso', 'Tamaño', 'Peso'));
+  data.weight = weightTxt.includes('extra grande') || weightTxt.includes('mas de 45') ? 'xl'
+    : weightTxt.includes('grande') || weightTxt.includes('26 45') ? 'grande'
+    : weightTxt.includes('mediano') || weightTxt.includes('11 25') ? 'mediano'
+    : weightTxt.includes('chico') || weightTxt.includes('0 10') ? 'chico' : '';
+  if (data.weight) identified.push('Tamaño / peso: ' + SIZE_LABEL[data.weight]); else missing.push('tamaño / peso');
+  data.urnName = get('Urna');
+  data.urn = data.urnName ? getUrns().find(u => normTxt(u.name) === normTxt(data.urnName)) || getUrns().find(u => normTxt(data.urnName).includes(normTxt(u.name))) : null;
+  if (data.service !== 'comunitaria') {
+    if (data.urn) identified.push('Urna: ' + data.urn.name);
+    else missing.push('urna' + (data.urnName ? ' («' + data.urnName + '» no está en el inventario actual)' : ''));
+  }
+  // Complementos: se buscan por nombre en todo el texto, porque la línea
+  // «Adicionales» trae comas también dentro de los iconos del marco.
+  const extrasTxt = get('Adicionales');
+  if (data.service !== 'comunitaria' && extrasTxt && normTxt(extrasTxt) !== 'ninguno') {
+    INV.extras().forEach(x => {
+      const re = new RegExp('(\\d+)\\s*x\\s*' + x.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+      const m = clean.match(re);
+      if (m) { data.extras[x.id] = Number(m[1]); identified.push('Complemento: ' + m[1] + 'x ' + x.name); }
+    });
+    const grab = re => { const m = clean.match(re); return m ? m[1].trim() : ''; };
+    data.frame = grab(/Color del marco incluido:\s*([A-Za-zÁÉÍÓÚáéíóú]+)/i);
+    data.color = grab(/Vinilo premium de la urna incluida:\s*([A-Za-zÁÉÍÓÚáéíóú]+)/i);
+    data.vinylExtraColor = grab(/Color del vinilo de la urna:\s*([A-Za-zÁÉÍÓÚáéíóú]+)/i);
+    data.frameIconColor = grab(/Color de los iconos:\s*([A-Za-zÁÉÍÓÚáéíóú]+)/i);
+    const iconsTxt = grab(/Iconos del marco:\s*(.+?)(?=,\s*Color de los iconos:|\n|$)/i);
+    if (iconsTxt) data.frameIcons = iconsTxt.split(',').map(s => s.trim()).map(label => FRAME_ICON_OPTIONS.find(o => normTxt(o.label) === normTxt(label))?.id).filter(Boolean).slice(0, 3);
+    if (data.frame) identified.push('Color del marco: ' + data.frame);
+    if (data.frameIcons.length) identified.push('Iconos del marco: ' + data.frameIcons.map(id => FRAME_ICON_OPTIONS.find(o => o.id === id)?.label).join(', '));
+    if (data.color) identified.push('Vinilo premium de la urna: ' + data.color);
+    if (data.vinylExtraColor) identified.push('Color del vinilo de la urna: ' + data.vinylExtraColor);
+  }
+  const discountTxt = get('Descuento');
+  if (discountTxt) {
+    data.discountAmount = Math.abs(parseMoneyTxt(discountTxt) || 0);
+    data.discountReason = (discountTxt.split('·')[1] || '').trim();
+    if (data.discountAmount) identified.push('Descuento: -' + money(data.discountAmount) + ' MXN');
+  }
+  data.totalMsg = parseMoneyTxt(get('Total estimado', 'Total'));
+  data.ownerName = get('Propietario', 'Tutor', 'Cliente');
+  if (data.ownerName) identified.push('Tutor: ' + data.ownerName); else missing.push('nombre del tutor');
+  data.ownerPhone = get('Teléfono', 'Telefono', 'WhatsApp');
+  if (data.ownerPhone) identified.push('Teléfono: ' + data.ownerPhone); else missing.push('teléfono del tutor');
+  data.ownerAddress = get('Dirección', 'Direccion');
+  if (!data.ownerAddress) missing.push('dirección de recolección / entrega');
+  data.petDate = parseDateTxt(get('Fecha de defunción', 'Fecha en que partió', 'Fecha'));
+  if (!data.petDate) missing.push('fecha en que partió');
+  data.farewellPhrase = get('Frase').slice(0, 60);
+  data.additionalNote = get('Nota adicional').slice(0, 400);
+  const payTxt = get('PAGO', 'Estado del pago');
+  data.paymentStatus = ['No pagado', 'Pago liquidado', 'Pago del 50%', 'Otro'].find(s => normTxt(payTxt).startsWith(normTxt(s))) || '';
+  data.paymentOther = parseMoneyTxt(get('Abonado'));
+  if (data.paymentStatus) identified.push('Estado de pago: ' + data.paymentStatus);
+  else warnings.push('El mensaje del cliente no trae estado de pago; quedó «No pagado». Puedes cambiarlo en el Paso 4.');
+  return { data, identified, missing, warnings };
+}
+function applyClientMessage(parsed) {
+  const d = parsed.data;
+  if (d.orderNumber) orderNumber = d.orderNumber;
+  // Reinicia complementos y personalización antes de cargar lo del mensaje.
+  state.extraQuantities = {}; state.plus = state.huella = state.cert = false;
+  state.plusQty = state.huellaQty = state.certQty = 0;
+  state.frameIcons = []; state.frame = 'Plateado'; state.color = 'Plateado';
+  state.frameIconColor = 'Negro'; state.vinylExtraColor = 'Plateado';
+  state.discountAmount = d.discountAmount || 0; state.discountReason = d.discountReason || '';
+  state.additionalNote = d.additionalNote || '';
+  if (d.service) {
+    state.service = d.service;
+    document.querySelectorAll('[data-service]').forEach(b => b.classList.toggle('selected', b.dataset.service === d.service));
+  }
+  const category = d.animal ? d.animal.item.category
+    : normTxt(d.speciesTxt).includes('perro') ? 'perro'
+    : normTxt(d.speciesTxt).includes('gato') ? 'gato'
+    : normTxt(d.speciesTxt).includes('ave') ? 'ave'
+    : normTxt(d.speciesTxt).includes('pez') ? 'pez' : 'otro';
+  state.species = category;
+  $('species').value = category;
+  renderAnimalChoices();
+  if (d.animal) {
+    const key = animalChoiceKey(d.animal.item);
+    $('breed').value = key;
+    updateAnimalSelection(key);
+    if (d.animal.image) selectAnimalColor(d.animal.image.image, d.animal.image.color);
+    else if (d.colorTxt) {
+      state.petColor = 'Otro'; state.petColorOther = d.colorTxt; state.animalImage = '';
+      $('petColor').value = 'Otro'; $('petColorOther').value = d.colorTxt; $('petColorOther').style.display = 'block';
+    }
+  } else if (d.speciesTxt) {
+    $('breed').value = '__custom__';
+    updateAnimalSelection('__custom__');
+    state.otherSpecies = d.breedTxt && normTxt(d.breedTxt) !== 'no especificada' ? d.speciesTxt + ' ' + d.breedTxt : d.speciesTxt;
+    state.breed = 'No especificada';
+    $('customAnimalName').value = state.otherSpecies;
+    if (d.colorTxt) {
+      state.petColor = 'Otro'; state.petColorOther = d.colorTxt;
+      $('petColor').value = 'Otro'; $('petColorOther').value = d.colorTxt; $('petColorOther').style.display = 'block';
+    }
+  }
+  if (d.weight) { state.weight = d.weight; state.weightConfirmed = true; $('weightRange').value = d.weight; }
+  state.urnId = d.service === 'comunitaria' ? null : (d.urn ? d.urn.id : null);
+  Object.entries(d.extras).forEach(([id, qty]) => {
+    state.extraQuantities[id] = qty;
+    if (['plus', 'huella', 'cert'].includes(id)) { state[id + 'Qty'] = qty; state[id] = qty > 0; }
+  });
+  if (d.frame) state.frame = d.frame;
+  if (d.color) state.color = d.color;
+  if (d.vinylExtraColor) state.vinylExtraColor = d.vinylExtraColor;
+  if (d.frameIconColor) state.frameIconColor = d.frameIconColor;
+  state.frameIcons = d.frameIcons || [];
+  $('petName').value = d.petName || '';
+  $('petAge').value = d.age || '';
+  $('petDate').value = d.petDate || '';
+  $('ownerName').value = d.ownerName || '';
+  $('ownerPhone').value = d.ownerPhone || '';
+  $('ownerAddress').value = d.ownerAddress || '';
+  $('farewellPhrase').value = d.farewellPhrase || '';
+  const count = $('farewellPhraseCount');
+  if (count) count.textContent = Array.from($('farewellPhrase').value).length + '/60 caracteres';
+  state.paymentStatus = d.paymentStatus || 'No pagado';
+  state.paymentOther = d.paymentStatus === 'Otro' && d.paymentOther ? String(d.paymentOther) : '';
+  $('paymentStatus').value = state.paymentStatus;
+  $('paymentOther').value = state.paymentOther;
+  $('paymentOther').style.display = state.paymentStatus === 'Otro' ? 'block' : 'none';
+  refreshExtraCards(); renderUrns(); applyServiceUI(); updatePetFlow();
+  updatePersonalizationPreviews(); updateTotal(); updatePayNote();
+  if (d.totalMsg !== null && d.totalMsg !== undefined && d.totalMsg !== total()) {
+    parsed.warnings.push('El total del mensaje es ' + money(d.totalMsg) + ' MXN y el calculado con los precios actuales es ' + money(total()) + ' MXN. Revisa precios o complementos antes de entregar la nota.');
+  }
+  if (d.urn && d.weight && !d.urn.prices[d.weight]) parsed.missing.push('la urna ' + d.urn.name + ' no tiene precio en tamaño ' + SIZE_LABEL[d.weight]);
+  return parsed;
+}
+let lastClientMessageText = '';
+function closeClientMessageDialog() {
+  const o = $('clientMessageDialog'); if (!o) return;
+  o.classList.remove('open'); o.setAttribute('aria-hidden', 'true');
+}
+function openClientMessageDialog() {
+  if (!workerMode) return;
+  const o = $('clientMessageDialog');
+  $('clientMessageResult').hidden = true;
+  $('clientMessageResult').innerHTML = '';
+  $('fixClientMessage').hidden = true;
+  $('confirmClientMessage').textContent = 'Crear nota de remisión';
+  lastClientMessageText = '';
+  o.classList.add('open'); o.setAttribute('aria-hidden', 'false');
+  setTimeout(() => $('clientMessageText').focus(), 60);
+}
+function confirmClientMessage() {
+  if (!workerMode) return;
+  const text = $('clientMessageText').value.trim();
+  const result = $('clientMessageResult');
+  if (!text) {
+    result.hidden = false;
+    result.innerHTML = '<div class="client-msg-missing">Pega primero el mensaje que el cliente envió por WhatsApp.</div>';
+    return;
+  }
+  if (text === lastClientMessageText && requiredOk()) {
+    closeClientMessageDialog();
+    renderSummary(); goTo(5, { push: false });
+    generateRemisionPreview();
+    return;
+  }
+  const parsed = applyClientMessage(parseClientMessage(text));
+  lastClientMessageText = text;
+  renderSummary();
+  if (!parsed.missing.length && requiredOk()) {
+    closeClientMessageDialog();
+    goTo(5, { push: false });
+    generateRemisionPreview();
+    return;
+  }
+  const list = items => '<ul>' + items.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>';
+  result.hidden = false;
+  result.innerHTML =
+    (parsed.identified.length ? '<div class="client-msg-ok"><h4>Se identificó y ya quedó cargado:</h4>' + list(parsed.identified) + '</div>' : '')
+    + (parsed.missing.length ? '<div class="client-msg-missing" style="margin-top:10px"><h4>No se pudo identificar:</h4>' + list(parsed.missing) + '<p style="margin:6px 0 0">Lo demás ya quedó cargado; corrige solo esto en los pasos normales y luego abre la vista previa de la nota.</p></div>' : '')
+    + (parsed.warnings.length ? '<div class="client-msg-missing" style="margin-top:10px"><h4>Revisa:</h4>' + list(parsed.warnings) + '</div>' : '');
+  $('fixClientMessage').hidden = false;
+  $('confirmClientMessage').textContent = requiredOk() ? 'Ver nota de remisión' : 'Crear nota de remisión';
+  result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function fixClientMessage() {
+  closeClientMessageDialog();
+  renderSummary();
+  const needsStep2 = !state.species || !state.weight || !state.petColor || (!isCom() && !state.urnId);
+  goTo(needsStep2 ? 2 : 4);
+}
+
 /* ---------- Resumen ---------- */
 function line(a, b) { return `<div class="summary-line"><span>${a}</span><b>${esc(b)}</b></div>`; }
 function renderSummary() {
@@ -1152,6 +1441,11 @@ async function sendRemisionToClient(){
   finally{btn.disabled=false;}
 }
 $('downloadRemision').onclick=generateRemisionPreview;
+$('createClientRemision').onclick=openClientMessageDialog;
+$('closeClientMessage').onclick=closeClientMessageDialog;
+$('cancelClientMessage').onclick=closeClientMessageDialog;
+$('confirmClientMessage').onclick=confirmClientMessage;
+$('fixClientMessage').onclick=fixClientMessage;
 
 async function downloadCertificatePdf() {
   if (!workerMode) { alert('El certificado lo genera el equipo NEXTLI.'); return; }
