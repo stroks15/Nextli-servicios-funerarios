@@ -1353,12 +1353,12 @@ async function buildRemisionCanvas() {
   ctx.font='15px Arial';ctx.fillStyle=ink;ctx.fillText('NEXTLI · Cremación de mascotas con acompañamiento y respeto',M+18,198);
   ctx.textAlign='right';ctx.fillText('WhatsApp: '+WA_NUMBER.replace(/^52/,'+52 '),W-M-18,198);ctx.textAlign='left';
   // Tarjetas de datos: tutor y compañero.
-  const cardY=236, cardW=(W-2*M-22)/2, cardH=252;
+  const cardY=236, cardW=(W-2*M-22)/2, cardH=348;
   const card=(x,title,items,thumb=null)=>{roundedBox(ctx,x,cardY,cardW,cardH,12,'#fffdf8',line);roundedBox(ctx,x,cardY,cardW,43,12,ink,null);ctx.fillStyle='#fff';ctx.font='bold 19px Arial';ctx.textAlign='center';ctx.fillText(title,x+cardW/2,cardY+28);ctx.textAlign='left';let yy=cardY+73;items.forEach(([k,v])=>{ctx.font='bold 14px Arial';ctx.fillStyle=muted;ctx.fillText(k,x+18,yy);ctx.font='16px Arial';ctx.fillStyle=ink;yy=wrapCanvasText(ctx,v,x+18,yy+22,thumb?cardW-142:cardW-36,19,2)+3;});if(thumb){roundedBox(ctx,x+cardW-112,cardY+58,94,94,10,'#fff',line);const tx=x+cardW-106,ty=cardY+64,tw=82,th=82,tr=7;ctx.save();ctx.beginPath();ctx.moveTo(tx+tr,ty);ctx.arcTo(tx+tw,ty,tx+tw,ty+th,tr);ctx.arcTo(tx+tw,ty+th,tx,ty+th,tr);ctx.arcTo(tx,ty+th,tx,ty,tr);ctx.arcTo(tx,ty,tx+tw,ty,tr);ctx.closePath();ctx.clip();ctx.drawImage(thumb,tx,ty,tw,th);ctx.restore();}};
   card(M,'DATOS DEL TUTOR',[['Nombre completo',val('ownerName')],['Teléfono / WhatsApp',val('ownerPhone')],['Dirección',val('ownerAddress')]]);
-  card(M+cardW+22,'DATOS DEL COMPAÑERO',[['Nombre de la mascota',val('petName')],['Especie / raza',speciesLabel()+(state.breed?' / '+state.breed:'')],['Color',petColorLabel()],['Servicio / tamaño', (isCom()?'Cremación comunitaria':'Cremación individual')+' · '+(SIZE_LABEL[state.weight]||'—')]],petThumb);
+  card(M+cardW+22,'DATOS DEL COMPAÑERO',[['Nombre de la mascota',val('petName')],['Especie / raza',speciesLabel()+(state.breed?' / '+state.breed:'')],['Color',petColorLabel()],['Edad',CERT.formatAge(val('petAge'))],['Fecha de defunción',fmtDate()],['Servicio / tamaño', (isCom()?'Cremación comunitaria':'Cremación individual')+' · '+(SIZE_LABEL[state.weight]||'—')]],petThumb);
   // Tabla de conceptos y personalización.
-  let y=520;ctx.font='bold 21px Arial';ctx.fillStyle=ink;ctx.fillText('CONCEPTOS Y PERSONALIZACIÓN',M,y);
+  let y=616;ctx.font='bold 21px Arial';ctx.fillStyle=ink;ctx.fillText('CONCEPTOS Y PERSONALIZACIÓN',M,y);
   y+=20;const tableX=M,tableW=W-2*M,headerH=42;roundedBox(ctx,tableX,y,tableW,headerH,8,ink,null);
   const col=[tableX,tableX+70,tableX+760,tableX+960,tableX+tableW];
   ctx.fillStyle='#fff';ctx.font='bold 15px Arial';ctx.fillText('Cant.',col[0]+12,y+27);ctx.fillText('Descripción del servicio / personalización',col[1]+12,y+27);ctx.textAlign='right';ctx.fillText('Precio unit.',col[3]-12,y+27);ctx.fillText('Importe',col[4]-12,y+27);ctx.textAlign='left';y+=headerH;
