@@ -162,7 +162,7 @@ window.addEventListener('load', function () {
 
   /* 4 y 5 · Certificado: icono por especie, logo con aureola y aves, folio */
   if (!C) return;
-  var PAPER = '#f7f1e3', GOLD = '#a87a22', GREY = '#8b9099', BIRD = /\b(ave|pajaro|loro|canario|perico|cotorra|periquito|paloma|pato|gallina|pollo|guacamaya|cacatua)/;
+  var PAPER = '#ffffff', GOLD = '#a87a22', GREY = '#8b9099', BIRD = /\b(ave|pajaro|loro|canario|perico|cotorra|periquito|paloma|pato|gallina|pollo|guacamaya|cacatua)/;  // blanco puro, igual que el fondo del certificado
   var kindOf = function (d) { return d.kind === 'otro' && BIRD.test(norm(d.otherSpecies || '')) ? 'ave' : d.kind; };
   function paw(ctx, cx, cy, s, cat) {
     var pad = cat ? [22, 16] : [27, 19];
