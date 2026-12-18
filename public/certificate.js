@@ -12,10 +12,10 @@
   /* ---------- Formato oficial ---------- */
   const REF_W = 1179, REF_H = 912;               // lienzo de referencia
   const OUT_W = 3300, OUT_H = Math.round(OUT_W * REF_H / REF_W); // ≈ 11" a 300 dpi
-  const PAGE_W = 792, PAGE_H = Math.round(792 * REF_H / REF_W);  // pt (carta horizontal, ajustada)
+  const PAGE_W = 792, PAGE_H = 612;  // pt (carta horizontal exacta 11" × 8.5", a página completa)
 
   const COLORS = {
-    paper: '#f7f1e3',
+    paper: '#ffffff',  // blanco puro: la hoja física de impresión ya trae el color de fondo
     navy: '#1e2a55',
     ink: '#16130d',
     gold: ['#8a5f14', '#d6b153', '#a87a22', '#e0c068', '#8a5f14']
