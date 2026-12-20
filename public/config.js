@@ -162,7 +162,7 @@ window.addEventListener('load', function () {
 
   /* 4 y 5 · Certificado: icono por especie, logo con aureola y aves, folio */
   if (!C) return;
-  var PAPER = '#f7f1e3', GOLD = '#a87a22', GREY = '#8b9099', BIRD = /\b(ave|pajaro|loro|canario|perico|cotorra|periquito|paloma|pato|gallina|pollo|guacamaya|cacatua)/;
+  var PAPER_DIGITAL = '#f7f1e3', PAPER_IMPRIMIR = '#ffffff', GOLD = '#a87a22', GREY = '#8b9099', BIRD = /\b(ave|pajaro|loro|canario|perico|cotorra|periquito|paloma|pato|gallina|pollo|guacamaya|cacatua)/;
   var kindOf = function (d) { return d.kind === 'otro' && BIRD.test(norm(d.otherSpecies || '')) ? 'ave' : d.kind; };
   function paw(ctx, cx, cy, s, cat) {
     var pad = cat ? [22, 16] : [27, 19];
@@ -175,11 +175,11 @@ window.addEventListener('load', function () {
     });
     ctx.fill();
   }
-  function feather(ctx, cx, cy, s) {
+  function feather(ctx, cx, cy, s, paper) {
     ctx.save(); ctx.translate(cx, cy); ctx.rotate(0.6); ctx.scale(s, s);
     ctx.beginPath(); ctx.moveTo(0, -44);
     ctx.bezierCurveTo(26, -26, 26, 16, 0, 34); ctx.bezierCurveTo(-26, 16, -26, -26, 0, -44); ctx.fill();
-    ctx.strokeStyle = PAPER; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(0, -34); ctx.lineTo(0, 34); ctx.stroke();
+    ctx.strokeStyle = paper; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(0, -34); ctx.lineTo(0, 34); ctx.stroke();
     ctx.strokeStyle = GOLD; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(0, 34); ctx.lineTo(-6, 50); ctx.stroke();
     ctx.restore();
@@ -206,19 +206,20 @@ window.addEventListener('load', function () {
   var origRender = C.render;
   C.render = async function (d, o) {
     if (d.kind === 'ave' && !d.otherSpecies) d = Object.assign({}, d, { otherSpecies: 'Ave' });
+    var paper = o && o.fondo === 'imprimir' ? PAPER_IMPRIMIR : PAPER_DIGITAL;
     var cv = await origRender.call(C, d, o);
     var ctx = cv.getContext('2d'), k = cv.width / C.REF_W, kind = kindOf(d), folio = nextFolio();
     ctx.save(); ctx.scale(k, k);
     if (kind !== 'perro') {
       var g = ctx.createLinearGradient(0, 0, C.REF_W, C.REF_H);
       ['#8a5f14', '#d6b153', '#a87a22', '#e0c068', '#8a5f14'].forEach(function (c, i) { g.addColorStop(i / 4, c); });
-      ctx.fillStyle = PAPER; ctx.beginPath(); ctx.arc(316, 325, 71, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = paper; ctx.beginPath(); ctx.arc(316, 325, 71, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = g; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(316, 325, 66, 0, Math.PI * 2); ctx.stroke();
       ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(316, 325, 57, 0, Math.PI * 2); ctx.stroke();
       ctx.fillStyle = GOLD;
       if (kind === 'gato') paw(ctx, 316, 329, 1, true);
-      else if (kind === 'ave') feather(ctx, 316, 325, 1);
-      else { feather(ctx, 316, 297, 0.5); paw(ctx, 291, 343, 0.42, false); paw(ctx, 341, 343, 0.42, true); }
+      else if (kind === 'ave') feather(ctx, 316, 325, 1, paper);
+      else { feather(ctx, 316, 297, 0.5, paper); paw(ctx, 291, 343, 0.42, false); paw(ctx, 341, 343, 0.42, true); }
     }
     sealExtras(ctx);
     ctx.fillStyle = '#16130d'; ctx.textAlign = 'center';

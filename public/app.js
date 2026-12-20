@@ -1257,11 +1257,11 @@ function closeCertificatePreview() {
 async function generateCertificate() {
   if (!workerMode) { alert('El certificado lo genera el equipo NEXTLI.'); return; }
   if (!requiredOk()) { alert('Completa primero todos los datos obligatorios.'); return; }
-  const mount = $('certificatePreviewMount'), overlay = $('certificatePreview'), ok = $('confirmCertificateDownload');
+  const mount = $('certificatePreviewMount'), overlay = $('certificatePreview'), ok = $('downloadCertPrint'), okDigital = $('downloadCertDigital');
   mount.innerHTML = '<div class="cert-loading" style="padding:50px 10px;text-align:center;font:500 14px Poppins,sans-serif">Preparando el certificado…</div>';
-  overlay.classList.add('open'); overlay.setAttribute('aria-hidden', 'false'); ok.disabled = true;
+  overlay.classList.add('open'); overlay.setAttribute('aria-hidden', 'false'); ok.disabled = true; okDigital.disabled = true;
   try {
-    certCanvas = await CERT.render(certData(), { width: 2400 });
+    certCanvas = await CERT.render(certData(), { width: 2400, fondo: 'digital' });
     mount.innerHTML = '';
     if (window.NEXTLI_CERT_ART_STATUS === 'respaldo') {
       const warning = document.createElement('div');
@@ -1273,7 +1273,7 @@ async function generateCertificate() {
     const wrap = document.createElement('div'); wrap.className = 'cert-canvas-wrap'; wrap.appendChild(certCanvas); mount.appendChild(wrap);
   } catch (e) {
     console.error(e); mount.textContent = 'No se pudo preparar el certificado. Inténtalo de nuevo.';
-  } finally { ok.disabled = false; }
+  } finally { ok.disabled = false; okDigital.disabled = false; }
 }
 function safe(s) { return String(s).replace(/[\/:*?"<>|]+/g, '-').replace(/\s+/g, '-').replace(/^-|-$/g, '') || 'Cremacion-Nextli'; }
 let remisionCanvas = null;
@@ -1447,21 +1447,28 @@ $('cancelClientMessage').onclick=closeClientMessageDialog;
 $('confirmClientMessage').onclick=confirmClientMessage;
 $('fixClientMessage').onclick=fixClientMessage;
 
-async function downloadCertificatePdf() {
+async function downloadCertificatePdf(fondo) {
   if (!workerMode) { alert('El certificado lo genera el equipo NEXTLI.'); return; }
   if (!certCanvas) return;
-  const btn = $('confirmCertificateDownload'); btn.disabled = true;
+  const btns = [$('downloadCertPrint'), $('downloadCertDigital')];
+  btns.forEach(b => { b.disabled = true; });
   try {
-    const blob = await CERT.toPdfBlob(certCanvas, 'Certificado de cremacion');
+    // La vista previa ya es la versión digital (crema); para imprimir se
+    // vuelve a generar el mismo certificado con fondo blanco puro.
+    const canvas = fondo === 'imprimir'
+      ? await CERT.render(certData(), { width: 2400, fondo: 'imprimir' })
+      : certCanvas;
+    const blob = await CERT.toPdfBlob(canvas, 'Certificado de cremacion');
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-    a.download = `Certificado-${safe(val('petName'))}-${safe(val('ownerName'))}.pdf`;
+    a.download = `Certificado-${safe(val('petName'))}-${safe(val('ownerName'))}-${fondo === 'imprimir' ? 'imprimir' : 'digital'}.pdf`;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 15000);
     closeCertificatePreview();
   } catch (e) { console.error(e); alert('No se pudo generar el PDF. Inténtalo de nuevo.'); }
-  finally { btn.disabled = false; }
+  finally { btns.forEach(b => { b.disabled = false; }); }
 }
-$('confirmCertificateDownload').onclick = downloadCertificatePdf;
+$('downloadCertPrint').onclick = () => downloadCertificatePdf('imprimir');
+$('downloadCertDigital').onclick = () => downloadCertificatePdf('digital');
 $('closeRemisionPreview').onclick = closeRemisionPreview;
 $('cancelRemisionPreview').onclick = closeRemisionPreview;
 $('downloadRemisionPdfPreview').onclick = downloadRemisionPdf;

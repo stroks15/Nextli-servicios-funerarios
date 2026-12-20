@@ -12,7 +12,7 @@
   /* ---------- Formato oficial ---------- */
   const REF_W = 1179, REF_H = 912;               // lienzo de referencia
   const OUT_W = 3300, OUT_H = Math.round(OUT_W * REF_H / REF_W); // ≈ 11" a 300 dpi
-  const PAGE_W = 792, PAGE_H = Math.round(792 * REF_H / REF_W);  // pt (carta horizontal, ajustada)
+  const PAGE_W = 792, PAGE_H = 612;  // pt (carta horizontal exacta 11" × 8.5", a página completa)
 
   const COLORS = {
     paper: '#f7f1e3',
@@ -403,9 +403,12 @@
     cv.width = W; cv.height = H;
     const ctx = cv.getContext('2d');
     const gold = goldGradient(ctx, W, H);
+    // Fondo: 'imprimir' = blanco puro (la hoja física ya trae el color);
+    // 'digital' (o sin opción) = crema original.
+    const paper = opts.fondo === 'imprimir' ? '#ffffff' : COLORS.paper;
 
     // papel + marco azul
-    ctx.fillStyle = COLORS.paper; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = paper; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = COLORS.navy;
     const m = 12 * k, t = 22 * k;
     ctx.fillRect(m, m, W - 2 * m, t); ctx.fillRect(m, H - m - t, W - 2 * m, t);
@@ -416,7 +419,7 @@
     ctx.scale(k, k);
     ctx.textBaseline = 'alphabetic';
 
-    frame(ctx, gold, COLORS.paper);
+    frame(ctx, gold, paper);
 
     const scriptItalic = fontLoaded('Great Vibes') ? '' : 'italic ';
     const script = s => `${scriptItalic}${s}px ${F_SCRIPT}`;
@@ -527,7 +530,7 @@
 
     // Sello circular central
     const sx = REF_W / 2, sy = 790, sr = 66;
-    ctx.fillStyle = COLORS.paper;
+    ctx.fillStyle = paper;
     ctx.beginPath(); ctx.arc(sx, sy, sr + 6, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = gold; ctx.lineWidth = 4.5;
     ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.stroke();
