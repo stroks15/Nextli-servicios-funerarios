@@ -91,16 +91,17 @@
   padding:11px 18px;border-radius:99px;font:500 13px Poppins,sans-serif;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;max-width:92vw;text-align:center}
 .nx-toast.show{opacity:1;transform:translate(-50%,0)}
 
-/* ---------- Barra inferior · Modo Trabajador ---------- */
-.worker-bar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:900;align-items:center;justify-content:space-between;gap:10px;
-  padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(11,25,44,.97);backdrop-filter:blur(10px);
-  border-top:1px solid rgba(212,175,55,.3);color:#f3efe1}
-.worker-mode .worker-bar{display:flex}
-body.worker-mode{padding-bottom:84px}
-.wb-status{display:flex;flex-direction:column;min-width:0;font:600 12.5px Poppins,sans-serif}
-.wb-status small{font-weight:400;font-size:11px;color:#b9b09a}
-.wb-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.wb-actions button{border:1px solid rgba(231,206,131,.55);background:transparent;color:#f3efe1;border-radius:99px;padding:9px 15px;font:600 12px Poppins,sans-serif;cursor:pointer;white-space:nowrap}
+/* ---------- Botón redondo · Modo Trabajador ---------- */
+.worker-bar{display:none;position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:900;color:#f3efe1}
+.worker-mode .worker-bar{display:block}
+.wb-fab{width:68px;height:68px;padding:0;border:3px solid var(--gold);border-radius:50%;overflow:hidden;background:#0b192c;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.35);display:block}
+.wb-fab img{width:100%;height:100%;object-fit:cover;display:block}
+.wb-menu{position:absolute;right:0;bottom:78px;width:min(280px,calc(100vw - 28px));background:rgba(11,25,44,.98);backdrop-filter:blur(10px);border:1px solid rgba(212,175,55,.45);border-radius:18px;padding:14px;box-shadow:0 16px 40px rgba(0,0,0,.4)}
+.wb-menu[hidden]{display:none}
+.wb-status{display:flex;flex-direction:column;min-width:0;font:600 13px Poppins,sans-serif;margin-bottom:10px}
+.wb-status small{font-weight:400;font-size:11.5px;color:#b9b09a;margin-top:2px}
+.wb-actions{display:flex;flex-direction:column;gap:8px}
+.wb-actions button{border:1px solid rgba(231,206,131,.55);background:transparent;color:#f3efe1;border-radius:99px;padding:10px 15px;font:600 12.5px Poppins,sans-serif;cursor:pointer;text-align:center;width:100%}
 .wb-actions button.gold{background:var(--gold);color:var(--navy);border-color:var(--gold)}
 .wb-actions [hidden]{display:none}
 

@@ -1572,3 +1572,13 @@ renderUrns(); renderExtras(); updatePriceLabels(); syncUrnControls(); updateTota
     });
   }
 })();
+
+/* Botón redondo pitbull · menú trabajador */
+(function initWorkerFab(){
+  var fab=$('workerFab'),menu=$('workerMenu'); if(!fab||!menu) return;
+  function setOpen(open){menu.hidden=!open;fab.setAttribute('aria-expanded',String(open));}
+  fab.addEventListener('click',function(e){e.stopPropagation();setOpen(menu.hidden);});
+  menu.addEventListener('click',function(e){if(e.target.closest('button')) setOpen(false);});
+  document.addEventListener('click',function(e){if(!menu.hidden&&!e.target.closest('#workerBar')) setOpen(false);});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape') setOpen(false);});
+})();
