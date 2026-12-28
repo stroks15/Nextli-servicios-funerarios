@@ -436,24 +436,30 @@
     const honorPhrase = (d.farewellPhrase || '').trim();
     if (honorPhrase) {
       const phraseFont = sz => serif(sz, 600, 'italic');
-      let phraseLines = [honorPhrase];
-      ctx.font = phraseFont(27);
-      if (ctx.measureText(honorPhrase).width > 820) {
-        const words = honorPhrase.split(/\s+/).filter(Boolean);
-        let best = null;
-        for (let i = 1; i < words.length; i++) {
-          const a = words.slice(0, i).join(' '), b = words.slice(i).join(' ');
-          const diff = Math.abs(a.length - b.length);
-          if (!best || diff < best.diff) best = { lines: [a, b], diff };
-        }
-        if (best) phraseLines = best.lines;
+      // Frase larga completa: se envuelve hasta en 4 líneas legibles,
+      // reduciendo el tamaño solo lo necesario para que quepa sin cortes.
+      const wrapPhrase = (size, maxWidth) => {
+        ctx.font = phraseFont(size);
+        const lines = []; let line = '';
+        honorPhrase.split(/\s+/).filter(Boolean).forEach(word => {
+          const test = line ? line + ' ' + word : word;
+          if (ctx.measureText(test).width > maxWidth && line) { lines.push(line); line = word; }
+          else line = test;
+        });
+        if (line) lines.push(line);
+        return lines;
+      };
+      let phraseSize = 27, phraseLines = wrapPhrase(phraseSize, 860);
+      while (phraseLines.length > 4 && phraseSize > 15) { phraseSize -= 1; phraseLines = wrapPhrase(phraseSize, 860); }
+      if (phraseLines.length > 2) { // frases largas: un poco más chicas para respirar
+        while (phraseSize > 19 && wrapPhrase(phraseSize - 1, 860).length <= 4) phraseSize -= 1;
+        phraseLines = wrapPhrase(phraseSize, 860);
       }
+      const lineH = Math.max(24, Math.round(phraseSize * 1.28));
+      const startY = 214 - Math.max(0, phraseLines.length - 2) * (lineH / 2);
       ctx.fillStyle = '#1b1810';
-      phraseLines.forEach((line, i) => {
-        const fs = fitFont(ctx, line, phraseFont, 27, 17, 820);
-        ctx.font = phraseFont(fs);
-        ctx.fillText(line, REF_W / 2, 214 + i * 35);
-      });
+      ctx.font = phraseFont(phraseSize);
+      phraseLines.forEach((line, i) => ctx.fillText(line, REF_W / 2, startY + i * lineH));
     } else {
       ctx.font = serif(27, 500);
       ctx.fillStyle = '#1b1810';
