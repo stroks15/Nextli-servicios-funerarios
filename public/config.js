@@ -110,7 +110,7 @@ window.addEventListener('load', function () {
   var origSelect = window.selectUrn;
   if (typeof origSelect === 'function') {
     window.selectUrn = function (id) {
-      var breedOk = state.species === 'otro' ? state.otherSpecies : state.breed;
+      var breedOk = state.animalKey || state.breed || state.otherSpecies;
       if (!state.species || !breedOk || !state.weight) {
         INV.toast('Por favor, primero selecciona la especie, raza y peso de tu mascota antes de elegir una urna.');
         var f = $('species'); if (f) { f.scrollIntoView({ behavior: 'smooth', block: 'center' }); f.focus(); }

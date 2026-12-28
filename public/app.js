@@ -1070,7 +1070,7 @@ function renderSummary() {
 }
 function requiredOk() {
   const ids = ['petName', 'petAge', 'petDate', 'ownerName', 'ownerPhone', 'ownerAddress'];
-  return hasValidSelection() && state.species && state.weight && state.petColor && (state.animalImage || state.petColorOther.trim()) && ids.every(id => val(id) !== '—') && (state.animalKey || (state.species === 'otro' && state.otherSpecies.trim()));
+  return hasValidSelection() && state.species && state.weight && state.petColor && (state.animalImage || state.petColorOther.trim()) && ids.every(id => val(id) !== '—') && (state.animalKey || (state.breed === 'No especificada' && state.otherSpecies.trim()));
 }
 
 /* ---------- Modo Trabajador ---------- */
@@ -1113,9 +1113,9 @@ $('species').onchange = e => {
 $('breed').onchange = e => updateAnimalSelection(e.target.value);
 $('customAnimalName').oninput = e => {
   state.otherSpecies = e.target.value.trim(); state.breed = state.otherSpecies ? 'No especificada' : '';
-  state.weight = ''; state.weightConfirmed = false; state.petColor = ''; state.petColorOther = ''; state.animalImage = '';
+  state.petColor = ''; state.petColorOther = ''; state.animalImage = '';
   $('petColor').value = ''; $('petColorOther').value = ''; $('petColorOther').style.display = 'none';
-  updatePetFlow(); refreshRemisionPreview();
+  autoWeight(); refreshRemisionPreview();
 };
 $('petColor').onchange = e => {
   state.petColor = e.target.value;
