@@ -1565,8 +1565,16 @@ renderUrns(); renderExtras(); updatePriceLabels(); syncUrnControls(); updateTota
   });
 
   if ('serviceWorker' in navigator && /^https?:$/.test(window.location.protocol)) {
+    var swReloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function() {
+      if (swReloaded) return;
+      swReloaded = true;
+      window.location.reload();
+    });
     window.addEventListener('load', function() {
-      navigator.serviceWorker.register('/sw.js').catch(function(err) {
+      navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then(function(reg) {
+        return reg.update();
+      }).catch(function(err) {
         console.warn('NEXTLI: no se pudo registrar el modo sin conexión.', err);
       });
     });
