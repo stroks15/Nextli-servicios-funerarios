@@ -1,0 +1,1382 @@
+{
+  "total": 275,
+  "creadas": 0,
+  "pendientes": 275,
+  "animales": [
+    {
+      "catalogo": "public/images/mascotas/agapornis__azul.png",
+      "grupo": "aves",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/agapornis__verde.png",
+      "grupo": "aves",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/ajolote__blanco.png",
+      "grupo": "acuatico",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/ajolote__negro.png",
+      "grupo": "acuatico",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/ajolote__rosa.png",
+      "grupo": "acuatico",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/cacatua__blanco.png",
+      "grupo": "aves",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/camaleon__verde.png",
+      "grupo": "reptil",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/canario__amarillo.png",
+      "grupo": "aves",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/canario__blanco.png",
+      "grupo": "aves",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/canario__naranja.png",
+      "grupo": "aves",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/chinchilla__blanco.png",
+      "grupo": "madriguera",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/chinchilla__gris.png",
+      "grupo": "madriguera",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/conejo__blanco.png",
+      "grupo": "campo",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/conejo__blanco_negro.png",
+      "grupo": "campo",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/conejo__cafe.png",
+      "grupo": "campo",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/conejo__cafe_blanco.png",
+      "grupo": "campo",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/conejo__gris.png",
+      "grupo": "campo",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/conejo__gris_blanco.png",
+      "grupo": "campo",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/conejo__lop_cafe.png",
+      "grupo": "campo",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/conejo__naranja.png",
+      "grupo": "campo",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/conejo__negro.png",
+      "grupo": "campo",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/cuyo__blanco.png",
+      "grupo": "madriguera",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/cuyo__cafe.png",
+      "grupo": "madriguera",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/cuyo__cafe_blanco.png",
+      "grupo": "madriguera",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/cuyo__negro.png",
+      "grupo": "madriguera",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/cuyo__tricolor.png",
+      "grupo": "madriguera",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/erizo__blanco.png",
+      "grupo": "madriguera",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/erizo__cafe_blanco.png",
+      "grupo": "madriguera",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/gallina__blanca.png",
+      "grupo": "estanque",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/gato__bengala__cafe.png",
+      "grupo": "gato",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/gato__bengala__dorado.png",
+      "grupo": "gato",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/gato__blanco.png",
+      "grupo": "gato",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/gato__blanco_negro.png",
+      "grupo": "gato",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/gato__britanico__blanco.png",
+      "grupo": "gato",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/gato__britanico__gris.png",
+      "grupo": "gato",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/gato__cafe.png",
+      "grupo": "gato",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/gato__calico_tricolor.png",
+      "grupo": "gato",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/gato__gris_atigrado.png",
+      "grupo": "gato",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/gato__maine_coon__cafe.png",
+      "grupo": "gato",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/gato__maine_coon__gris.png",
+      "grupo": "gato",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/gato__naranja_atigrado.png",
+      "grupo": "gato",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/gato__negro.png",
+      "grupo": "gato",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/gato__persa__blanco.png",
+      "grupo": "gato",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/gato__persa__gris.png",
+      "grupo": "gato",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/gato__persa__naranja.png",
+      "grupo": "gato",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/gato__persa__negro.png",
+      "grupo": "gato",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/gato__ragdoll__blanco.png",
+      "grupo": "gato",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/gato__ragdoll__blanco_cafe.png",
+      "grupo": "gato",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/gato__siames__blanco.png",
+      "grupo": "gato",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/gato__siames__crema_cafe.png",
+      "grupo": "gato",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/gato__siames__gris.png",
+      "grupo": "gato",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/gato__sphynx__blanco.png",
+      "grupo": "gato",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/gato__sphynx__gris.png",
+      "grupo": "gato",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/gato__sphynx__rosa.png",
+      "grupo": "gato",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/gecko__leopardo__amarillo.png",
+      "grupo": "reptil",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/guacamaya__rojo.png",
+      "grupo": "aves",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/hamster__blanco.png",
+      "grupo": "madriguera",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/hamster__cafe.png",
+      "grupo": "madriguera",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/hamster__dorado.png",
+      "grupo": "madriguera",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/huron__blanco.png",
+      "grupo": "madriguera",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/huron__cafe_blanco.png",
+      "grupo": "madriguera",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/huron__negro.png",
+      "grupo": "madriguera",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/iguana__verde.png",
+      "grupo": "reptil",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/loro__verde.png",
+      "grupo": "aves",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/ninfa__amarillo.png",
+      "grupo": "aves",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/ninfa__gris.png",
+      "grupo": "aves",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/pato__blanco.png",
+      "grupo": "estanque",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/periquito__amarillo.png",
+      "grupo": "aves",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/periquito__australiano__amarillo.png",
+      "grupo": "aves",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/periquito__australiano__azul.png",
+      "grupo": "aves",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/periquito__australiano__verde.png",
+      "grupo": "aves",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__akita__atigrado.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__akita__blanco.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__akita__cafe.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__akita__cafe_blanco.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__akita__plata.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__akita__rojo.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__akita__sesamo.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__basset_hound__cafe_blanco.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__basset_hound__limon_blanco.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__basset_hound__rojo_blanco.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__basset_hound__tricolor.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__beagle__cafe_blanco.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__beagle__chocolate_blanco.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__beagle__limon_blanco.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__beagle__tricolor.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__border_collie__azul_merle.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__border_collie__cafe_blanco.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__border_collie__chocolate_blanco.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__border_collie__negro_blanco.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__border_collie__rojo_merle.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__border_collie__sable_blanco.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__border_collie__tricolor.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__boxer__atigrado.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__boxer__blanco.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__boxer__cafe.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__boxer__cafe_blanco.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__boxer__leonado.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__bulldog_frances__atigrado.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__bulldog_frances__atigrado_blanco.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__bulldog_frances__beige.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__bulldog_frances__beige_blanco.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__bulldog_frances__blanco_negro.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__bulldog_frances__crema.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__bulldog_frances__leonado.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__bulldog_frances__negro.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__bulldog_ingles__atigrado.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__bulldog_ingles__blanco.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__bulldog_ingles__blanco_rojo.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__bulldog_ingles__cafe.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__bulldog_ingles__cafe_blanco.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__bulldog_ingles__leonado.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__bulldog_ingles__rojo.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__chihuahua__atigrado.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__chihuahua__azul.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__chihuahua__blanco.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__chihuahua__cafe.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__chihuahua__cafe_blanco.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__chihuahua__chocolate.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__chihuahua__crema.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__chihuahua__lila.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__chihuahua__miel.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__chihuahua__miel_blanco.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__chihuahua__miel_solido.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__chihuahua__negro.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__chihuahua__negro_fuego.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__chihuahua__rojo.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__chow_chow__azul.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__chow_chow__blanco.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__chow_chow__cafe.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__chow_chow__canela.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__chow_chow__negro.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__chow_chow__rojo.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__cocker_spaniel__chocolate.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__cocker_spaniel__dorado.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__cocker_spaniel__negro.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__cocker_spaniel__negro_fuego.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__cocker_spaniel__ruano_azul.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__cocker_spaniel__ruano_naranja.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__corgi__cafe_blanco.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__corgi__leonado_blanco.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__corgi__rojo_blanco.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__corgi__sable_blanco.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__corgi__tricolor.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__dalmata__blanco_higado.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__dalmata__blanco_negro.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__doberman__azul_fuego.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__doberman__cafe_fuego.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__doberman__isabela_fuego.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__doberman__negro_fuego.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__doberman__rojo_fuego.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__golden_retriever__crema.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__golden_retriever__dorado.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__golden_retriever__dorado_claro.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__golden_retriever__dorado_oscuro.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__gran_danes__arlequin.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__gran_danes__atigrado.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__gran_danes__azul.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__gran_danes__cafe.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__gran_danes__gris.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__gran_danes__leonado.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__gran_danes__mantle.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__gran_danes__negro.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__husky_siberiano__aguti_blanco.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__husky_siberiano__blanco.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__husky_siberiano__cafe_blanco.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__husky_siberiano__gris_blanco.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__husky_siberiano__negro_blanco.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__husky_siberiano__rojo_blanco.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__labrador__amarillo.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__labrador__amarillo_claro.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__labrador__chocolate.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__labrador__dorado.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__labrador__negro.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__labrador__rojo_zorro.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__maltes__blanco.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__maltes__crema.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__maltes__marfil.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__pastor_aleman__bicolor.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__pastor_aleman__cafe.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__pastor_aleman__gris_lobo.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__pastor_aleman__negro.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__pastor_aleman__negro_cafe.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__pastor_aleman__negro_fuego.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__pastor_aleman__negro_solido.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__pastor_aleman__sable.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__pastor_belga__cafe_negro.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__pastor_belga__leonado_laekenois.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__pastor_belga__leonado_malinois.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__pastor_belga__leonado_tervueren.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__pastor_belga__negro.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__pastor_belga__negro_groenendael.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__pitbull__atigrado.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__pitbull__azul.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__pitbull__blanco.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__pitbull__blanco_negro.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__pitbull__cafe.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__pitbull__cafe_blanco.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__pitbull__gris.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__pitbull__leonado.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__pitbull__negro.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__pitbull__rojo.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__pomerania__beaver.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__pomerania__blanco.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__pomerania__chocolate.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__pomerania__crema.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__pomerania__naranja.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__pomerania__negro.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__pomerania__particolor.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__pomerania__sable_naranja.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__poodle__albaricoque.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__poodle__blanco.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__poodle__cafe.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__poodle__crema.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__poodle__gris.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__poodle__negro.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__poodle__plata.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__poodle__rojo.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__pug__albaricoque.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__pug__beige.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__pug__cafe.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__pug__negro.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__pug__plata.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__rottweiler__negro_fuego.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__salchicha__arlequin.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__salchicha__atigrado.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__salchicha__cafe.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__salchicha__chocolate_fuego.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__salchicha__crema.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__salchicha__jabali.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__salchicha__negro.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__salchicha__negro_fuego.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__salchicha__rojo.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__samoyedo__blanco.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__samoyedo__crema.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__schnauzer_miniatura__blanco.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__schnauzer_miniatura__gris.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__schnauzer_miniatura__negro.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__schnauzer_miniatura__negro_plata.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__schnauzer_miniatura__negro_solido.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__schnauzer_miniatura__sal_pimienta.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__shih_tzu__atigrado_blanco.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__shih_tzu__blanco_cafe.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__shih_tzu__dorado_blanco.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__shih_tzu__higado.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__shih_tzu__negro.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__shih_tzu__negro_blanco.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__shih_tzu__negro_solido.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__shih_tzu__plata_blanco.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__weimaraner__gris.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__weimaraner__gris_azulado.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__weimaraner__gris_plata.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__xoloitzcuintli__bronce.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__xoloitzcuintli__cafe.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__xoloitzcuintli__gris.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__xoloitzcuintli__negro.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__xoloitzcuintli__pizarra.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__xoloitzcuintli__rojizo.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__yorkshire_terrier__azul_acero_dorado.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__yorkshire_terrier__azul_dorado.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__yorkshire_terrier__gris_dorado.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__yorkshire_terrier__negro_dorado.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/perro__yorkshire_terrier__negro_tostado.png",
+      "grupo": "perro",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/pez__betta__azul.png",
+      "grupo": "acuatico",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/pez__betta__blanco.png",
+      "grupo": "acuatico",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/pez__betta__rojo.png",
+      "grupo": "acuatico",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/pez__dorado__blanco.png",
+      "grupo": "acuatico",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/pez__dorado__naranja.png",
+      "grupo": "acuatico",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/pez__guppy__naranja.png",
+      "grupo": "acuatico",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/rata__blanca.png",
+      "grupo": "madriguera",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/rata__gris.png",
+      "grupo": "madriguera",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/serpiente__maiz__naranja.png",
+      "grupo": "reptil",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/tortuga__cafe.png",
+      "grupo": "tortuga",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/tortuga__orejas_rojas.png",
+      "grupo": "tortuga",
+      "pendiente": true
+    },
+    {
+      "catalogo": "public/images/mascotas/tortuga__verde.png",
+      "grupo": "tortuga",
+      "pendiente": true
+    }
+  ]
+}
