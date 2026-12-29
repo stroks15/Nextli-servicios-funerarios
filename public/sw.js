@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nextli-configurator-v5-paquete-plus';
+const CACHE_NAME = 'nextli-configurator-v6-pitbull-certificado-gatos';
 const CORE = [
   '/',
   '/?modo=trabajador',
@@ -9,6 +9,8 @@ const CORE = [
   '/certificate.js',
   '/inventory.js',
   '/app.js',
+  '/cert-cliente.js',
+  '/images/pitbull-trabajador.svg',
   '/frame-icons.svg',
   '/images/urna-clasica.jpg',
   '/images/paquete-plus.jpg',
