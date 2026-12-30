@@ -168,6 +168,9 @@ function selectAnimalColor(image, color) {
 }
 
 
+const URN_SLUG={clasica:'clasica-pewter',luna:'luna-pewter',talavera:'talavera',talpewter:'talavera-pewter',huesohuella:'huesito-huella',corazon:'corazon',casitalisa:'casita-lisa',casitateja:'casita-teja',huesocromado:'huesito-cromado'};
+const URN_MATERIAL={clasica:'Pewter',luna:'Pewter',talavera:'Talavera',talpewter:'Talavera y pewter',huesocromado:'Acabado cromado'};
+let guided=null,guidedStep=1,guidedSnap=null;
 let workerMode = false, logoTaps = 0, workerUnlockArmed = false, workerUnlockTimer = null;
 const WORKER_UNLOCK_WINDOW = 3000;
 let state = { extraQuantities: {}, service: null, species: '', otherSpecies: '', breed: '', animalKey: '', animalImage: '', weight: '', weightConfirmed: false, urnId: null, plus: false, huella: false, cert: false, plusQty: 0, huellaQty: 0, certQty: 0, petColor: '', petColorOther: '', color: 'Plateado', frame: 'Plateado', frameIcons: [], frameIconColor: 'Negro', vinylExtraColor: 'Plateado', additionalNote: '', discountAmount: 0, discountReason: '', paymentStatus: 'No pagado', paymentOther: '' };
@@ -222,7 +225,7 @@ function goTo(step, opts) {
   if (!opts || opts.push !== false) pushStep(step);
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if (step === 2) urnCarousel.refresh();
-  if (step === 3) { extrasCarousel.refresh(); updatePersonalizationPreviews(); }
+  if (step === 3) { extrasCarousel.refresh(); renderExtrasMain(); updatePersonalizationPreviews(); }
 }
 
 window.addEventListener('popstate', function(event) {
@@ -281,7 +284,13 @@ function cardKey(e, fn) { if (e.key === 'Enter' || e.key === ' ') { e.preventDef
 let urnsDirty = true;
 function hasValidUrn() { const u = getUrn(state.urnId); return !!(u && !u.soldOut && state.weight && u.prices[state.weight]); }
 function hasValidSelection() { return !!state.weightConfirmed && hasPetColor() && (isCom() ? !!(state.weight && comPrice()[state.weight]) : hasValidUrn()); }
-function syncUrnControls() { $('next2').disabled = !hasValidSelection(); updateTotal(); }
+function syncUrnControls() { $('next2').disabled = !hasValidSelection(); updateTotal();
+  const bar=$('urnSticky'); if(bar){ const u=getUrn(state.urnId); const show=!isCom()&&state.weightConfirmed;
+    bar.hidden=!show;
+    if(show) $('urnStickyInfo').innerHTML=u?esc(val('petName')==='—'?'Tu compañero':val('petName'))+' · '+esc(u.name)+'<br><b>'+money(u.prices[state.weight])+' MXN</b>':'Toca una urna para elegirla';
+    $('urnStickyNext').disabled=!hasValidSelection();
+  }
+}
 
 function buildUrnCards() {
   const grid = $('urnGrid');
@@ -290,9 +299,10 @@ function buildUrnCards() {
   getUrns().forEach(u => {
     const c = document.createElement('div');
     c.className = 'pcard'; c.dataset.id = u.id; c.setAttribute('role', 'button'); c.tabIndex = 0;
-    c.innerHTML = `<div class="pcard-media"><span class="pcard-badge" hidden></span><img src="${esc(u.img)}" alt="${esc(u.name)}" loading="lazy" decoding="async"></div>
+    c.innerHTML = `${u.id==='clasica'?'<span class="nx-best">Más elegida</span>':''}<button type="button" class="nx-zoom" aria-label="Ver ${esc(u.name)} de cerca">⌕</button><div class="pcard-media"><span class="pcard-badge" hidden></span><img src="${esc(u.img)}" alt="${esc(u.name)}" loading="lazy" decoding="async"></div>
       <div class="pcard-body"><h5>${esc(u.name)}</h5><p class="pcard-desc">${esc(u.desc)}</p><div class="pcard-price"></div></div>`;
     localizeImg(c.querySelector('img'));
+    c.querySelector('.nx-zoom').addEventListener('click',e=>{e.stopPropagation();openUrnModal(u.id)});
     const pick = () => selectUrn(u.id);
     c.onclick = pick; c.onkeydown = e => cardKey(e, pick);
     grid.appendChild(c);
@@ -385,6 +395,37 @@ function autoWeight() {
   updatePetFlow(); renderUrns(); applyServiceUI();
 }
 
+
+/* ---------- Modal urna: zoom + ángulos ---------- */
+let modalUrnId='',modalAngle=1,zoomScale=1,zoomX=0,zoomY=0,pinchD=0,dragStart=null;
+function angleSrc(u,n){return '/images/urnas/'+(URN_SLUG[u.id]||u.id)+'-'+n+'.png'}
+function openUrnModal(id){modalUrnId=id;modalAngle=1;zoomScale=1;zoomX=0;zoomY=0;renderUrnModal()}
+function applyZoom(){const img=$('nxZoomImg');if(img){img.style.transform=`translate(${zoomX}px,${zoomY}px) scale(${zoomScale})`;img.style.cursor=zoomScale>1?'grab':'zoom-in'}}
+function renderUrnModal(){
+  const u=getUrn(modalUrnId); if(!u)return;
+  let dlg=$('nxUrnModal'); if(!dlg){dlg=document.createElement('dialog');dlg.id='nxUrnModal';dlg.className='nx-urn-modal';document.body.appendChild(dlg);dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});}
+  const p=state.weight?u.prices[state.weight]:null;
+  dlg.innerHTML=`<button type="button" class="btn btn-outline" style="float:right" id="nxModalClose" aria-label="Cerrar">×</button>
+  ${u.id==='clasica'?'<span class="nx-added">Más elegida</span>':''}<h3 style="font:600 26px 'Playfair Display',serif;margin:8px 0 2px">${esc(u.name)}</h3><p style="color:#6d5c48;margin:0">${esc(u.desc)}</p>
+  <div class="nx-zoomstage" id="nxZoomStage"><img id="nxZoomImg" src="${angleSrc(u,modalAngle)}" alt="${esc(u.name)}"><span class="nx-zoomhint">⌕ Pellizca o toca para acercar</span></div>
+  <div class="nx-angles">${[1,2,3].map(n=>`<button type="button" class="${modalAngle===n?'sel':''}" data-angle="${n}" aria-label="Ángulo ${n}"><img src="${angleSrc(u,n)}" alt=""></button>`).join('')}</div>
+  <div class="nx-pricegold">${p?money(p)+' MXN':'No disponible en este tamaño'}</div>
+  <div class="nx-ficha"><div><b>Material</b>${esc(URN_MATERIAL[u.id]||'Por confirmar')}</div><div><b>Tamaño / Peso</b>${esc(SIZE_LABEL[state.weight]||'Por confirmar')}</div><div><b>Medidas en cm</b>Por confirmar</div></div>
+  <button type="button" class="btn btn-dark" style="width:100%" id="nxModalSelect" ${p?'':'disabled'}>Seleccionar esta urna</button>`;
+  dlg.querySelectorAll('img').forEach(img=>{img.onerror=()=>{img.onerror=null;img.src=u.img}});
+  $('nxModalClose').onclick=()=>dlg.close();
+  dlg.querySelectorAll('[data-angle]').forEach(b=>b.onclick=()=>{modalAngle=+b.dataset.angle;zoomScale=1;zoomX=0;zoomY=0;renderUrnModal()});
+  $('nxModalSelect').onclick=()=>{selectUrn(u.id);dlg.close()};
+  if(!dlg.open)dlg.showModal();
+  applyZoom();
+  const st=$('nxZoomStage'),img=$('nxZoomImg');
+  st.addEventListener('touchstart',e=>{if(e.touches.length===2)pinchD=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY)},{passive:true});
+  st.addEventListener('touchmove',e=>{if(e.touches.length===2&&pinchD){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);zoomScale=Math.min(3,Math.max(1,zoomScale*d/pinchD));pinchD=d;applyZoom()}},{passive:true});
+  img.addEventListener('click',()=>{zoomScale=zoomScale>1?1:2;if(zoomScale===1){zoomX=0;zoomY=0}applyZoom()});
+  img.addEventListener('pointerdown',e=>{if(zoomScale>1)dragStart={x:e.clientX-zoomX,y:e.clientY-zoomY}});
+  img.addEventListener('pointermove',e=>{if(dragStart){zoomX=e.clientX-dragStart.x;zoomY=e.clientY-dragStart.y;applyZoom()}});
+  img.addEventListener('pointerup',()=>dragStart=null);
+}
 /* ---------- Complementos ---------- */
 let extrasDirty = true;
 function buildExtraCards() {
@@ -449,7 +490,7 @@ function commitExtraQty(id, next) {
   if (['plus','huella','cert'].includes(id)) state[id + 'Qty'] = next;
   state[id] = next > 0;
   refreshExtraCards(); updatePersonalizationPreviews(); updateTotal();
-  if (id === 'plus' && next > 0) requestAnimationFrame(() => { const target = $('frameWrap') || $('colorWrap'); target?.scrollIntoView({ behavior:'smooth', block:'start' }); });
+  if (id === 'plus' && next > 0 && !guided) requestAnimationFrame(() => { const target = $('frameWrap') || $('colorWrap'); target?.scrollIntoView({ behavior:'smooth', block:'start' }); });
 }
 function setExtraQty(id, qty) {
   const x = getExtra(id); if (!x || x.soldOut) { if (x && x.soldOut) INV.toast('Este detalle está agotado por ahora.'); return; }
@@ -485,7 +526,7 @@ function refreshExtraCards() {
     const config = c.querySelector('[data-vinyl-extra-config]'); if (config) config.hidden = !(qty > 0);
     c.querySelectorAll('[data-vinyl-extra-color]').forEach(b => { const selected = b.dataset.vinylExtraColor === state.vinylExtraColor; b.classList.toggle('selected', selected); b.setAttribute('aria-pressed', String(selected)); });
   });
-  $('frameWrap').style.display = state.plus ? 'block' : 'none'; $('colorWrap').style.display = state.plus ? 'block' : 'none';
+  $('frameWrap').style.display='none'; $('colorWrap').style.display='none'; renderExtrasMain();
 }
 function toggleExtra(id) { setExtraQty(id, extraQty(id) ? 0 : 1); }
 function renderExtras() {
@@ -493,6 +534,102 @@ function renderExtras() {
   refreshExtraCards();
   extrasCarousel.refresh();
 }
+
+
+/* ---------- Extras: secciones + pasos guiados ---------- */
+function petNameLive(){const v=val('petName');return v==='—'?'Su nombre':v}
+function vinylDateLive(){return fmtDate()!=='—'?fmtDate():'Fecha en que partió'}
+function frameSVGnx(){
+  const pal={Plateado:['#f4f6f8','#b9c0c9','#68717c'],Blanco:['#ffffff','#f1eee7','#c8c3b9'],Negro:['#777b82','#292c32','#090a0d'],Dorado:['#ffe4a0','#c99a43','#80521b']};
+  const t=pal[state.frame]||pal.Plateado;
+  const POS8=[{x:52,y:8},{x:185,y:8},{x:318,y:8},{x:18,y:230},{x:352,y:230},{x:52,y:452},{x:185,y:452},{x:318,y:452}];
+  const slots={1:[POS8[1]],2:[POS8[3],POS8[4]],3:[POS8[0],POS8[1],POS8[2]]}[state.frameIcons.length]||[];
+  const deco=state.frameIcons.map((id,i)=>`<g transform="translate(${slots[i].x} ${slots[i].y}) scale(.5)" fill="${colorHex(state.frameIconColor)}">${FRAME_ICON_SVGS[id]||''}</g>`).join('');
+  return `<svg viewBox="0 0 420 520" aria-hidden="true"><defs><linearGradient id="nxFmg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${t[0]}"/><stop offset=".3" stop-color="${t[1]}"/><stop offset=".55" stop-color="${t[0]}"/><stop offset=".8" stop-color="${t[2]}"/><stop offset="1" stop-color="${t[1]}"/></linearGradient></defs><rect x="70" y="55" width="280" height="410" fill="#F5EBD6"/><rect x="34" y="19" width="352" height="482" fill="none" stroke="${t[2]}" stroke-width="30"/><rect x="48" y="33" width="324" height="454" fill="none" stroke="url(#nxFmg)" stroke-width="26"/><rect x="64" y="49" width="292" height="422" fill="none" stroke="${t[0]}" stroke-width="5"/>${deco}</svg>`;
+}
+function plusPreviewNx(){const u=getUrn(state.urnId);return `<div class="nx-plusprev"><div class="nx-miniframe">${state.animalImage?`<img class="pet" src="${esc(state.animalImage)}" alt="">`:''}${frameSVGnx()}</div>${u?`<img class="urnmini" src="${esc(u.img)}" alt="">`:''}</div>`}
+function vinilPreviewNx(color){const u=getUrn(state.urnId);return `<div class="nx-vinilprev"><img src="${esc(u?u.img:'/images/urna-clasica.jpg')}" alt=""><div class="vname" style="color:${colorHex(color)}">${esc(petNameLive())} ♡<br><small>${esc(vinylDateLive())}</small></div></div>`}
+function urnVinylNx(color){const u=getUrn(state.urnId);return `<div class="nx-urnprev"><img src="${esc(u?u.img:'/images/urna-clasica.jpg')}" alt="Urna elegida con vinilo"><div class="vinyl" style="color:${colorHex(color)}"><b>${esc(petNameLive())} ♡</b><span>${esc(vinylDateLive())}</span></div></div>`}
+function swatchesNx(cur,act,disabled){
+  const bg={Plateado:'linear-gradient(135deg,#f4f6f8,#8f979f)',Blanco:'linear-gradient(135deg,#fff,#e8e2d4)',Negro:'linear-gradient(135deg,#555,#090a0d)',Dorado:'linear-gradient(135deg,#ffe4a0,#9C7A3C)'};
+  return `<div class="nx-swatches">${['Plateado','Blanco','Negro','Dorado'].map(c=>`<button type="button" class="nx-swatch ${cur===c?'sel':''}" ${disabled===c?'disabled':''} data-act="${act}" data-v="${c}"><i style="background:${bg[c]}"></i>${c}</button>`).join('')}</div>`;
+}
+function renderExtrasMain(){
+  const main=$('extrasMain'); if(!main)return;
+  const plus=extraQty('plus')>0, vin=extraQty('vinilo-personalizado')>0;
+  const plusX=getExtra('plus'), vinX=getExtra('vinilo-personalizado');
+  const cardPlus=`<div class="nx-extra-card ${plus?'selcard':''}">${plusPreviewNx()}<h5>Paquete Plus</h5><p>Urna con vinilo premium y cuadro con fotografía e íconos.</p><div class="extra-qty"><span>+${money(plusX?plusX.price:500)} MXN</span>${plus?'<span class="nx-added">✓ Agregado</span>':''}</div>
+  ${plus?`<div class="nx-minirow"><button type="button" class="nx-cardbtn" data-act="open-plus">Editar</button><button type="button" class="nx-cardbtn" data-act="remove-plus">Quitar</button></div>`:`<button type="button" class="nx-cardbtn" data-act="open-plus">${vin?'Cambiar a Paquete Plus':'Personalizar'}</button>`}</div>`;
+  const cardVin=plus?'':`<div class="nx-extra-card ${vin?'selcard':''}">${vinilPreviewNx(state.vinylExtraColor)}<h5>Personalización de vinil</h5><p>Vinilo premium en la misma urna que elegiste.</p><div class="extra-qty"><span>+${money(vinX?vinX.price:100)} MXN</span>${vin?'<span class="nx-added">✓ Agregado</span>':''}</div>
+  ${vin?`<div class="nx-minirow"><button type="button" class="nx-cardbtn" data-act="open-vinilo">Editar</button><button type="button" class="nx-cardbtn" data-act="remove-vinilo">Quitar</button></div>`:`<button type="button" class="nx-cardbtn" data-act="open-vinilo">Personalizar</button>`}</div>`;
+  const rec=['huella','cert'].map(id=>{const x=getExtra(id);if(!x)return '';return `<div class="nx-extra-card"><img src="${esc(x.img)}" alt="" style="width:100%;height:105px;object-fit:cover;border-radius:12px"><h5>${esc(x.name)}</h5><p>${esc(x.desc)}</p><div class="extra-qty"><span>+${money(x.price)} MXN</span><button type="button" data-act="qty" data-v="${id}|-1" aria-label="Quitar">−</button><output>${extraQty(id)}</output><button type="button" data-act="qty" data-v="${id}|1" aria-label="Agregar">+</button></div></div>`}).join('');
+  const u=getUrn(state.urnId);
+  const chosen=INV.extras().filter(x=>extraQty(x.id)>0).map(x=>x.name+(extraQty(x.id)>1?' × '+extraQty(x.id):'')).join(', ');
+  main.innerHTML=`<div class="nx-extrasec">Elige una opción de personalización (opcional)</div><div class="nx-extra-grid" style="${plus?'grid-template-columns:1fr':''}">${cardPlus}${cardVin}</div>
+  <div class="nx-extrasec">Recuerdos adicionales</div><div class="nx-extra-grid">${rec}</div>
+  <div class="nx-sumcard"><div class="imgs">${state.animalImage?`<img class="pet" src="${esc(state.animalImage)}" alt="">`:''}${u?`<img class="urns2" src="${esc(u.img)}" alt="">`:''}</div><div><h5>${esc(petNameLive()==='Su nombre'?'Tu compañero':petNameLive())}${u?' · '+esc(u.name)+' '+(SIZE_LABEL[state.weight]||'').split(' ')[0].toLowerCase():''}</h5><p>${chosen?'Extras: '+esc(chosen):'Sin complementos también queda hermoso'}</p></div><div class="check2 ${chosen?'on':''}">${chosen?'✓':'♡'}</div></div>`;
+  main.querySelectorAll('img').forEach(localizeImg);
+  renderGuided();
+}
+function openGuided(kind){
+  guidedSnap={frame:state.frame,frameIcons:[...state.frameIcons],frameIconColor:state.frameIconColor,color:state.color,vinylExtraColor:state.vinylExtraColor};
+  if(kind==='plus'&&extraQty('vinilo-personalizado')>0)state.color=state.vinylExtraColor;
+  guided=kind;guidedStep=1;renderGuided();window.scrollTo({top:0,behavior:'smooth'});
+}
+function cancelGuided(){if(guidedSnap)Object.assign(state,guidedSnap);guided=null;renderGuided();refreshExtraCards();updatePersonalizationPreviews();updateTotal()}
+function saveGuided(){
+  if(guided==='plus'){
+    if(state.frameIcons.length<1){alert('Selecciona al menos un icono y hasta un máximo de tres para el marco.');return}
+    if(extraQty('vinilo-personalizado')>0)state.color=state.vinylExtraColor;
+    guided=null;
+    if(extraQty('vinilo-personalizado')>0)commitExtraQty('vinilo-personalizado',0);
+    commitExtraQty('plus',1);
+  }else{
+    guided=null;commitExtraQty('vinilo-personalizado',1);
+  }
+  renderGuided();window.scrollTo({top:0,behavior:'smooth'});
+}
+function renderGuided(){
+  const wrap=$('guidedWrap'); if(!wrap)return;
+  const main=$('extrasMain'), nav=$('step3Nav');
+  const phrase=document.querySelector('[data-step="3"] .field');
+  if(!guided){wrap.hidden=true;wrap.innerHTML='';if(main)main.hidden=false;if(nav)nav.style.display='';if(phrase)phrase.style.display='';return}
+  if(main)main.hidden=true; if(nav)nav.style.display='none'; if(phrase)phrase.style.display='none';
+  wrap.hidden=false;
+  let h='';
+  if(guided==='vinilo'){
+    h=`<div class="nx-extrasec">Personalización de vinil</div><div class="nx-guideprev">${urnVinylNx(state.vinylExtraColor)}</div><p class="nx-hint">Color del vinilo</p>${swatchesNx(state.vinylExtraColor,'sw-vinilo')}
+    <p class="nx-hint">♡ En la urna grabaremos con amor el nombre de tu compañero y la fecha en que partió.</p>
+    <button type="button" class="btn btn-dark" style="width:100%;margin-top:14px" data-act="save">Guardar personalización ✓</button><button type="button" class="btn btn-outline" style="width:100%;margin-top:10px" data-act="cancel">Cancelar</button>`;
+  }else{
+    const pills=`<div class="nx-guidepills">${['1. Marco','2. Íconos','3. Vinilo'].map((t,i)=>`<span class="${guidedStep===i+1?'act':''}">${t}</span>`).join('')}</div>`;
+    const framePrev=`<div class="nx-guideprev"><div class="nx-frameprev">${state.animalImage?`<img class="photo" src="${esc(state.animalImage)}" alt="">`:''}${frameSVGnx()}</div></div>`;
+    let body='';
+    if(guidedStep===1)body=`${framePrev}<p class="nx-hint">Color del marco</p>${swatchesNx(state.frame,'sw-frame')}<button type="button" class="btn btn-dark" style="width:100%" data-act="step" data-v="2">Siguiente: Elegir íconos →</button>`;
+    if(guidedStep===2)body=`${framePrev}<p class="nx-hint">Selecciona de 1 a 3 iconos para decorar el marco</p><div id="guidedIconPicker" class="frame-icon-picker">${FRAME_ICON_OPTIONS.map(o=>`<button type="button" class="frame-icon-option ${state.frameIcons.includes(o.id)?'selected':''}" data-act="icon" data-v="${o.id}" aria-pressed="${state.frameIcons.includes(o.id)}"><svg viewBox="0 0 100 100" fill="#26364a">${FRAME_ICON_SVGS[o.id]}</svg><span>${o.label}</span></button>`).join('')}</div><p class="nx-hint">Color de íconos</p>${swatchesNx(state.frameIconColor,'sw-icon',state.frame)}<button type="button" class="btn btn-dark" style="width:100%" data-act="step" data-v="3">Siguiente: Vinilo de urna →</button><button type="button" class="btn btn-outline" style="width:100%;margin-top:10px" data-act="step" data-v="1">Atrás</button>`;
+    if(guidedStep===3)body=`<div class="nx-guideprev">${urnVinylNx(state.color)}</div><p class="nx-hint">Color del vinilo premium de la urna</p>${swatchesNx(state.color,'sw-plus-vinilo')}<p class="nx-hint">♡ Nombre y fecha en que partió, en el color que elijas.</p><button type="button" class="btn btn-dark" style="width:100%;margin-top:14px" data-act="save">Guardar personalización ✓</button><button type="button" class="btn btn-outline" style="width:100%;margin-top:10px" data-act="step" data-v="2">Atrás</button>`;
+    h=`<div class="nx-extrasec">Paquete Plus · Pasos guiados</div>${pills}${body}<button type="button" class="btn btn-outline" style="width:100%;margin-top:10px" data-act="cancel">Cancelar</button>`;
+  }
+  wrap.innerHTML=h;
+  wrap.querySelectorAll('img').forEach(localizeImg);
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]'); if(!b)return;
+  const act=b.dataset.act,v=b.dataset.v;
+  if(act==='open-plus')openGuided('plus');
+  else if(act==='open-vinilo')openGuided('vinilo');
+  else if(act==='remove-plus')commitExtraQty('plus',0);
+  else if(act==='remove-vinilo')commitExtraQty('vinilo-personalizado',0);
+  else if(act==='qty'){const[id,d]=v.split('|');changeExtraQty(id,+d)}
+  else if(act==='cancel')cancelGuided();
+  else if(act==='save')saveGuided();
+  else if(act==='step'){if(+v===3&&state.frameIcons.length<1){alert('Selecciona al menos un icono.');return}guidedStep=+v;renderGuided();window.scrollTo({top:0,behavior:'smooth'})}
+  else if(act==='sw-frame'){state.frame=v;if(state.frameIconColor===v)state.frameIconColor=({Plateado:'Negro',Blanco:'Negro',Negro:'Blanco',Dorado:'Negro'})[v];renderGuided();updatePersonalizationPreviews()}
+  else if(act==='sw-icon'){if(v!==state.frame){state.frameIconColor=v;renderGuided();updatePersonalizationPreviews()}}
+  else if(act==='sw-vinilo'){state.vinylExtraColor=v;renderGuided();updatePersonalizationPreviews()}
+  else if(act==='sw-plus-vinilo'){state.color=v;renderGuided();updatePersonalizationPreviews()}
+  else if(act==='icon'){if(state.frameIcons.includes(v))state.frameIcons=state.frameIcons.filter(x=>x!==v);else if(state.frameIcons.length>=3){alert('Puedes elegir máximo tres iconos.');return}else state.frameIcons.push(v);renderGuided();updatePersonalizationPreviews()}
+});
 
 /* ---------- Totales ---------- */
 function calcBase() {
@@ -585,12 +722,7 @@ function updatePersonalizationPreviews() {
   });
   const frameGroup = $('frameDecorations');
   if (frameGroup) {
-    const layouts = {
-      1: [{x:190,y:8}],
-      2: [{x:22,y:230},{x:358,y:230}],
-      3: [{x:190,y:8},{x:358,y:230},{x:190,y:472}]
-    };
-    const slots = layouts[state.frameIcons.length] || [];
+    const POS8=[{x:52,y:8},{x:185,y:8},{x:318,y:8},{x:18,y:230},{x:352,y:230},{x:52,y:452},{x:185,y:452},{x:318,y:452}]; const slots={1:[POS8[1]],2:[POS8[3],POS8[4]],3:[POS8[0],POS8[1],POS8[2]]}[state.frameIcons.length]||[];
     frameGroup.innerHTML = state.frameIcons.map((id,i) => {
       const p = slots[i];
       return p ? `<g transform="translate(${p.x} ${p.y}) scale(.40)" fill="${colorHex(state.frameIconColor)}">${FRAME_ICON_SVGS[id]||''}</g>` : '';
@@ -1486,6 +1618,7 @@ INV.onChange(() => {
 });
 
 /* ---------- Inicio ---------- */
+$('urnStickyNext')?.addEventListener('click',()=>$('next2')?.click());
 renderUrns(); renderExtras(); updatePriceLabels(); syncUrnControls(); updateTotal(); updatePetFlow();
 
 
