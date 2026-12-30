@@ -397,3 +397,38 @@
 .summary-editor-card input,.summary-editor-card select,.summary-editor-card textarea{width:100%;box-sizing:border-box;padding:12px;border:1px solid #d8c28c;border-radius:11px;font:15px Poppins,sans-serif;background:#fff;color:#241a12}
 .summary-editor-actions{display:flex;gap:10px;margin-top:16px}
 .summary-editor-actions .btn{flex:1}
+
+/* Paso 1: tarjetas en flujo normal; no texto sobre ilustraciones. */
+body:has(.step-panel[data-step="1"].active) .config-page{padding:8px 8px max(8px,env(safe-area-inset-bottom));}
+.wizard-card:has(.step-panel[data-step="1"].active){padding:0;border:0;background:transparent;box-shadow:none}
+.wizard-card:has(.step-panel[data-step="1"].active) > .step-progress-label,
+.wizard-card:has(.step-panel[data-step="1"].active) > .steps-track{display:none!important}
+.step-panel[data-step="1"]{--svc-height:calc(100dvh - 156px);max-width:760px;margin:auto}
+.step-panel[data-step="1"].active{display:flex;flex-direction:column;gap:6px}
+.step-panel[data-step="1"] .svc-wrap{margin:0;min-width:0;display:flex;flex-direction:column;gap:8px}
+.step-panel[data-step="1"] .svc-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:3px 2px;flex:none}
+.svc-tabs::-webkit-scrollbar{display:none}
+.svc-tabs .svc-tab{display:flex;align-items:center;justify-content:center;gap:5px;flex:1 0 auto;min-height:44px;padding:6px 10px;border:1px solid #ded5c3;border-radius:999px;background:#fff;color:#433b30;font:600 11px/1.2 Poppins,sans-serif;cursor:pointer}
+.svc-tabs .svc-tab.on{background:#12161e;color:#fff;border-color:#9c7a3c}
+.step-panel[data-step="1"] .svc-track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0 4%;scroll-padding-inline:4%;overscroll-behavior-x:contain;align-items:stretch}
+.step-panel[data-step="1"] .svc-card{position:relative;display:flex;flex-direction:column;flex:0 0 100%;min-width:0;height:var(--svc-height);min-height:350px;aspect-ratio:auto;scroll-snap-align:center;overflow:hidden;border:1px solid #e5dccb;border-radius:24px;background:#fff;box-shadow:0 5px 18px #12161e16;padding:0;gap:0}
+.step-panel[data-step="1"] .svc-media{position:relative;display:grid;place-items:center;flex:0 0 46%;min-height:0;overflow:hidden;background:#f5ebd6}
+.step-panel[data-step="1"] .svc-media .svc-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.step-panel[data-step="1"] .svc-media .svc-pet{position:relative;inset:auto;transform:none;z-index:1;width:62%;height:88%;max-height:100%;object-fit:contain;align-self:end;justify-self:center;filter:drop-shadow(0 5px 8px #0003)}
+.step-panel[data-step="1"] .svc-map-wrap{background:#eee}
+.step-panel[data-step="1"] .svc-map{position:static;display:block;width:100%;height:100%;border:0}
+.step-panel[data-step="1"] .svc-content{position:static;flex:1 1 auto;min-height:0;padding:clamp(12px,2.5vh,22px) 18px 4px;background:#fff;text-align:left;overflow:auto}
+.step-panel[data-step="1"] .svc-content h3{margin:0 0 6px;color:#12161e;font:600 clamp(23px,5vw,34px)/1.08 'Playfair Display',Georgia,serif}
+.step-panel[data-step="1"] .svc-content p{margin:0;color:#403b34;font:400 14px/1.45 Poppins,sans-serif}
+.step-panel[data-step="1"] .svc-content .p{margin:8px 0 0;color:#805c20;font-weight:700}
+.step-panel[data-step="1"] .svc-actions{display:flex;flex-direction:column;gap:6px;padding:8px 16px 14px;background:#fff;flex:none}
+.step-panel[data-step="1"] .svc-actions .svc-btn{position:static;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:8px 10px;border:0;border-radius:999px;background:#12161e;color:white;text-align:center;text-decoration:none;white-space:normal;overflow-wrap:anywhere;font:600 14px/1.25 Poppins,sans-serif}
+.step-panel[data-step="1"] .svc-actions .wa{background:#176d3b;color:#fff}
+.step-panel[data-step="1"] .svc-actions .svc-secondary{background:#f5f0e5;color:#493817}
+.step-panel[data-step="1"] .svc-back{display:flex;justify-content:flex-start;flex:none}
+.step-panel[data-step="1"] .svc-back button{min-height:44px;padding:6px 12px;font-size:12px}
+.step-panel[data-step="1"] .svc-card:not(.is-active) .svc-content,
+.step-panel[data-step="1"] .svc-card:not(.is-active) .svc-actions{visibility:hidden}
+@media(min-width:700px){.step-panel[data-step="1"]{--svc-height:calc(100dvh - 165px)}}
+@media(max-height:580px){.step-panel[data-step="1"]{--svc-height:350px}}
+@media(prefers-reduced-motion:reduce){.step-panel[data-step="1"] .svc-track{scroll-behavior:auto}}
