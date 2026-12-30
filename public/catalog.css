@@ -381,3 +381,19 @@
 .summary-box.v23-sum{border:2px solid #c9a45c;border-radius:22px;background:#fffdf7}
 .v23-edit-hint{text-align:center;color:#8a6d35;font:12px Poppins,sans-serif;margin:8px 0}
 .summary-line input,.summary-line select{max-width:58%;border:1px solid #d8c28c;border-radius:9px;padding:7px 9px;font:13px Poppins,sans-serif;text-align:right;background:#fff}
+
+/* Resumen plano imagen 1: etiqueta izquierda, valor negrita derecha, sin inputs */
+.summary-box.v23-sum{padding:6px 18px 14px}
+.summary-box.v23-sum .summary-line{display:flex;justify-content:space-between;align-items:baseline;gap:18px;padding:11px 2px;border-bottom:1px solid #eadfc4;font:400 16px 'Playfair Display',Georgia,serif;color:#241a12}
+.summary-box.v23-sum .summary-line>span{flex:0 1 auto;text-align:left}
+.summary-box.v23-sum .summary-line>b,.summary-flat-value{flex:1 1 auto;text-align:right;font:700 16px 'Playfair Display',Georgia,serif;color:#241a12;word-break:break-word}
+.summary-flat-value{background:none;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.summary-flat-value:active{color:#9c7a3c}
+.summary-box.v23-sum .summary-total{display:flex;justify-content:space-between;padding:13px 2px 4px;font:400 18px 'Playfair Display',Georgia,serif;color:#241a12}
+.summary-box.v23-sum .summary-total span:last-child{font-weight:700}
+.summary-editor-backdrop{position:fixed;inset:0;z-index:9999;background:rgba(11,25,44,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+.summary-editor-card{background:#fffdf7;border:2px solid #c9a45c;border-radius:20px;padding:20px;width:min(420px,100%);box-shadow:0 18px 40px rgba(0,0,0,.3)}
+.summary-editor-card h4{margin:0 0 12px;font:600 20px 'Playfair Display',Georgia,serif;color:#241a12}
+.summary-editor-card input,.summary-editor-card select,.summary-editor-card textarea{width:100%;box-sizing:border-box;padding:12px;border:1px solid #d8c28c;border-radius:11px;font:15px Poppins,sans-serif;background:#fff;color:#241a12}
+.summary-editor-actions{display:flex;gap:10px;margin-top:16px}
+.summary-editor-actions .btn{flex:1}

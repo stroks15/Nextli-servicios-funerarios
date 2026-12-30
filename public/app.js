@@ -1187,77 +1187,87 @@ function line(a, b) { return `<div class="summary-line"><span>${a}</span><b>${es
 function renderSummary() {
   const urn = getUrn(state.urnId), plus = getExtra('plus'), vinyl = getExtra('vinilo-personalizado');
   const W = workerMode;
-  const colorSelect = (field, label, selected) => W
-    ? `<div class="summary-line summary-edit-line"><span>${label}</span><select data-summary-field="${field}" aria-label="${label}">${['Plateado','Blanco','Negro','Dorado'].map(c => `<option value="${c}" ${c===selected?'selected':''}>${c}</option>`).join('')}</select></div>`
-    : line(label, selected);
-  const editLine = (field, label, type='text') => W
-    ? `<div class="summary-line summary-edit-line"><span>${label}</span><input data-summary-field="${field}" type="${type}" value="${esc($(field)?.value||'')}" aria-label="${label}" ${type==='tel'?'inputmode="tel"':''}></div>`
-    : line(label, val(field));
-  const stateLine = (field, label, value, type='text') => W
-    ? `<div class="summary-line summary-edit-line"><span>${label}</span><input data-summary-field="${field}" type="${type}" value="${esc(value||'')}" aria-label="${label}"></div>`
-    : line(label, value || '—');
-  const sizeLine = W
-    ? `<div class="summary-line summary-edit-line"><span>Tamaño / peso</span><select data-summary-field="weight" aria-label="Tamaño / peso">${Object.keys(SIZE_LABEL).map(k=>`<option value="${k}" ${k===state.weight?'selected':''}>${SIZE_LABEL[k]}</option>`).join('')}</select></div>`
-    : line('Tamaño / peso', SIZE_LABEL[state.weight] || '—');
-  const urnLine = isCom() ? '' : (W
-    ? `<div class="summary-line summary-edit-line"><span>Urna</span><select data-summary-field="urnId" aria-label="Urna">${getUrns().map(u=>`<option value="${u.id}" ${u.id===state.urnId?'selected':''} ${u.prices[state.weight]?'':'disabled'}>${esc(u.name)}</option>`).join('')}</select></div>`
-    : line('Urna', urn?.name || '—'));
+  // Resumen plano (imagen 1): valores a la derecha, sin inputs visibles.
+  // En trabajador, tocar un valor abre su editor.
+  const flat = (field, label, display, editValue, kind='text', options=null) => W
+    ? `<div class="summary-line"><span>${label}</span><button type="button" class="summary-flat-value" data-edit-field="${field}" data-edit-label="${esc(label)}" data-edit-kind="${kind}" data-edit-value="${esc(editValue ?? '')}" ${options?`data-edit-options="${esc(JSON.stringify(options))}"`:''} aria-label="Editar ${esc(label)}">${esc(display || '—')}</button></div>`
+    : line(label, display || '—');
+  const colorSelect = (field, label, selected) => flat(field, label, selected, selected, 'select', ['Plateado','Blanco','Negro','Dorado'].map(c=>[c,c]));
+  const editLine = (field, label, type='text') => flat(field, label, val(field), $(field)?.value||'', type);
+  const stateLine = (field, label, value, type='text') => flat(field, label, value, value||'', type);
+  const sizeLine = flat('weight','Tamaño / peso', SIZE_LABEL[state.weight]||'—', state.weight, 'select', Object.keys(SIZE_LABEL).map(k=>[k,SIZE_LABEL[k]]));
+  const urnLine = isCom() ? '' : flat('urnId','Urna', urn ? urn.name + (urn.prices[state.weight] ? ' · ' + money(urn.prices[state.weight]) + ' MXN' : '') : '—', state.urnId||'', 'select', getUrns().filter(u=>u.prices[state.weight]).map(u=>[u.id,u.name]));
   const qtyLine = (id, label, price) => W
-    ? `<div class="summary-line summary-edit-line"><span>${label} (+${money(price)} MXN c/u)</span><input data-summary-field="qty:${id}" type="number" min="0" step="1" value="${extraQty(id)}" aria-label="Cantidad ${label}"></div>`
+    ? flat('qty:'+id, label, extraQty(id)>0 ? extraQty(id)+'x (+'+money(extraQty(id)*price)+' MXN)' : '0', String(extraQty(id)), 'number')
     : (extraQty(id) > 0 ? line(label, extraQty(id) + 'x (+' + money(extraQty(id) * price) + ' MXN)') : '');
   const plusLines = (state.plus || W) && !isCom() ? qtyLine('plus', 'Paquete Plus', plus?.price || 500) + (extraQty('plus') ? line('Cuadro con fotografía y marco', 'Incluido') + colorSelect('frame','Color del marco',state.frame) + line('Iconos elegidos para el marco',state.frameIcons.map(id => FRAME_ICON_OPTIONS.find(x=>x.id===id)?.label || id).join(', ') || 'Sin iconos') + line('Color de los iconos',state.frameIcons.length ? state.frameIconColor : '—') + colorSelect('color','Vinilo premium de la urna',state.color) : '') : '';
   const vinylLines = !isCom() ? qtyLine('vinilo-personalizado', 'Personalización de vinil', vinyl?.price || 100) + (extraQty('vinilo-personalizado') > 0 ? colorSelect('vinylExtraColor','Color del vinilo de la urna',state.vinylExtraColor) : '') : '';
   const otherExtras = isCom() ? '' : INV.extras().filter(x => !['plus','vinilo-personalizado'].includes(x.id)).map(x => qtyLine(x.id, x.name, x.price)).join('');
-  const discountLines = workerMode ? '<div class="summary-edit-message"><label>Descuento (solo Modo Trabajador)</label><div style="display:grid;grid-template-columns:minmax(110px,140px) 1fr;gap:8px"><input data-summary-field="discountAmount" type="number" min="0" step="1" max="' + subtotal() + '" value="' + (Number(state.discountAmount)||0) + '" placeholder="Cantidad en MXN" aria-label="Cantidad del descuento"><input data-summary-field="discountReason" type="text" maxlength="120" value="' + esc(state.discountReason) + '" placeholder="Motivo del descuento" aria-label="Motivo del descuento"></div></div><div id="summaryDiscountApplied">' + (appliedDiscount()>0 ? line('Descuento aplicado', '-' + money(appliedDiscount()) + (state.discountReason.trim() ? ' · ' + state.discountReason.trim() : '')) : '') + '</div>' : '';
-  const additionalNoteLine = '<div class="summary-edit-message"><label for="summaryAdditionalNote">Nota adicional del pedido (opcional)</label><textarea id="summaryAdditionalNote" data-summary-field="additionalNote" maxlength="400" rows="3" placeholder="Escribe aquí alguna indicación adicional…">' + esc(state.additionalNote) + '</textarea><small>' + Array.from(state.additionalNote).length + '/400 caracteres</small></div>';
-  const hero = `<div class="v23-hero">${state.animalImage ? `<img src="${esc(state.animalImage)}" alt="${esc(val('petName'))}">` : ''}<h4>Revisa <em>con calma</em></h4><p class="v23-cap">${esc(val('petName'))} · ${esc(speciesLabel())}${state.breed && state.breed !== 'No especificada' ? ' · ' + esc(state.breed) : ''}</p>${W ? '<p class="v23-edit-hint">Modo trabajador: edita cualquier renglón aquí mismo, sin cambiar el diseño.</p>' : ''}</div>`;
-  $('summaryBox').innerHTML = `<div class="summary-box v23-sum">${hero}${line('Servicio', isCom() ? 'Cremación sin recuperación de cenizas' : isEut() ? 'Eutanasia asistida' : 'Cremación Individual')}${editLine('petName','Compañero')}${stateLine('breedText','Especie / raza', speciesLabel() + (state.breed ? ' / ' + state.breed : ''))}${stateLine('colorText','Color', petColorLabel())}${sizeLine}${urnLine}${plusLines}${vinylLines}${otherExtras}${editLine('petAge','Edad')}${editLine('petDate','Fecha en que partió','date')}${additionalNoteLine}${discountLines}${editLine('ownerName','Tutor')}${editLine('ownerPhone','Teléfono del cliente','tel')}${editLine('ownerAddress','Dirección')}${workerMode ? line('Pago', paymentLabel()) + line('Saldo pendiente', money(paymentInfo().balance) + ' MXN') : ''}<div class="summary-total"><span>Total estimado</span><span>${money(total())} MXN</span></div></div>`;
-  $('summaryBox').querySelectorAll('[data-summary-field]').forEach(control => {
-    const update = () => {
-      const field = control.dataset.summaryField, value = control.value;
-      if (field === 'additionalNote') {
-        state.additionalNote = value.slice(0,400);
-        const count = control.parentElement.querySelector('small'); if (count) count.textContent = Array.from(state.additionalNote).length + '/400 caracteres';
-      } else if (field === 'discountAmount') {
-        state.discountAmount = Math.max(0, Math.min(subtotal(), Number(value) || 0));
-        if (Number(control.value) !== state.discountAmount) control.value = String(state.discountAmount);
-        const applied = $('summaryDiscountApplied'); if (applied) applied.innerHTML = appliedDiscount()>0 ? line('Descuento aplicado', '-' + money(appliedDiscount()) + (state.discountReason.trim() ? ' · ' + state.discountReason.trim() : '')) : '';
-        control.max = String(subtotal());
-      } else if (field === 'discountReason') {
-        state.discountReason = value.slice(0,120);
-        const applied = $('summaryDiscountApplied'); if (applied) applied.innerHTML = appliedDiscount()>0 ? line('Descuento aplicado', '-' + money(appliedDiscount()) + (state.discountReason.trim() ? ' · ' + state.discountReason.trim() : '')) : '';
-      } else if (['petName','petAge','petDate','ownerName','ownerPhone','ownerAddress'].includes(field)) {
-        const original = $(field);
-        if (original) original.value = field === 'ownerPhone' ? value.replace(/[^0-9+()\s-]/g,'').slice(0,20) : value.slice(0,field==='ownerAddress'?240:80);
-        control.value = original ? original.value : value;
-        if (field === 'petName') $('introName').value = control.value;
-      } else if (field === 'breedText') {
-        const parts = value.split('/').map(x => x.trim()).filter(Boolean);
-        if (parts.length > 1) state.breed = parts.slice(1).join(' / ');
-        else if (parts.length === 1 && state.breed) state.breed = parts[0];
-      } else if (field === 'colorText') {
-        state.petColorOther = value.slice(0,60);
-      } else if (field === 'weight') {
-        state.weight = value; $('weightRange').value = value;
-        const u = getUrn(state.urnId); if (u && !u.prices[state.weight]) state.urnId = null;
-        renderUrns(); renderSummary(); return;
-      } else if (field === 'urnId') {
-        state.urnId = value; renderUrns();
-      } else if (field.startsWith('qty:')) {
-        setExtraQty(field.slice(4), Math.max(0, Math.floor(Number(value) || 0)));
-        renderSummary(); return;
-      } else {
-        state[field] = value;
-        updatePersonalizationPreviews();
-      }
-      updateTotal();
-      const summaryTotal = $('summaryBox').querySelector('.summary-total span:last-child'); if (summaryTotal) summaryTotal.textContent = money(total()) + ' MXN';
-      $('sendWa').href = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(buildMessage('cliente'));
-      refreshRemisionPreview();
-    };
-    control.addEventListener(control.tagName === 'SELECT' ? 'change' : 'input', update);
-  });
+  const discountLines = workerMode ? flat('discountAmount','Descuento', appliedDiscount()>0 ? '-'+money(appliedDiscount())+(state.discountReason.trim()?' · '+state.discountReason.trim():'') : 'Sin descuento', String(Number(state.discountAmount)||0), 'number') + flat('discountReason','Motivo del descuento', state.discountReason||'—', state.discountReason||'') : '';
+  const additionalNoteLine = flat('additionalNote','Nota adicional (opcional)', state.additionalNote||'—', state.additionalNote||'', 'textarea');
+  const hero = `<div class="v23-hero">${state.animalImage ? `<img src="${esc(state.animalImage)}" alt="${esc(val('petName'))}">` : ''}<h4>Revisa <em>con calma</em></h4><p class="v23-cap">${esc(val('petName'))} · ${esc(speciesLabel())}${state.breed && state.breed !== 'No especificada' ? ' · ' + esc(state.breed) : ''}</p>${W ? '<p class="v23-edit-hint">Modo trabajador: toca cualquier dato para editarlo.</p>' : ''}</div>`;
+  $('summaryBox').innerHTML = `<div class="summary-box v23-sum">${hero}${line('Servicio', isCom() ? 'Cremación sin recuperación de cenizas' : isEut() ? 'Eutanasia asistida' : 'Cremación Individual')}${editLine('petName','Compañero')}${stateLine('breedText','Especie / raza', speciesLabel() + (state.breed ? ' / ' + state.breed : ''))}${stateLine('colorText','Color', petColorLabel())}${sizeLine}${urnLine}${plusLines}${vinylLines}${otherExtras}${editLine('petAge','Edad')}${editLine('petDate','Fecha en que partió','date')}${additionalNoteLine}${discountLines}${editLine('ownerName','Tutor')}${editLine('ownerPhone','Teléfono','tel')}${editLine('ownerAddress','Dirección')}${workerMode ? line('Pago', paymentLabel()) + line('Saldo pendiente', money(paymentInfo().balance) + ' MXN') : ''}<div class="summary-total"><span>Total</span><span>${money(total())} MXN</span></div></div>`;
+  $('summaryBox').querySelectorAll('[data-edit-field]').forEach(btn => btn.addEventListener('click', () => openSummaryEditor(btn)));
   $('sendWa').href = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(buildMessage('cliente'));
+}
+function applySummaryField(field, value) {
+  const control = { value };
+  if (field === 'additionalNote') {
+    state.additionalNote = value.slice(0,400);
+  } else if (field === 'discountAmount') {
+    state.discountAmount = Math.max(0, Math.min(subtotal(), Number(value) || 0));
+  } else if (field === 'discountReason') {
+    state.discountReason = value.slice(0,120);
+  } else if (['petName','petAge','petDate','ownerName','ownerPhone','ownerAddress'].includes(field)) {
+    const original = $(field);
+    if (original) original.value = field === 'ownerPhone' ? value.replace(/[^0-9+()\s-]/g,'').slice(0,20) : value.slice(0,field==='ownerAddress'?240:80);
+    if (field === 'petName') $('introName').value = original ? original.value : value;
+  } else if (field === 'breedText') {
+    const parts = value.split('/').map(x => x.trim()).filter(Boolean);
+    if (parts.length > 1) state.breed = parts.slice(1).join(' / ');
+    else if (parts.length === 1 && state.breed) state.breed = parts[0];
+  } else if (field === 'colorText') {
+    state.petColorOther = value.slice(0,60);
+  } else if (field === 'weight') {
+    state.weight = value; $('weightRange').value = value;
+    const u = getUrn(state.urnId); if (u && !u.prices[state.weight]) state.urnId = null;
+    renderUrns(); renderSummary(); return;
+  } else if (field === 'urnId') {
+    state.urnId = value; renderUrns();
+  } else if (field.startsWith('qty:')) {
+    setExtraQty(field.slice(4), Math.max(0, Math.floor(Number(value) || 0)));
+    renderSummary(); return;
+  } else {
+    state[field] = value;
+    updatePersonalizationPreviews();
+  }
+  updateTotal();
+  renderSummary();
+  refreshRemisionPreview();
+}
+function openSummaryEditor(btn) {
+  const field = btn.dataset.editField, label = btn.dataset.editLabel, kind = btn.dataset.editKind || 'text';
+  document.getElementById('summaryEditor')?.remove();
+  const wrap = document.createElement('div');
+  wrap.id = 'summaryEditor'; wrap.className = 'summary-editor-backdrop';
+  let controlHtml;
+  if (kind === 'select') {
+    let opts = []; try { opts = JSON.parse(btn.dataset.editOptions || '[]'); } catch(e) {}
+    controlHtml = `<select id="summaryEditorControl">${opts.map(([v,t])=>`<option value="${esc(v)}" ${v===btn.dataset.editValue?'selected':''}>${esc(t)}</option>`).join('')}</select>`;
+  } else if (kind === 'textarea') {
+    controlHtml = `<textarea id="summaryEditorControl" maxlength="400" rows="4">${esc(btn.dataset.editValue||'')}</textarea>`;
+  } else {
+    controlHtml = `<input id="summaryEditorControl" type="${kind}" value="${esc(btn.dataset.editValue||'')}" ${kind==='number'?'min="0" step="1"':''} ${kind==='tel'?'inputmode="tel"':''}>`;
+  }
+  wrap.innerHTML = `<div class="summary-editor-card" role="dialog" aria-modal="true" aria-label="Editar ${esc(label)}"><h4>${esc(label)}</h4>${controlHtml}<div class="summary-editor-actions"><button type="button" class="btn btn-outline" id="summaryEditorCancel">Cancelar</button><button type="button" class="btn btn-primary" id="summaryEditorSave">Guardar</button></div></div>`;
+  document.body.appendChild(wrap);
+  const control = wrap.querySelector('#summaryEditorControl');
+  control.focus(); if (control.select) control.select();
+  const close = () => wrap.remove();
+  wrap.querySelector('#summaryEditorCancel').addEventListener('click', close);
+  wrap.addEventListener('click', e => { if (e.target === wrap) close(); });
+  wrap.querySelector('#summaryEditorSave').addEventListener('click', () => { const v = control.value; close(); applySummaryField(field, v); });
+  control.addEventListener('keydown', e => { if (e.key === 'Enter' && kind !== 'textarea') { e.preventDefault(); wrap.querySelector('#summaryEditorSave').click(); } if (e.key === 'Escape') close(); });
 }
 function requiredOk() {
   const ids = ['petName', 'petAge', 'petDate', 'ownerName', 'ownerPhone', 'ownerAddress'];
