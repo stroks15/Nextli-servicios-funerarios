@@ -1740,3 +1740,21 @@ renderUrns(); renderExtras(); updatePriceLabels(); syncUrnControls(); updateTota
   document.addEventListener('click',function(e){if(!menu.hidden&&!e.target.closest('#workerBar')) setOpen(false);});
   document.addEventListener('keydown',function(e){if(e.key==='Escape') setOpen(false);});
 })();
+
+// HabitatKey multicapa
+const HABNX={perro:'01-habitat-perro.jpg',gato:'02-habitat-gato.jpg',acuatico:'03-habitat-acuatico.jpg',reptil:'04-habitat-reptil.jpg',campo:'05-habitat-campo.jpg',aves:'06-habitat-aves.jpg',madriguera:'07-habitat-madriguera.jpg',tortuga:'08-habitat-tortuga.jpg',estanque:'09-habitat-estanque.jpg'};
+const EUTNX={perro:'10-eutanasia-perro.webp',gato:'11-eutanasia-gato.webp',acuatico:'12-eutanasia-acuatico.webp',reptil:'13-eutanasia-reptil.webp',campo:'14-eutanasia-campo.webp',aves:'15-eutanasia-aves.webp',madriguera:'16-eutanasia-madriguera.webp',tortuga:'17-eutanasia-tortuga.webp',estanque:'18-eutanasia-estanque.webp'};
+function habitatKey(t){t=(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ if(t.includes('pato'))return'estanque'; if(t.includes('tortuga'))return'tortuga'; if(t.includes('gallina'))return'perro';
+ if(/betta|pez|guppy|ajolote/.test(t))return'acuatico'; if(/iguana|gecko|camaleon|serpiente/.test(t))return'reptil';
+ if(t.includes('conejo'))return'campo'; if(/periquito|agapornis|cacatua|canario|guacamaya|loro|ninfa/.test(t))return'aves';
+ if(/cuyo|hamster|rata|chinchilla|huron|erizo/.test(t))return'madriguera';
+ if(/gato|siames|persa|angora|bengal|maine|esfinge|britanico|ragdoll/.test(t))return'gato'; return'perro'}
+function getSceneAssetsByAnimal(){const k=habitatKey([state.species,state.breed,state.otherSpecies,state.animalKey].join(' '));
+ return{key:k,habitat:'/images/habitat/'+HABNX[k],eutanasia:'/images/habitat/'+EUTNX[k],pet:state.animalImage||'/images/mascotas/perro__chihuahua__miel.png'}}
+function refreshSvc(){const a=getSceneAssetsByAnimal();document.querySelectorAll('[data-habitat]').forEach(i=>i.src=a.habitat);
+ document.querySelectorAll('[data-eutanasia]').forEach(i=>i.src=a.eutanasia);document.querySelectorAll('[data-pet]').forEach(i=>i.src=a.pet)}
+(function(){const track=document.getElementById('svcTrack');if(!track)return;const icons=['🐾','🕊','🌿','📍','?'];const box=document.getElementById('svcIcons');
+ icons.forEach((ic,i)=>{const b=document.createElement('button');b.textContent=ic;b.onclick=()=>track.children[i].scrollIntoView({behavior:'smooth',inline:'center'});box.appendChild(b)});
+ const upd=()=>{const i=Math.round(track.scrollLeft/(track.children[0].offsetWidth+14));[...box.children].forEach((b,j)=>b.classList.toggle('on',j===i))};
+ track.addEventListener('scroll',()=>requestAnimationFrame(upd));upd();refreshSvc();setInterval(refreshSvc,1500)})();
