@@ -219,9 +219,9 @@ function showWelcome() {
 }
 
 function goTo(step, opts) {
-  document.querySelectorAll('.step-panel').forEach(p => p.classList.toggle('active', +p.dataset.step === step));
-  for (let i = 1; i <= 5; i++) { $('dot' + i)?.classList.toggle('active', i === step); $('dot' + i)?.classList.toggle('done', i < step); }
-  $('stepProgressLabel').textContent = `Paso ${step} de 5`;
+  document.querySelectorAll('.step-panel').forEach(p => p.classList.toggle('active', String(p.dataset.step) === String(step)));
+  for (let i = 1; i <= 5; i++) { $('dot' + i)?.classList.toggle('active', i === step); $('dot' + i)?.classList.toggle('done', typeof step === 'number' && i < step); }
+  $('stepProgressLabel').textContent = step === 'apertura' ? 'Comencemos' : step === 'raza' ? 'Raza y color' : `Paso ${step} de 5`;
   currentStep = step;
   if (!opts || opts.push !== false) pushStep(step);
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -232,7 +232,7 @@ function goTo(step, opts) {
 window.addEventListener('popstate', function(event) {
   const s = event.state && event.state.nextliStep;
   if (s === 'welcome') { showWelcome(); return; }
-  if (typeof s === 'number' && s >= 1 && s <= 5) {
+  if ((typeof s === 'number' && s >= 1 && s <= 5) || s === 'apertura' || s === 'raza') {
     navDepth = Math.max(0, navDepth - 1);
     goTo(s, { push: false });
   }
@@ -1186,14 +1186,32 @@ function fixClientMessage() {
 function line(a, b) { return `<div class="summary-line"><span>${a}</span><b>${esc(b)}</b></div>`; }
 function renderSummary() {
   const urn = getUrn(state.urnId), plus = getExtra('plus'), vinyl = getExtra('vinilo-personalizado');
-  const colorSelect = (field, label, selected) => `<div class="summary-line summary-edit-line"><span>${label}</span><select data-summary-field="${field}" aria-label="${label}">${['Plateado','Blanco','Negro','Dorado'].map(c => `<option value="${c}" ${c===selected?'selected':''}>${c}</option>`).join('')}</select></div>`;
-  const editLine = (field, label, type='text') => `<div class="summary-line summary-edit-line"><span>${label}</span><input data-summary-field="${field}" type="${type}" value="${esc($(field)?.value||'')}" aria-label="${label}" ${type==='tel'?'inputmode="tel"':''}></div>`;
-  const plusLines = state.plus ? line('Paquete Plus', (plus?.name || 'Paquete Plus') + ' (+' + money((plus?.price || 0) * extraQty('plus')) + ' MXN)') + line('Cuadro con fotografía y marco', 'Incluido') + colorSelect('frame','Color del marco',state.frame) + line('Iconos elegidos para el marco',state.frameIcons.map(id => FRAME_ICON_OPTIONS.find(x=>x.id===id)?.label || id).join(', ') || 'Sin iconos') + line('Color de los iconos',state.frameIcons.length ? state.frameIconColor : '—') + colorSelect('color','Vinilo premium de la urna',state.color) + line('Grabado en la urna', 'Nombre y fecha en que partió') : '';
-  const vinylLines = extraQty('vinilo-personalizado') > 0 ? line('Personalización de vinil en la misma urna', (vinyl?.name || 'Personalización de vinil') + ' (+' + money((vinyl?.price || 100) * extraQty('vinilo-personalizado')) + ' MXN)') + colorSelect('vinylExtraColor','Color del vinilo de la urna',state.vinylExtraColor) + line('Grabado en la urna', 'Nombre y fecha en que partió') : '';
-  const otherExtras = INV.extras().filter(x => !['plus','vinilo-personalizado'].includes(x.id) && extraQty(x.id) > 0).map(x => line('Complemento', `${extraQty(x.id)}x ${x.name} (+${money(extraQty(x.id) * x.price)} MXN)`)).join('');
+  const W = workerMode;
+  const colorSelect = (field, label, selected) => W
+    ? `<div class="summary-line summary-edit-line"><span>${label}</span><select data-summary-field="${field}" aria-label="${label}">${['Plateado','Blanco','Negro','Dorado'].map(c => `<option value="${c}" ${c===selected?'selected':''}>${c}</option>`).join('')}</select></div>`
+    : line(label, selected);
+  const editLine = (field, label, type='text') => W
+    ? `<div class="summary-line summary-edit-line"><span>${label}</span><input data-summary-field="${field}" type="${type}" value="${esc($(field)?.value||'')}" aria-label="${label}" ${type==='tel'?'inputmode="tel"':''}></div>`
+    : line(label, val(field));
+  const stateLine = (field, label, value, type='text') => W
+    ? `<div class="summary-line summary-edit-line"><span>${label}</span><input data-summary-field="${field}" type="${type}" value="${esc(value||'')}" aria-label="${label}"></div>`
+    : line(label, value || '—');
+  const sizeLine = W
+    ? `<div class="summary-line summary-edit-line"><span>Tamaño / peso</span><select data-summary-field="weight" aria-label="Tamaño / peso">${Object.keys(SIZE_LABEL).map(k=>`<option value="${k}" ${k===state.weight?'selected':''}>${SIZE_LABEL[k]}</option>`).join('')}</select></div>`
+    : line('Tamaño / peso', SIZE_LABEL[state.weight] || '—');
+  const urnLine = isCom() ? '' : (W
+    ? `<div class="summary-line summary-edit-line"><span>Urna</span><select data-summary-field="urnId" aria-label="Urna">${getUrns().map(u=>`<option value="${u.id}" ${u.id===state.urnId?'selected':''} ${u.prices[state.weight]?'':'disabled'}>${esc(u.name)}</option>`).join('')}</select></div>`
+    : line('Urna', urn?.name || '—'));
+  const qtyLine = (id, label, price) => W
+    ? `<div class="summary-line summary-edit-line"><span>${label} (+${money(price)} MXN c/u)</span><input data-summary-field="qty:${id}" type="number" min="0" step="1" value="${extraQty(id)}" aria-label="Cantidad ${label}"></div>`
+    : (extraQty(id) > 0 ? line(label, extraQty(id) + 'x (+' + money(extraQty(id) * price) + ' MXN)') : '');
+  const plusLines = (state.plus || W) && !isCom() ? qtyLine('plus', 'Paquete Plus', plus?.price || 500) + (extraQty('plus') ? line('Cuadro con fotografía y marco', 'Incluido') + colorSelect('frame','Color del marco',state.frame) + line('Iconos elegidos para el marco',state.frameIcons.map(id => FRAME_ICON_OPTIONS.find(x=>x.id===id)?.label || id).join(', ') || 'Sin iconos') + line('Color de los iconos',state.frameIcons.length ? state.frameIconColor : '—') + colorSelect('color','Vinilo premium de la urna',state.color) : '') : '';
+  const vinylLines = !isCom() ? qtyLine('vinilo-personalizado', 'Personalización de vinil', vinyl?.price || 100) + (extraQty('vinilo-personalizado') > 0 ? colorSelect('vinylExtraColor','Color del vinilo de la urna',state.vinylExtraColor) : '') : '';
+  const otherExtras = isCom() ? '' : INV.extras().filter(x => !['plus','vinilo-personalizado'].includes(x.id)).map(x => qtyLine(x.id, x.name, x.price)).join('');
   const discountLines = workerMode ? '<div class="summary-edit-message"><label>Descuento (solo Modo Trabajador)</label><div style="display:grid;grid-template-columns:minmax(110px,140px) 1fr;gap:8px"><input data-summary-field="discountAmount" type="number" min="0" step="1" max="' + subtotal() + '" value="' + (Number(state.discountAmount)||0) + '" placeholder="Cantidad en MXN" aria-label="Cantidad del descuento"><input data-summary-field="discountReason" type="text" maxlength="120" value="' + esc(state.discountReason) + '" placeholder="Motivo del descuento" aria-label="Motivo del descuento"></div></div><div id="summaryDiscountApplied">' + (appliedDiscount()>0 ? line('Descuento aplicado', '-' + money(appliedDiscount()) + (state.discountReason.trim() ? ' · ' + state.discountReason.trim() : '')) : '') + '</div>' : '';
   const additionalNoteLine = '<div class="summary-edit-message"><label for="summaryAdditionalNote">Nota adicional del pedido (opcional)</label><textarea id="summaryAdditionalNote" data-summary-field="additionalNote" maxlength="400" rows="3" placeholder="Escribe aquí alguna indicación adicional…">' + esc(state.additionalNote) + '</textarea><small>' + Array.from(state.additionalNote).length + '/400 caracteres</small></div>';
-  $('summaryBox').innerHTML = `<div class="summary-box"><h4>Resumen de tu solicitud</h4>${line('Servicio', isCom() ? 'Cremación Comunitaria' : 'Cremación Individual')}${editLine('petName','Mascota')}${line('Especie / raza', speciesLabel() + (state.breed ? ' / ' + state.breed : ''))}${line('Color', petColorLabel())}${line('Tamaño / peso', SIZE_LABEL[state.weight] || '—')}${isCom() ? '' : line('Urna', urn?.name || '—')}${plusLines}${vinylLines}${otherExtras}${additionalNoteLine}${discountLines}${editLine('ownerName','Propietario')}${editLine('ownerPhone','Teléfono del cliente','tel')}${editLine('ownerAddress','Dirección')}${workerMode ? line('Pago', paymentLabel()) + line('Saldo pendiente', money(paymentInfo().balance) + ' MXN') : ''}<div class="summary-total"><span>Total estimado</span><span>${money(total())} MXN</span></div></div>`;
+  const hero = `<div class="v23-hero">${state.animalImage ? `<img src="${esc(state.animalImage)}" alt="${esc(val('petName'))}">` : ''}<h4>Revisa <em>con calma</em></h4><p class="v23-cap">${esc(val('petName'))} · ${esc(speciesLabel())}${state.breed && state.breed !== 'No especificada' ? ' · ' + esc(state.breed) : ''}</p>${W ? '<p class="v23-edit-hint">Modo trabajador: edita cualquier renglón aquí mismo, sin cambiar el diseño.</p>' : ''}</div>`;
+  $('summaryBox').innerHTML = `<div class="summary-box v23-sum">${hero}${line('Servicio', isCom() ? 'Cremación sin recuperación de cenizas' : isEut() ? 'Eutanasia asistida' : 'Cremación Individual')}${editLine('petName','Compañero')}${stateLine('breedText','Especie / raza', speciesLabel() + (state.breed ? ' / ' + state.breed : ''))}${stateLine('colorText','Color', petColorLabel())}${sizeLine}${urnLine}${plusLines}${vinylLines}${otherExtras}${editLine('petAge','Edad')}${editLine('petDate','Fecha en que partió','date')}${additionalNoteLine}${discountLines}${editLine('ownerName','Tutor')}${editLine('ownerPhone','Teléfono del cliente','tel')}${editLine('ownerAddress','Dirección')}${workerMode ? line('Pago', paymentLabel()) + line('Saldo pendiente', money(paymentInfo().balance) + ' MXN') : ''}<div class="summary-total"><span>Total estimado</span><span>${money(total())} MXN</span></div></div>`;
   $('summaryBox').querySelectorAll('[data-summary-field]').forEach(control => {
     const update = () => {
       const field = control.dataset.summaryField, value = control.value;
@@ -1204,14 +1222,30 @@ function renderSummary() {
         state.discountAmount = Math.max(0, Math.min(subtotal(), Number(value) || 0));
         if (Number(control.value) !== state.discountAmount) control.value = String(state.discountAmount);
         const applied = $('summaryDiscountApplied'); if (applied) applied.innerHTML = appliedDiscount()>0 ? line('Descuento aplicado', '-' + money(appliedDiscount()) + (state.discountReason.trim() ? ' · ' + state.discountReason.trim() : '')) : '';
-        const maxLabel = control; maxLabel.max = String(subtotal());
+        control.max = String(subtotal());
       } else if (field === 'discountReason') {
         state.discountReason = value.slice(0,120);
         const applied = $('summaryDiscountApplied'); if (applied) applied.innerHTML = appliedDiscount()>0 ? line('Descuento aplicado', '-' + money(appliedDiscount()) + (state.discountReason.trim() ? ' · ' + state.discountReason.trim() : '')) : '';
-      } else if (['petName','ownerName','ownerPhone','ownerAddress'].includes(field)) {
+      } else if (['petName','petAge','petDate','ownerName','ownerPhone','ownerAddress'].includes(field)) {
         const original = $(field);
         if (original) original.value = field === 'ownerPhone' ? value.replace(/[^0-9+()\s-]/g,'').slice(0,20) : value.slice(0,field==='ownerAddress'?240:80);
         control.value = original ? original.value : value;
+        if (field === 'petName') $('introName').value = control.value;
+      } else if (field === 'breedText') {
+        const parts = value.split('/').map(x => x.trim()).filter(Boolean);
+        if (parts.length > 1) state.breed = parts.slice(1).join(' / ');
+        else if (parts.length === 1 && state.breed) state.breed = parts[0];
+      } else if (field === 'colorText') {
+        state.petColorOther = value.slice(0,60);
+      } else if (field === 'weight') {
+        state.weight = value; $('weightRange').value = value;
+        const u = getUrn(state.urnId); if (u && !u.prices[state.weight]) state.urnId = null;
+        renderUrns(); renderSummary(); return;
+      } else if (field === 'urnId') {
+        state.urnId = value; renderUrns();
+      } else if (field.startsWith('qty:')) {
+        setExtraQty(field.slice(4), Math.max(0, Math.floor(Number(value) || 0)));
+        renderSummary(); return;
       } else {
         state[field] = value;
         updatePersonalizationPreviews();
@@ -1338,7 +1372,8 @@ document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => {
     showWelcome();
     return;
   }
-  const to = +b.dataset.back;
+  const raw = b.dataset.back;
+  const to = isNaN(+raw) ? raw : +raw;
   const target = to === 3 && isCom() ? 2 : to;
   // El botón Atrás de la página usa el mismo historial que el botón
   // atrás del teléfono, para que ambos vuelvan al paso anterior.
@@ -1659,12 +1694,12 @@ renderUrns(); renderExtras(); updatePriceLabels(); syncUrnControls(); updateTota
   // Entrada inicial del historial: la bienvenida (o el paso 1 si se abre
   // directo en modo trabajador). Así, el botón atrás del teléfono desde
   // el paso 1 vuelve a la bienvenida en vez de salir de la página.
-  try { history.replaceState({ nextliStep: workerLaunch ? 1 : 'welcome' }, ''); } catch (e) { /* sin historial */ }
+  try { history.replaceState({ nextliStep: workerLaunch ? 'apertura' : 'welcome' }, ''); } catch (e) { /* sin historial */ }
 
   function enterApp(asWorker) {
     document.body.classList.add('app-ready');
     if (welcome) welcome.setAttribute('aria-hidden', 'true');
-    if (!asWorker) pushStep(1);
+    goTo('apertura', { push: false }); if (!asWorker) pushStep('apertura');
     if (asWorker && !workerMode) activateWorker();
     if (asWorker) {
       // Mantener la URL de inicio de la app instalada en modo trabajador.
@@ -1740,6 +1775,80 @@ renderUrns(); renderExtras(); updatePriceLabels(); syncUrnControls(); updateTota
   document.addEventListener('click',function(e){if(!menu.hidden&&!e.target.closest('#workerBar')) setOpen(false);});
   document.addEventListener('keydown',function(e){if(e.key==='Escape') setOpen(false);});
 })();
+
+/* ---------- v23: apertura nombre+especie, raza vacía sin animal hasta elegir ---------- */
+function syncBreedIntro() {
+  const sel = $('breedIntro'); if (!sel) return;
+  sel.innerHTML = '<option value="">Elige la raza</option>' + [...$('breed').options].filter(o => o.value).map(o =>
+    `<option value="${esc(o.value)}">${esc(o.value === '__custom__' ? 'Otro / mestizo / no aparece' : o.textContent)}</option>`).join('');
+  sel.value = '';
+  $('razaAnimal').innerHTML = '<p class="v23-cap">Elige su raza para verlo aquí</p>';
+  $('razaColors').innerHTML = ''; $('razaColorsWrap').style.display = 'none';
+  $('customIntroField').style.display = 'none'; $('customColorField').style.display = 'none';
+  $('customIntro').value = ''; $('customColorIntro').value = ''; $('razaErr').textContent = '';
+}
+function syncRazaPanel() {
+  const v = $('breedIntro').value, name = val('petName') === '—' ? 'tu compañero' : val('petName');
+  $('razaSub').textContent = `Elige la raza de ${name} y su color principal. Esto nos ayudará a representarlo con mayor cariño en su homenaje.`;
+  $('customIntroField').style.display = v === '__custom__' ? '' : 'none';
+  $('customColorField').style.display = v === '__custom__' ? '' : 'none';
+  if (!v) { $('razaAnimal').innerHTML = '<p class="v23-cap">Elige su raza para verlo aquí</p>'; $('razaColorsWrap').style.display = 'none'; return; }
+  if (v === '__custom__') { $('razaAnimal').innerHTML = '<p class="v23-cap">Cuéntanos qué animal era y su color.</p>'; $('razaColorsWrap').style.display = 'none'; return; }
+  const colors = selectedAnimalImages();
+  const first = colors[0];
+  const shown = state.animalImage || (first && first.image);
+  $('razaAnimal').innerHTML = (shown ? `<img src="${esc(shown)}" alt="${esc(state.breed || name)}">` : '') +
+    `<p class="v23-cap">${esc(name)}${state.breed ? ' · ' + esc(state.breed) : ''}${state.petColor ? ' · ' + esc(animalColorLabel(state.petColor)) : ''}</p>`;
+  $('razaColors').innerHTML = colors.map(x =>
+    `<button type="button" class="v23-color ${state.animalImage === x.image ? 'sel' : ''}" data-raza-image="${esc(x.image)}" data-raza-color="${esc(x.color)}" aria-pressed="${state.animalImage === x.image}"><img src="${esc(x.image)}" alt="" loading="lazy"><br>${esc(animalColorLabel(x.color))}</button>`).join('');
+  $('razaColorsWrap').style.display = colors.length ? '' : 'none';
+}
+document.querySelectorAll('[data-intro-species]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('[data-intro-species]').forEach(x => { x.classList.toggle('sel', x === b); x.setAttribute('aria-pressed', String(x === b)); });
+  if (state.species !== b.dataset.introSpecies) {
+    state.species = b.dataset.introSpecies; $('species').value = state.species;
+    state.breed = ''; state.otherSpecies = ''; state.animalKey = ''; state.animalImage = ''; state.petColor = ''; state.petColorOther = '';
+    state.weight = ''; state.weightConfirmed = false; state.urnId = null;
+    $('breed').value = ''; $('weightRange').value = ''; $('petColor').value = '';
+    renderAnimalChoices(); updatePetFlow(); autoWeight(); syncBreedIntro();
+  }
+  $('introErr').textContent = '';
+});
+$('nextApertura').onclick = () => {
+  const name = $('introName').value.trim();
+  if (!name) { $('introErr').textContent = 'Escribe su nombre para continuar.'; $('introName').focus(); return; }
+  if (!state.species) { $('introErr').textContent = 'Elige su especie.'; return; }
+  $('petName').value = name;
+  if (!$('breedIntro').options.length || $('breedIntro').options.length < 2) syncBreedIntro();
+  syncRazaPanel(); goTo('raza');
+};
+$('breedIntro').onchange = e => {
+  $('breed').value = e.target.value;
+  updateAnimalSelection(e.target.value);
+  $('razaErr').textContent = ''; syncRazaPanel(); updatePetFlow();
+};
+$('customIntro').oninput = e => {
+  $('customAnimalName').value = e.target.value;
+  state.otherSpecies = e.target.value.trim(); state.breed = state.otherSpecies ? 'No especificada' : '';
+  autoWeight(); updatePetFlow();
+};
+$('customColorIntro').oninput = e => {
+  state.petColor = 'Otro'; state.petColorOther = e.target.value.trim(); state.animalImage = '';
+  $('petColor').value = 'Otro'; $('petColorOther').value = state.petColorOther;
+  updatePetFlow();
+};
+$('razaColors').addEventListener('click', e => {
+  const b = e.target.closest('[data-raza-image]'); if (!b) return;
+  selectAnimalColor(b.dataset.razaImage, b.dataset.razaColor); syncRazaPanel();
+});
+$('nextRaza').onclick = () => {
+  const v = $('breedIntro').value;
+  if (!v) { $('razaErr').textContent = 'Elige la raza para continuar.'; return; }
+  if (v === '__custom__' && !$('customIntro').value.trim()) { $('razaErr').textContent = 'Escribe qué raza o animal era.'; return; }
+  if (!hasPetColor()) { $('razaErr').textContent = v === '__custom__' ? 'Escribe su color para continuar.' : 'Elige su color para continuar.'; return; }
+  $('step2Note').textContent = `Ya tenemos a ${val('petName')} (${speciesLabel()}${state.breed && state.breed !== 'No especificada' ? ' · ' + state.breed : ''}). Solo confirma su tamaño para sugerirte la urna adecuada.`;
+  goTo(1);
+};
 
 // HabitatKey multicapa
 const HABNX={perro:'01-habitat-perro.jpg',gato:'02-habitat-gato.jpg',acuatico:'03-habitat-acuatico.jpg',reptil:'04-habitat-reptil.jpg',campo:'05-habitat-campo.jpg',aves:'06-habitat-aves.jpg',madriguera:'07-habitat-madriguera.jpg',tortuga:'08-habitat-tortuga.jpg',estanque:'09-habitat-estanque.jpg'};
