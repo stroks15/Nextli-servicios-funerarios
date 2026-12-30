@@ -397,9 +397,9 @@ function autoWeight() {
 
 
 /* ---------- Modal urna: zoom + ángulos ---------- */
-let modalUrnId='',modalAngle=1,zoomScale=1,zoomX=0,zoomY=0,pinchD=0,dragStart=null;
+let modalUrnId='',modalAngle=2,zoomScale=1,zoomX=0,zoomY=0,pinchD=0,dragStart=null;
 function angleSrc(u,n){return '/images/urnas/'+(URN_SLUG[u.id]||u.id)+'-'+n+'.png'}
-function openUrnModal(id){modalUrnId=id;modalAngle=1;zoomScale=1;zoomX=0;zoomY=0;renderUrnModal()}
+function openUrnModal(id){modalUrnId=id;modalAngle=2;zoomScale=1;zoomX=0;zoomY=0;renderUrnModal()}
 function applyZoom(){const img=$('nxZoomImg');if(img){img.style.transform=`translate(${zoomX}px,${zoomY}px) scale(${zoomScale})`;img.style.cursor=zoomScale>1?'grab':'zoom-in'}}
 function renderUrnModal(){
   const u=getUrn(modalUrnId); if(!u)return;
@@ -542,14 +542,13 @@ function vinylDateLive(){return fmtDate()!=='—'?fmtDate():'Fecha en que parti�
 function frameSVGnx(){
   const pal={Plateado:['#f4f6f8','#b9c0c9','#68717c'],Blanco:['#ffffff','#f1eee7','#c8c3b9'],Negro:['#777b82','#292c32','#090a0d'],Dorado:['#ffe4a0','#c99a43','#80521b']};
   const t=pal[state.frame]||pal.Plateado;
-  const POS8=[{x:52,y:8},{x:185,y:8},{x:318,y:8},{x:18,y:230},{x:352,y:230},{x:52,y:452},{x:185,y:452},{x:318,y:452}];
-  const slots={1:[POS8[1]],2:[POS8[3],POS8[4]],3:[POS8[0],POS8[1],POS8[2]]}[state.frameIcons.length]||[];
-  const deco=state.frameIcons.map((id,i)=>`<g transform="translate(${slots[i].x} ${slots[i].y}) scale(.5)" fill="${colorHex(state.frameIconColor)}">${FRAME_ICON_SVGS[id]||''}</g>`).join('');
-  return `<svg viewBox="0 0 420 520" aria-hidden="true"><defs><linearGradient id="nxFmg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${t[0]}"/><stop offset=".3" stop-color="${t[1]}"/><stop offset=".55" stop-color="${t[0]}"/><stop offset=".8" stop-color="${t[2]}"/><stop offset="1" stop-color="${t[1]}"/></linearGradient></defs><rect x="70" y="55" width="280" height="410" fill="#F5EBD6"/><rect x="34" y="19" width="352" height="482" fill="none" stroke="${t[2]}" stroke-width="30"/><rect x="48" y="33" width="324" height="454" fill="none" stroke="url(#nxFmg)" stroke-width="26"/><rect x="64" y="49" width="292" height="422" fill="none" stroke="${t[0]}" stroke-width="5"/>${deco}</svg>`;
+  const POS8=[{x:45,y:9},{x:185,y:9},{x:325,y:9},{x:24,y:235},{x:346,y:235},{x:45,y:461},{x:185,y:461},{x:325,y:461}];
+  const deco=state.frameIcons.length?POS8.map((pos,i)=>{const id=state.frameIcons[i%state.frameIcons.length];return `<g transform="translate(${pos.x} ${pos.y}) scale(.5)" fill="${colorHex(state.frameIconColor)}">${FRAME_ICON_SVGS[id]||''}</g>`}).join(''):'';
+  return `<svg viewBox="0 0 420 520" aria-hidden="true"><defs><linearGradient id="nxFmg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${t[0]}"/><stop offset=".3" stop-color="${t[1]}"/><stop offset=".55" stop-color="${t[0]}"/><stop offset=".8" stop-color="${t[2]}"/><stop offset="1" stop-color="${t[1]}"/></linearGradient></defs><rect x="70" y="55" width="280" height="410" fill="none"/><rect x="34" y="19" width="352" height="482" fill="none" stroke="${t[2]}" stroke-width="30"/><rect x="48" y="33" width="324" height="454" fill="none" stroke="url(#nxFmg)" stroke-width="26"/><rect x="64" y="49" width="292" height="422" fill="none" stroke="${t[0]}" stroke-width="5"/>${deco}</svg>`;
 }
-function plusPreviewNx(){const u=getUrn(state.urnId);return `<div class="nx-plusprev"><div class="nx-miniframe">${state.animalImage?`<img class="pet" src="${esc(state.animalImage)}" alt="">`:''}${frameSVGnx()}</div>${u?`<img class="urnmini" src="${esc(u.img)}" alt="">`:''}</div>`}
-function vinilPreviewNx(color){const u=getUrn(state.urnId);return `<div class="nx-vinilprev"><img src="${esc(u?u.img:'/images/urna-clasica.jpg')}" alt=""><div class="vname" style="color:${colorHex(color)}">${esc(petNameLive())} ♡<br><small>${esc(vinylDateLive())}</small></div></div>`}
-function urnVinylNx(color){const u=getUrn(state.urnId);return `<div class="nx-urnprev"><img src="${esc(u?u.img:'/images/urna-clasica.jpg')}" alt="Urna elegida con vinilo"><div class="vinyl" style="color:${colorHex(color)}"><b>${esc(petNameLive())} ♡</b><span>${esc(vinylDateLive())}</span></div></div>`}
+function plusPreviewNx(){const u=getUrn(state.urnId);return `<div class="nx-plusprev"><div class="nx-miniframe">${state.animalImage?`<img class="pet" src="${esc(state.animalImage)}" alt="">`:''}${frameSVGnx()}</div>${u?`<img class="urnmini" src="${angleSrc(u,2)}" alt="">`:''}</div>`}
+function vinilPreviewNx(color){const u=getUrn(state.urnId);return `<div class="nx-vinilprev"><img src="${u?angleSrc(u,2):'/images/urna-clasica.jpg'}" alt=""><div class="vname" style="color:${colorHex(color)}">${esc(petNameLive())} ♡<br><small>${esc(vinylDateLive())}</small></div></div>`}
+function urnVinylNx(color){const u=getUrn(state.urnId);return `<div class="nx-urnprev"><img src="${u?angleSrc(u,2):'/images/urna-clasica.jpg'}" alt="Urna elegida con vinilo"><div class="vinyl" style="color:${colorHex(color)}"><b>${esc(petNameLive())} ♡</b><span>${esc(vinylDateLive())}</span></div></div>`}
 function swatchesNx(cur,act,disabled){
   const bg={Plateado:'linear-gradient(135deg,#f4f6f8,#8f979f)',Blanco:'linear-gradient(135deg,#fff,#e8e2d4)',Negro:'linear-gradient(135deg,#555,#090a0d)',Dorado:'linear-gradient(135deg,#ffe4a0,#9C7A3C)'};
   return `<div class="nx-swatches">${['Plateado','Blanco','Negro','Dorado'].map(c=>`<button type="button" class="nx-swatch ${cur===c?'sel':''}" ${disabled===c?'disabled':''} data-act="${act}" data-v="${c}"><i style="background:${bg[c]}"></i>${c}</button>`).join('')}</div>`;
@@ -567,7 +566,8 @@ function renderExtrasMain(){
   const chosen=INV.extras().filter(x=>extraQty(x.id)>0).map(x=>x.name+(extraQty(x.id)>1?' × '+extraQty(x.id):'')).join(', ');
   main.innerHTML=`<div class="nx-extrasec">Elige una opción de personalización (opcional)</div><div class="nx-extra-grid" style="${plus?'grid-template-columns:1fr':''}">${cardPlus}${cardVin}</div>
   <div class="nx-extrasec">Recuerdos adicionales</div><div class="nx-extra-grid">${rec}</div>
-  <div class="nx-sumcard"><div class="imgs">${state.animalImage?`<img class="pet" src="${esc(state.animalImage)}" alt="">`:''}${u?`<img class="urns2" src="${esc(u.img)}" alt="">`:''}</div><div><h5>${esc(petNameLive()==='Su nombre'?'Tu compañero':petNameLive())}${u?' · '+esc(u.name)+' '+(SIZE_LABEL[state.weight]||'').split(' ')[0].toLowerCase():''}</h5><p>${chosen?'Extras: '+esc(chosen):'Sin complementos también queda hermoso'}</p></div><div class="check2 ${chosen?'on':''}">${chosen?'✓':'♡'}</div></div>`;
+  ${state.animalImage?`<div class="nx-petonly"><img src="${esc(state.animalImage)}" alt="Tu compañero"></div>`:''}`;
+  const sp=$('step3Pet');if(sp){if(state.animalImage){sp.src=state.animalImage;sp.hidden=false;localizeImg(sp)}else sp.hidden=true}
   main.querySelectorAll('img').forEach(localizeImg);
   renderGuided();
 }
@@ -593,7 +593,7 @@ function renderGuided(){
   const wrap=$('guidedWrap'); if(!wrap)return;
   const main=$('extrasMain'), nav=$('step3Nav');
   const phrase=document.querySelector('[data-step="3"] .field');
-  if(!guided){wrap.hidden=true;wrap.innerHTML='';if(main)main.hidden=false;if(nav)nav.style.display='';if(phrase)phrase.style.display='';return}
+  if(!guided){wrap.hidden=true;wrap.innerHTML='';if(main)main.hidden=false;if(nav)nav.style.display='';if(phrase)phrase.style.display='none';return}
   if(main)main.hidden=true; if(nav)nav.style.display='none'; if(phrase)phrase.style.display='none';
   wrap.hidden=false;
   let h='';
@@ -722,11 +722,11 @@ function updatePersonalizationPreviews() {
   });
   const frameGroup = $('frameDecorations');
   if (frameGroup) {
-    const POS8=[{x:52,y:8},{x:185,y:8},{x:318,y:8},{x:18,y:230},{x:352,y:230},{x:52,y:452},{x:185,y:452},{x:318,y:452}]; const slots={1:[POS8[1]],2:[POS8[3],POS8[4]],3:[POS8[0],POS8[1],POS8[2]]}[state.frameIcons.length]||[];
-    frameGroup.innerHTML = state.frameIcons.map((id,i) => {
-      const p = slots[i];
+    const POS8=[{x:50,y:14},{x:190,y:14},{x:330,y:14},{x:29,y:240},{x:351,y:240},{x:50,y:466},{x:190,y:466},{x:330,y:466}];
+    frameGroup.innerHTML = state.frameIcons.length ? POS8.map((p,i) => {
+      const id = state.frameIcons[i % state.frameIcons.length];
       return p ? `<g transform="translate(${p.x} ${p.y}) scale(.40)" fill="${colorHex(state.frameIconColor)}">${FRAME_ICON_SVGS[id]||''}</g>` : '';
-    }).join('');
+    }).join('') : '';
   }
   document.querySelectorAll('[data-frame-color]').forEach(b => { const on=b.dataset.frameColor===state.frame;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on)); });
   document.querySelectorAll('[data-color]').forEach(b => { const on=b.dataset.color===state.color;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on)); });
