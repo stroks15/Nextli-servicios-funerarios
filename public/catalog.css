@@ -356,3 +356,5 @@
 .svc-pet.behind-map{bottom:52%;height:150px;z-index:0}.svc-pet.left{left:8%;transform:none;bottom:96px;height:190px}
 .svc-sign{position:absolute;right:10%;bottom:150px;width:92px;height:118px;background:#FBF8F1;border:2px solid #9C7A3C;border-radius:16px;color:#9C7A3C;font:700 64px Playfair Display,serif;display:flex;align-items:center;justify-content:center}
 .svc-sign span{position:absolute;top:-26px;right:-18px;font-size:30px}
+
+.eut-full .svc-bg{object-fit:cover}.eut-details{position:absolute;top:12px;right:12px;z-index:5;border:1px solid #D4B87A;background:#FAF6EEe6;color:#9C7A3C;border-radius:999px;padding:6px 12px}.eut-wa-hit{position:absolute;left:16px;right:16px;bottom:10px;height:48px;z-index:5;background:transparent;border:0;border-radius:999px;cursor:pointer}.eut-modal{position:fixed;inset:0;z-index:99;background:#12161E99;display:flex;align-items:center;justify-content:center;padding:20px}.eut-modal[hidden]{display:none}.eut-modal-box{background:#FBF8F1;border-radius:22px;padding:26px;max-width:420px;position:relative}.eut-modal-box [data-close]{position:absolute;top:10px;right:12px;border:0;background:none;font-size:20px}
