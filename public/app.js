@@ -1884,6 +1884,7 @@ function refreshSvc(){const a=getSceneAssetsByAnimal();document.querySelectorAll
   const center=track.getBoundingClientRect().left+track.clientWidth/2;
   let best=0,dist=Infinity;
   cards.forEach((c,i)=>{const r=c.getBoundingClientRect(),d=Math.abs(r.left+r.width/2-center);if(d<dist){dist=d;best=i}});
+  if(track.scrollWidth>track.clientWidth+2 && track.scrollLeft>=track.scrollWidth-track.clientWidth-3)best=cards.length-1;
   if(best===active)return;
   active=best;
   cards.forEach((c,i)=>{c.classList.toggle('is-active',i===best);c.inert=i!==best});
@@ -1894,7 +1895,7 @@ function refreshSvc(){const a=getSceneAssetsByAnimal();document.querySelectorAll
   const t=document.createElement('button');t.type='button';t.className='svc-tab';t.setAttribute('aria-label',name);
   const ic=document.createElement('span');ic.textContent=icon;ic.setAttribute('aria-hidden','true');
   const label=document.createElement('span');label.textContent=name;t.append(ic,label);
-  t.onclick=()=>{const c=cards[i],r=c.getBoundingClientRect(),tr=track.getBoundingClientRect();track.scrollBy({left:r.left+r.width/2-tr.left-track.clientWidth/2,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
+  t.onclick=()=>{const c=cards[i],r=c.getBoundingClientRect(),tr=track.getBoundingClientRect();const left=i===cards.length-1?track.scrollWidth-track.clientWidth:track.scrollLeft+r.left+r.width/2-tr.left-track.clientWidth/2;track.scrollTo({left,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
   box.appendChild(t);
  });
  track.addEventListener('scroll',()=>{if(!frame)frame=requestAnimationFrame(update)},{passive:true});
