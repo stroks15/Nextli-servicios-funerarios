@@ -432,3 +432,6 @@ body:has(.step-panel[data-step="1"].active) .config-page{padding:8px 8px max(8px
 @media(min-width:700px){.step-panel[data-step="1"]{--svc-height:calc(100dvh - 165px)}}
 @media(max-height:580px){.step-panel[data-step="1"]{--svc-height:350px}}
 @media(prefers-reduced-motion:reduce){.step-panel[data-step="1"] .svc-track{scroll-behavior:auto}}
+
+.step-panel[data-step="1"] .svc-media .svc-pet{grid-area:1/1}
+.step-panel[data-step="1"] .svc-media .svc-urn-inline{position:relative;inset:auto;grid-area:1/1;justify-self:end;align-self:end;width:30%;height:38%;object-fit:contain;z-index:2;pointer-events:none}
