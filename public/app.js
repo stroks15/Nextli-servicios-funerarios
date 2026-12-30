@@ -1870,9 +1870,9 @@ function habitatKey(t){t=(t||'').toLowerCase().normalize('NFD').replace(/[\u0300
  if(/cuyo|hamster|rata|chinchilla|huron|erizo/.test(t))return'madriguera';
  if(/gato|siames|persa|angora|bengal|maine|esfinge|britanico|ragdoll/.test(t))return'gato'; return'perro'}
 function getSceneAssetsByAnimal(){const k=habitatKey([state.species,state.breed,state.otherSpecies,state.animalKey].join(' '));
- return{key:k,habitat:'/images/habitat/'+HABNX[k],eutanasia:'/images/habitat/'+EUTNX[k],pet:state.animalImage||'/images/mascotas/perro__chihuahua__miel.png'}}
+ return{key:k,habitat:'/images/habitat/'+HABNX[k],eutanasia:'/images/habitat/'+EUTNX[k],pet:state.animalImage||''}}
 function refreshSvc(){const a=getSceneAssetsByAnimal();document.querySelectorAll('[data-habitat]').forEach(i=>i.src=a.habitat);
- document.querySelectorAll('[data-eutanasia]').forEach(i=>i.src=a.eutanasia);document.querySelectorAll('[data-pet]').forEach(i=>i.src=a.pet)}
+ document.querySelectorAll('[data-eutanasia]').forEach(i=>i.src=a.eutanasia);document.querySelectorAll('[data-pet]').forEach(i=>{if(a.pet){if(i.getAttribute('src')!==a.pet)i.src=a.pet;i.hidden=false;i.style.removeProperty('visibility')}else{i.removeAttribute('src');i.hidden=true;i.style.visibility='hidden'}})}
 (function(){
  const track=document.getElementById('svcTrack'), box=document.getElementById('svcIcons');
  if(!track||!box)return;
