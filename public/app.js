@@ -1873,9 +1873,32 @@ function getSceneAssetsByAnimal(){const k=habitatKey([state.species,state.breed,
  return{key:k,habitat:'/images/habitat/'+HABNX[k],eutanasia:'/images/habitat/'+EUTNX[k],pet:state.animalImage||'/images/mascotas/perro__chihuahua__miel.png'}}
 function refreshSvc(){const a=getSceneAssetsByAnimal();document.querySelectorAll('[data-habitat]').forEach(i=>i.src=a.habitat);
  document.querySelectorAll('[data-eutanasia]').forEach(i=>i.src=a.eutanasia);document.querySelectorAll('[data-pet]').forEach(i=>i.src=a.pet)}
-(function(){const track=document.getElementById('svcTrack');if(!track)return;const icons=['🐾','🕊','🌿','📍','?'];const box=document.getElementById('svcIcons');
- icons.forEach((ic,i)=>{const b=document.createElement('button');b.textContent=ic;b.onclick=()=>track.children[i].scrollIntoView({behavior:'smooth',inline:'center'});box.appendChild(b)});
- const upd=()=>{const i=Math.round(track.scrollLeft/(track.children[0].offsetWidth+14));[...box.children].forEach((b,j)=>b.classList.toggle('on',j===i))};
- track.addEventListener('scroll',()=>requestAnimationFrame(upd));upd();refreshSvc();setInterval(refreshSvc,1500)})();
-
+(function(){
+ const track=document.getElementById('svcTrack'), box=document.getElementById('svcIcons');
+ if(!track||!box)return;
+ const cards=[...track.querySelectorAll('.svc-card')];
+ const labels=[['🐾','Individual'],['🕊','Sin recuperación'],['🌿','Eutanasia'],['📍','Ubicación'],['?','Información']];
+ let active=-1, frame=0;
+ function update(){
+  frame=0;
+  const center=track.getBoundingClientRect().left+track.clientWidth/2;
+  let best=0,dist=Infinity;
+  cards.forEach((c,i)=>{const r=c.getBoundingClientRect(),d=Math.abs(r.left+r.width/2-center);if(d<dist){dist=d;best=i}});
+  if(best===active)return;
+  active=best;
+  cards.forEach((c,i)=>{c.classList.toggle('is-active',i===best);c.inert=i!==best});
+  [...box.children].forEach((t,i)=>{t.classList.toggle('on',i===best);t.setAttribute('aria-current',i===best?'true':'false')});
+  const tab=box.children[best];if(tab){const r=tab.getBoundingClientRect(),br=box.getBoundingClientRect();if(r.left<br.left||r.right>br.right)box.scrollLeft+=r.left-br.left-(box.clientWidth-r.width)/2}
+ }
+ labels.forEach(([icon,name],i)=>{
+  const t=document.createElement('button');t.type='button';t.className='svc-tab';t.setAttribute('aria-label',name);
+  const ic=document.createElement('span');ic.textContent=icon;ic.setAttribute('aria-hidden','true');
+  const label=document.createElement('span');label.textContent=name;t.append(ic,label);
+  t.onclick=()=>{const c=cards[i],r=c.getBoundingClientRect(),tr=track.getBoundingClientRect();track.scrollBy({left:r.left+r.width/2-tr.left-track.clientWidth/2,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
+  box.appendChild(t);
+ });
+ track.addEventListener('scroll',()=>{if(!frame)frame=requestAnimationFrame(update)},{passive:true});
+ window.addEventListener('resize',update);update();refreshSvc();
+ setInterval(refreshSvc,1500);
+})();
 (function(){const m=document.getElementById('eutModal');if(!m)return;document.querySelectorAll('[data-eut-details]').forEach(b=>b.onclick=e=>{e.stopPropagation();m.hidden=false});m.querySelector('[data-close]').onclick=()=>m.hidden=true;m.addEventListener('click',e=>{if(e.target===m)m.hidden=true})})();
