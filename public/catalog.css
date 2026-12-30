@@ -328,4 +328,6 @@
 .nx-petonly{text-align:center;margin-top:18px}
 .nx-petonly img{width:min(220px,60vw);height:auto;object-fit:contain}
 
-.nx-frameprev svg,.nx-miniframe svg{overflow:visible}
+.nx-frameprev svg,.nx-miniframe svg{overflow:visible;z-index:3}
+.nx-frameprev img.photo{left:20%;top:14%;width:60%;height:68%}
+.nx-miniframe img.pet{left:20%;top:14%;width:60%;height:68%}

@@ -542,9 +542,9 @@ function vinylDateLive(){return fmtDate()!=='—'?fmtDate():'Fecha en que parti�
 function frameSVGnx(){
   const pal={Plateado:['#f4f6f8','#b9c0c9','#68717c'],Blanco:['#ffffff','#f1eee7','#c8c3b9'],Negro:['#777b82','#292c32','#090a0d'],Dorado:['#ffe4a0','#c99a43','#80521b']};
   const t=pal[state.frame]||pal.Plateado;
-  const POS8=[{x:52,y:14},{x:185,y:14},{x:318,y:14},{x:24,y:230},{x:346,y:230},{x:52,y:438},{x:185,y:438},{x:318,y:438}];
+  const POS8=[{x:45,y:9},{x:185,y:9},{x:325,y:9},{x:24,y:235},{x:346,y:235},{x:45,y:461},{x:185,y:461},{x:325,y:461}];
   const deco=state.frameIcons.length?POS8.map((pos,i)=>{const id=state.frameIcons[i%state.frameIcons.length];return `<g transform="translate(${pos.x} ${pos.y}) scale(.5)" fill="${colorHex(state.frameIconColor)}">${FRAME_ICON_SVGS[id]||''}</g>`}).join(''):'';
-  return `<svg viewBox="0 0 420 520" aria-hidden="true"><defs><linearGradient id="nxFmg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${t[0]}"/><stop offset=".3" stop-color="${t[1]}"/><stop offset=".55" stop-color="${t[0]}"/><stop offset=".8" stop-color="${t[2]}"/><stop offset="1" stop-color="${t[1]}"/></linearGradient></defs><rect x="70" y="55" width="280" height="410" fill="#faf9f6"/><rect x="34" y="19" width="352" height="482" fill="none" stroke="${t[2]}" stroke-width="30"/><rect x="48" y="33" width="324" height="454" fill="none" stroke="url(#nxFmg)" stroke-width="26"/><rect x="64" y="49" width="292" height="422" fill="none" stroke="${t[0]}" stroke-width="5"/>${deco}</svg>`;
+  return `<svg viewBox="0 0 420 520" aria-hidden="true"><defs><linearGradient id="nxFmg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${t[0]}"/><stop offset=".3" stop-color="${t[1]}"/><stop offset=".55" stop-color="${t[0]}"/><stop offset=".8" stop-color="${t[2]}"/><stop offset="1" stop-color="${t[1]}"/></linearGradient></defs><rect x="70" y="55" width="280" height="410" fill="none"/><rect x="34" y="19" width="352" height="482" fill="none" stroke="${t[2]}" stroke-width="30"/><rect x="48" y="33" width="324" height="454" fill="none" stroke="url(#nxFmg)" stroke-width="26"/><rect x="64" y="49" width="292" height="422" fill="none" stroke="${t[0]}" stroke-width="5"/>${deco}</svg>`;
 }
 function plusPreviewNx(){const u=getUrn(state.urnId);return `<div class="nx-plusprev"><div class="nx-miniframe">${state.animalImage?`<img class="pet" src="${esc(state.animalImage)}" alt="">`:''}${frameSVGnx()}</div>${u?`<img class="urnmini" src="${angleSrc(u,2)}" alt="">`:''}</div>`}
 function vinilPreviewNx(color){const u=getUrn(state.urnId);return `<div class="nx-vinilprev"><img src="${u?angleSrc(u,2):'/images/urna-clasica.jpg'}" alt=""><div class="vname" style="color:${colorHex(color)}">${esc(petNameLive())} ♡<br><small>${esc(vinylDateLive())}</small></div></div>`}
@@ -722,7 +722,7 @@ function updatePersonalizationPreviews() {
   });
   const frameGroup = $('frameDecorations');
   if (frameGroup) {
-    const POS8=[{x:52,y:14},{x:185,y:14},{x:318,y:14},{x:24,y:230},{x:346,y:230},{x:52,y:438},{x:185,y:438},{x:318,y:438}];
+    const POS8=[{x:50,y:14},{x:190,y:14},{x:330,y:14},{x:29,y:240},{x:351,y:240},{x:50,y:466},{x:190,y:466},{x:330,y:466}];
     frameGroup.innerHTML = state.frameIcons.length ? POS8.map((p,i) => {
       const id = state.frameIcons[i % state.frameIcons.length];
       return p ? `<g transform="translate(${p.x} ${p.y}) scale(.40)" fill="${colorHex(state.frameIconColor)}">${FRAME_ICON_SVGS[id]||''}</g>` : '';
