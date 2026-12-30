@@ -310,8 +310,8 @@
 #step3Nav{flex-wrap:nowrap!important}#step3Nav .btn{font-size:13px;padding:12px 16px}#step3Nav .total-chip{font-size:12px;padding:10px 12px}
 
 /* Ajuste Paso 3 (captura Edgar 2026-12-30): sin hueco grande, mascota junto al título, vinilo sin tapar la urna */
-.steps-track{margin-bottom:14px}
-.nx-step3-head{display:flex;align-items:center;gap:12px}
+.steps-track{margin-bottom:2px}
+.nx-step3-head{display:flex;align-items:center;gap:12px;margin-top:-4px}
 .nx-step3-pet{width:64px;height:64px;flex:0 0 64px;object-fit:contain;background:var(--arena);border:1px solid #E5DCCB;border-radius:16px;padding:4px}
 .nx-vinilprev{min-height:118px;padding-top:6px}
 .nx-vinilprev img{width:auto;max-width:72%;height:76px;object-fit:contain;margin-top:30px}
