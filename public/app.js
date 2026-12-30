@@ -180,6 +180,7 @@ const val = id => (($(id)?.value || '').trim() || '—');
 const esc = INV.esc;
 const money = n => '$' + Number(n || 0).toLocaleString('es-MX');
 const isCom = () => state.service === 'comunitaria';
+const isEut = () => state.service === 'eutanasia';
 
 /* ---------- Datos del inventario (precios vigentes) ---------- */
 const getUrns = () => INV.urns();
@@ -285,7 +286,7 @@ let urnsDirty = true;
 function hasValidUrn() { const u = getUrn(state.urnId); return !!(u && !u.soldOut && state.weight && u.prices[state.weight]); }
 function hasValidSelection() { return !!state.weightConfirmed && hasPetColor() && (isCom() ? !!(state.weight && comPrice()[state.weight]) : hasValidUrn()); }
 function syncUrnControls() { $('next2').disabled = !hasValidSelection(); updateTotal();
-  const bar=$('urnSticky'); if(bar){ const u=getUrn(state.urnId); const show=!isCom()&&state.weightConfirmed;
+  const bar=$('urnSticky'); if(bar){ const u=getUrn(state.urnId); const show=!isCom()&&!isEut()&&state.weightConfirmed;
     bar.hidden=!show;
     if(show) $('urnStickyInfo').innerHTML=u?esc(val('petName')==='—'?'Tu compañero':val('petName'))+' · '+esc(u.name)+'<br><b>'+money(u.prices[state.weight])+' MXN</b>':'Toca una urna para elegirla';
     $('urnStickyNext').disabled=!hasValidSelection();
@@ -351,9 +352,22 @@ function selectUrn(id) {
 }
 
 /* ---------- Servicio comunitario: sin urna ---------- */
+function syncEutanasiaWa(){
+  const w=$('eutanasiaWaWrap'); if(!w)return;
+  w.hidden=!isEut();
+  const a=$('eutanasiaWa'); const ready=isEut()&&state.species&&state.weightConfirmed&&hasPetColor();
+  const lines=['Hola NEXTLI, necesito información sobre el servicio de eutanasia asistida.','Especie: '+speciesLabel()];
+  if(state.breed&&state.breed!=='No especificada')lines.push('Raza: '+state.breed);
+  if(state.petColor)lines.push('Color: '+petColorLabel());
+  if(state.weight)lines.push('Peso: '+(SIZE_LABEL[state.weight]||state.weight));
+  a.href='https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(lines.join('\n'));
+  a.style.opacity=ready?'1':'.45'; a.style.pointerEvents=ready?'auto':'none'; a.setAttribute('aria-disabled',ready?'false':'true');
+  a.textContent=ready?'💬 Enviar por WhatsApp':'💬 Completa especie, raza y peso';
+}
 function applyServiceUI() {
   const com = isCom();
-  $('urnPickerWrap').style.display = (com || !state.weightConfirmed) ? 'none' : '';
+  $('urnPickerWrap').style.display = (com || isEut() || !state.weightConfirmed) ? 'none' : '';
+  syncEutanasiaWa();
   const note = $('comNote');
   if (com) {
     const p = state.weight && comPrice()[state.weight];
@@ -380,7 +394,8 @@ function updatePetFlow() {
   const weightHint = $('manualWeightAction')?.querySelector('small');
   if (weightHint) weightHint.textContent = 'Peso adulto orientativo para ' + (state.breed || state.otherSpecies || speciesLabel()) + ': ' + recommendedWeightText() + '. Sugerencia de tamaño para la urna: ' + (SIZE_LABEL[state.weight] || SIZE_LABEL.chico) + '. Confirma el peso real si lo conoces.';
   revealStepField('confirmWeightBtn', colorReady && hasPetColor() && !!state.weight && !state.weightConfirmed);
-  revealStepField('urnPickerWrap', !isCom() && colorReady && hasPetColor() && !!state.weightConfirmed);
+  revealStepField('urnPickerWrap', !isCom() && !isEut() && colorReady && hasPetColor() && !!state.weightConfirmed);
+  syncEutanasiaWa();
   syncUrnControls();
 }
 function recommendedWeightSize() {
@@ -557,11 +572,11 @@ function renderExtrasMain(){
   const main=$('extrasMain'); if(!main)return;
   const plus=extraQty('plus')>0, vin=extraQty('vinilo-personalizado')>0;
   const plusX=getExtra('plus'), vinX=getExtra('vinilo-personalizado');
-  const cardPlus=`<div class="nx-extra-card ${plus?'selcard':''}">${plusPreviewNx()}<h5>Paquete Plus</h5><p>Urna con vinilo premium y cuadro con fotografía e íconos.</p><div class="extra-qty"><span>+${money(plusX?plusX.price:500)} MXN</span>${plus?'<span class="nx-added">✓ Agregado</span>':''}</div>
+  const cardPlus=`<div class="nx-extra-card ${plus?'selcard':''}"><img src="/images/paquete-plus.jpg" alt="Paquete Plus: marcos con fotografía e íconos y urnas con vinilo" style="width:100%;height:118px;object-fit:cover;border-radius:14px;background:#F5EBD6"><h5>Paquete Plus</h5><p>Urna con vinilo premium y cuadro con fotografía e íconos.</p><div class="extra-qty"><span>+${money(plusX?plusX.price:500)} MXN</span>${plus?'<span class="nx-added">✓ Agregado</span>':''}</div>
   ${plus?`<div class="nx-minirow"><button type="button" class="nx-cardbtn" data-act="open-plus">Editar</button><button type="button" class="nx-cardbtn" data-act="remove-plus">Quitar</button></div>`:`<button type="button" class="nx-cardbtn" data-act="open-plus">${vin?'Cambiar a Paquete Plus':'Personalizar'}</button>`}</div>`;
   const cardVin=plus?'':`<div class="nx-extra-card ${vin?'selcard':''}">${vinilPreviewNx(state.vinylExtraColor)}<h5>Personalización de vinil</h5><p>Vinilo premium en la misma urna que elegiste.</p><div class="extra-qty"><span>+${money(vinX?vinX.price:100)} MXN</span>${vin?'<span class="nx-added">✓ Agregado</span>':''}</div>
   ${vin?`<div class="nx-minirow"><button type="button" class="nx-cardbtn" data-act="open-vinilo">Editar</button><button type="button" class="nx-cardbtn" data-act="remove-vinilo">Quitar</button></div>`:`<button type="button" class="nx-cardbtn" data-act="open-vinilo">Personalizar</button>`}</div>`;
-  const rec=['huella','cert'].map(id=>{const x=getExtra(id);if(!x)return '';return `<div class="nx-extra-card"><img src="${esc(x.img)}" alt="" style="width:100%;height:105px;object-fit:cover;border-radius:12px"><h5>${esc(x.name)}</h5><p>${esc(x.desc)}</p><div class="extra-qty"><span>+${money(x.price)} MXN</span><button type="button" data-act="qty" data-v="${id}|-1" aria-label="Quitar">−</button><output>${extraQty(id)}</output><button type="button" data-act="qty" data-v="${id}|1" aria-label="Agregar">+</button></div></div>`}).join('');
+  const rec=['huella','cert'].map(id=>{const x=getExtra(id);if(!x)return '';return `<div class="nx-extra-card" style="position:relative"><button type="button" class="nx-zoom" data-act="zoom-extra" data-v="${id}" aria-label="Ver ${esc(x.name)} en grande">⌕</button><img src="${esc(x.img)}" alt="" style="width:100%;height:105px;object-fit:cover;border-radius:12px"><h5>${esc(x.name)}</h5><p>${esc(x.desc)}</p><div class="extra-qty"><span>+${money(x.price)} MXN</span><button type="button" data-act="qty" data-v="${id}|-1" aria-label="Quitar">−</button><output>${extraQty(id)}</output><button type="button" data-act="qty" data-v="${id}|1" aria-label="Agregar">+</button></div></div>`}).join('');
   const u=getUrn(state.urnId);
   const chosen=INV.extras().filter(x=>extraQty(x.id)>0).map(x=>x.name+(extraQty(x.id)>1?' × '+extraQty(x.id):'')).join(', ');
   main.innerHTML=`<div class="nx-extrasec">Elige una opción de personalización (opcional)</div><div class="nx-extra-grid" style="${plus?'grid-template-columns:1fr':''}">${cardPlus}${cardVin}</div>
@@ -598,7 +613,7 @@ function renderGuided(){
   wrap.hidden=false;
   let h='';
   if(guided==='vinilo'){
-    h=`<div class="nx-extrasec">Personalización de vinil</div><div class="nx-guideprev">${urnVinylNx(state.vinylExtraColor)}</div><p class="nx-hint">Color del vinilo</p>${swatchesNx(state.vinylExtraColor,'sw-vinilo')}
+    h=`<div class="nx-guidehead"><div class="nx-extrasec">Personalización de vinil</div><button type="button" class="nx-cancel" data-act="cancel">✕ Cancelar</button></div><div class="nx-guideprev">${urnVinylNx(state.vinylExtraColor)}</div><p class="nx-hint">Color del vinilo</p>${swatchesNx(state.vinylExtraColor,'sw-vinilo')}
     <p class="nx-hint">♡ En la urna grabaremos con amor el nombre de tu compañero y la fecha en que partió.</p>
     <button type="button" class="btn btn-dark" style="width:100%;margin-top:14px" data-act="save">Guardar personalización ✓</button><button type="button" class="btn btn-outline" style="width:100%;margin-top:10px" data-act="cancel">Cancelar</button>`;
   }else{
@@ -608,10 +623,19 @@ function renderGuided(){
     if(guidedStep===1)body=`${framePrev}<p class="nx-hint">Color del marco</p>${swatchesNx(state.frame,'sw-frame')}<button type="button" class="btn btn-dark" style="width:100%" data-act="step" data-v="2">Siguiente: Elegir íconos →</button>`;
     if(guidedStep===2)body=`${framePrev}<p class="nx-hint">Selecciona de 1 a 3 iconos para decorar el marco</p><div id="guidedIconPicker" class="frame-icon-picker">${FRAME_ICON_OPTIONS.map(o=>`<button type="button" class="frame-icon-option ${state.frameIcons.includes(o.id)?'selected':''}" data-act="icon" data-v="${o.id}" aria-pressed="${state.frameIcons.includes(o.id)}"><svg viewBox="0 0 100 100" fill="#26364a">${FRAME_ICON_SVGS[o.id]}</svg><span>${o.label}</span></button>`).join('')}</div><p class="nx-hint">Color de íconos</p>${swatchesNx(state.frameIconColor,'sw-icon',state.frame)}<button type="button" class="btn btn-dark" style="width:100%" data-act="step" data-v="3">Siguiente: Vinilo de urna →</button><button type="button" class="btn btn-outline" style="width:100%;margin-top:10px" data-act="step" data-v="1">Atrás</button>`;
     if(guidedStep===3)body=`<div class="nx-guideprev">${urnVinylNx(state.color)}</div><p class="nx-hint">Color del vinilo premium de la urna</p>${swatchesNx(state.color,'sw-plus-vinilo')}<p class="nx-hint">♡ Nombre y fecha en que partió, en el color que elijas.</p><button type="button" class="btn btn-dark" style="width:100%;margin-top:14px" data-act="save">Guardar personalización ✓</button><button type="button" class="btn btn-outline" style="width:100%;margin-top:10px" data-act="step" data-v="2">Atrás</button>`;
-    h=`<div class="nx-extrasec">Paquete Plus · Pasos guiados</div>${pills}${body}<button type="button" class="btn btn-outline" style="width:100%;margin-top:10px" data-act="cancel">Cancelar</button>`;
+    h=`<div class="nx-guidehead"><div class="nx-extrasec">Paquete Plus · Pasos guiados</div><button type="button" class="nx-cancel" data-act="cancel">✕ Cancelar</button></div>${pills}${body}<button type="button" class="btn btn-outline" style="width:100%;margin-top:10px" data-act="cancel">Cancelar</button>`;
   }
   wrap.innerHTML=h;
   wrap.querySelectorAll('img').forEach(localizeImg);
+}
+function openExtraModal(id){
+  const x=getExtra(id); if(!x)return;
+  let dlg=$('nxExtraModal'); if(!dlg){dlg=document.createElement('dialog');dlg.id='nxExtraModal';dlg.className='nx-urn-modal';document.body.appendChild(dlg);dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});}
+  dlg.innerHTML=`<button type="button" class="btn btn-outline" style="float:right" id="nxExtraClose" aria-label="Cerrar">×</button><h3 style="font:600 26px 'Playfair Display',serif;margin:8px 0 2px">${esc(x.name)}</h3><p style="color:#6d5c48;margin:0">${esc(x.desc)}</p><div class="nx-zoomstage"><img id="nxExtraImg" src="${esc(x.img)}" alt="${esc(x.name)}"><span class="nx-zoomhint">⌕ Toca para acercar</span></div><div class="nx-pricegold">+${money(x.price)} MXN</div><button type="button" class="btn btn-dark" style="width:100%" id="nxExtraOk">Cerrar</button>`;
+  dlg.querySelectorAll('img').forEach(localizeImg);
+  let z=1; $('nxExtraImg').onclick=e=>{z=z>1?1:2;e.currentTarget.style.transform='scale('+z+')'};
+  $('nxExtraClose').onclick=()=>dlg.close(); $('nxExtraOk').onclick=()=>dlg.close();
+  if(!dlg.open)dlg.showModal();
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]'); if(!b)return;
@@ -620,6 +644,7 @@ document.addEventListener('click',e=>{
   else if(act==='open-vinilo')openGuided('vinilo');
   else if(act==='remove-plus')commitExtraQty('plus',0);
   else if(act==='remove-vinilo')commitExtraQty('vinilo-personalizado',0);
+  else if(act==='zoom-extra'){e.stopPropagation();openExtraModal(v)}
   else if(act==='qty'){const[id,d]=v.split('|');changeExtraQty(id,+d)}
   else if(act==='cancel')cancelGuided();
   else if(act==='save')saveGuided();
