@@ -1,1 +1,9 @@
-Carpeta para los recortes nuevos de los servicios (habitats, eutanasia, urnas y golondrinas).
+NEXTLI — Recortes de referencia
+18 ilustraciones WebP y 2 urnas PNG transparentes, extraídas de las imágenes originales. Las ilustraciones se adaptaron a 9:16 sin deformar el centro; las extensiones superior e inferior son desenfocadas. Los recortes de eutanasia representan el animal de referencia de cada hábitat, no la raza elegida por el cliente. Las escenas de cremación y ayuda deben seguir usando la mascota seleccionada dinámicamente.
+
+Para aplicar en una copia de la rama feat/servicios-habitats-nextli:
+1. Extraer el ZIP en una carpeta separada.
+2. Desde la raíz del repositorio ejecutar: python RUTA_A_ESTA_CARPETA/aplicar_recortes.py
+3. Revisar cambios, compilar y probar en vista previa antes de publicar. El script no hace commit ni push.
+
+La tarjeta Nuestra Ubicación no se modifica. Los fondos de hábitat que comparten las tarjetas pueden cambiar al actualizar HABNX; revisar también la ubicación. No se modifica Supabase.
