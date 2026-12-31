@@ -761,7 +761,7 @@ function updatePersonalizationPreviews() {
 function updatePriceLabels() {
   const all = getUrns().filter(u => !u.soldOut).flatMap(u => Object.values(u.prices));
   if (all.length) {
-    const label='Continuar · Desde ' + money(Math.min(...all)) + ' MXN →';
+    const label='Comenzar →';
     $('priceIndividual').textContent = 'Desde ' + money(Math.min(...all)) + ' MXN';
     const action=document.querySelector('[data-service="individual"]'); if(action) action.textContent=label;
   }
@@ -1883,19 +1883,21 @@ const HABLABEL={perro:'· Jardín',gato:'· Ventana',acuatico:'· Acuático',rep
 const EUTNX={perro:'10-eutanasia-perro.png',gato:'11-eutanasia-gato.png',acuatico:'12-eutanasia-acuatico.png',reptil:'13-eutanasia-reptil.png',campo:'14-eutanasia-conejo.png',aves:'15-eutanasia-ave.png',madriguera:'16-eutanasia-erizo.png',tortuga:'17-eutanasia-tortuga.png',estanque:'18-eutanasia-pato.png'};
 function habitatKey(t){
  t=(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
- if(/pato|rana|anfibio/.test(t))return'estanque';
+ if(/pato|ganso|cisne/.test(t))return'estanque';
+ if(/rana|anfibio|crustaceo/.test(t))return'acuatico';
  if(/tortuga/.test(t))return'tortuga';
  if(/gallina|gallo|cerdo|vietnamita|cabra|borrego|oveja|caballo|poni/.test(t))return'campo';
  if(/betta|pez|guppy|ajolote|acuatico|goldfish|angel|ciclido/.test(t))return'acuatico';
  if(/iguana|gecko|camaleon|serpiente|piton|boa|dragon barbado|lagarto/.test(t))return'reptil';
  if(/periquito|agapornis|cacatua|canario|guacamaya|loro|ninfa|ave|aves|paloma/.test(t))return'aves';
- if(/conejo|cuyo|cobaya|hamster|rata|raton|jerbo|chinchilla|huron|erizo/.test(t))return'madriguera';
+ if(/conejo|cuyo|cobaya/.test(t))return'campo';
+ if(/hamster|rata|raton|jerbo|chinchilla|huron|erizo|ardilla|tarantula/.test(t))return'madriguera';
  if(/gato|siames|persa|angora|bengal|maine|esfinge|sphynx|britanico|ragdoll/.test(t))return'gato';
  return'perro'
 }
 function getSceneAssetsByAnimal(){const k=habitatKey([state.species,state.breed,state.otherSpecies,state.animalKey].join(' '));
  return{key:k,habitat:'/images/habitat/'+HABNX[k],mapa:'/images/habitat/'+MAPNX[k],label:HABLABEL[k],eutanasia:'/images/habitat/'+EUTNX[k],pet:state.animalImage||''}}
-function refreshSvc(){const a=getSceneAssetsByAnimal();document.querySelectorAll('[data-habitat]').forEach(i=>{if(i.getAttribute('src')!==a.habitat)i.src=a.habitat});
+function refreshSvc(){const a=getSceneAssetsByAnimal();document.querySelectorAll('.svc-card:not([data-svc="ubicacion"])').forEach(c=>c.dataset.habitatKey=a.key);document.querySelectorAll('[data-habitat]').forEach(i=>{if(i.getAttribute('src')!==a.habitat)i.src=a.habitat});
  document.querySelectorAll('[data-map-frame]').forEach(i=>{if(i.getAttribute('src')!==a.mapa)i.src=a.mapa});
  document.querySelectorAll('[data-habitat-label]').forEach(i=>{if(i.textContent!==a.label)i.textContent=a.label});
  document.querySelectorAll('[data-eutanasia]').forEach(i=>{i.src=a.eutanasia;i.hidden=false});document.querySelectorAll('[data-pet]').forEach(i=>{if(a.pet){if(i.getAttribute('src')!==a.pet)i.src=a.pet;i.hidden=false;i.style.removeProperty('visibility')}else{i.removeAttribute('src');i.hidden=true;i.style.visibility='hidden'}})}

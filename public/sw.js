@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nextli-configurator-v5-paquete-plus';
+const CACHE_NAME = 'nextli-configurator-v6-servicios-habitats';
 const CORE = [
   '/',
   '/?modo=trabajador',
