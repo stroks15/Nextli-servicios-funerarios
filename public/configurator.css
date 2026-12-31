@@ -212,3 +212,39 @@
 [data-step="1"] .svc-card[data-svc="eutanasia"] .svc-secondary{font-size:12px!important;padding:10px 12px!important}
 [data-step="1"] .svc-bg,[data-step="1"] .svc-eut-bg{z-index:0!important}
 [data-step="1"] .svc-pet{z-index:3!important;opacity:1!important;visibility:visible!important}
+
+/* NEXTLI · Servicios: excluir Ubicación de los cambios. */
+[data-step="1"] .svc-card:not([data-svc="ubicacion"]) .svc-content{display:block!important;top:0!important;padding:54px 20px 0!important;background:none!important}
+[data-step="1"] .svc-card:not([data-svc="ubicacion"]) .svc-content h3{display:flex!important;flex-direction:column!important;gap:0!important;font:600 clamp(28px,7.8vw,44px)/1.02 Georgia,serif!important;color:#0e1a2b!important;max-width:90%!important}
+[data-step="1"] .svc-card:not([data-svc="ubicacion"]) .svc-content h3:before{content:"";display:block;width:42px;height:3px;margin:0 0 10px;background:radial-gradient(circle at right,#9e7b3e 2px,transparent 3px),linear-gradient(#9e7b3e,#9e7b3e) left center/34px 1px no-repeat}
+[data-step="1"] .svc-card:not([data-svc="ubicacion"]) .svc-content h3 em{color:#9e7b3e!important;font-style:italic!important}
+[data-step="1"] .svc-card:not([data-svc="ubicacion"]) .svc-content p{font-size:clamp(13px,3.5vw,16px)!important;max-width:85%!important;margin:8px 0 0!important;color:#252a30!important}
+[data-step="1"] .svc-card:not([data-svc="ubicacion"]) .svc-content .p{background:#0e1a2b!important;color:#fff!important;border:0!important;padding:6px 12px!important;border-radius:999px!important}
+[data-step="1"] .svc-card:not([data-svc="ubicacion"]) .svc-actions{bottom:88px!important;left:18px!important;right:18px!important}
+[data-step="1"] .svc-card:not([data-svc="ubicacion"]) .svc-btn{background:#fbf8f1f2!important;color:#12161e!important;border:1.5px solid #9c7a3c!important;min-height:44px!important;box-shadow:0 3px 10px #49351930!important}
+[data-step="1"] .svc-card:not([data-svc="ubicacion"]) .svc-pet{left:50%!important;top:auto!important;bottom:22%!important;width:auto!important;max-width:72%!important;height:46%!important;max-height:none!important;transform:translateX(-50%)!important;object-fit:contain!important;mix-blend-mode:normal!important;filter:drop-shadow(0 5px 5px #3c2c1d55)!important}
+[data-step="1"] .svc-card[data-habitat-key="aves"]:not([data-svc="ubicacion"]) .svc-pet{top:32%!important;bottom:auto!important;height:29%!important}
+[data-step="1"] .svc-card[data-habitat-key="reptil"]:not([data-svc="ubicacion"]) .svc-pet{bottom:27%!important;height:34%!important}
+[data-step="1"] .svc-card[data-habitat-key="acuatico"]:not([data-svc="ubicacion"]) .svc-pet{top:41%!important;bottom:auto!important;height:32%!important}
+[data-step="1"] .svc-card[data-svc="individual"] .svc-urn{width:28%!important;bottom:16%!important;height:auto!important;filter:drop-shadow(0 4px 4px #392a1d66)!important}
+[data-step="1"] .svc-card[data-svc="individual"] .svc-urn-left{left:3%!important}
+[data-step="1"] .svc-card[data-svc="individual"] .svc-urn-right{right:3%!important}
+[data-step="1"] .svc-swallows{position:absolute;z-index:2;top:29%;right:8%;width:25%;height:auto;object-fit:contain;pointer-events:none}
+@media(max-height:680px){[data-step="1"] .svc-card:not([data-svc="ubicacion"]) .svc-content{padding-top:42px!important}[data-step="1"] .svc-card:not([data-svc="ubicacion"]) .svc-content h3{font-size:26px!important}}
+
+/* NEXTLI: ajuste solicitado de encabezados y navegación inferior. */
+[data-step="1"] .svc-card:not([data-svc="ubicacion"]) .svc-content{
+  top:0!important; padding-top:14px!important; padding-left:16px!important;
+  padding-right:16px!important; pointer-events:none!important;
+}
+[data-step="1"] .svc-card:not([data-svc="ubicacion"]) .svc-content h3{margin:0!important}
+[data-step="1"] .svc-card:not([data-svc="ubicacion"]) .svc-content h3:before{margin-bottom:6px!important}
+[data-step="1"] .svc-card:not([data-svc="ubicacion"]) .svc-content p{margin-top:5px!important}
+[data-step="1"] .svc-card:not([data-svc="ubicacion"]) .svc-content .p{
+  margin-top:5px!important; text-shadow:none!important; box-shadow:none!important;
+}
+[data-step="1"] .svc-tabs .svc-tab>span:first-child{display:none!important}
+[data-step="1"] .svc-tabs .svc-tab{min-height:34px!important;justify-content:center!important;gap:0!important}
+[data-step="1"] .svc-tabs{padding:5px 4px!important}
+[data-step="1"] .svc-card:not([data-svc="ubicacion"]) .svc-actions{bottom:65px!important}
+[data-step="1"] .svc-card[data-svc="individual"] .svc-urn{bottom:15%!important}
