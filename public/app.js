@@ -1861,17 +1861,21 @@ $('nextRaza').onclick = () => {
 };
 
 // HabitatKey multicapa
-const HABNX={perro:'01-habitat-perro.jpg',gato:'02-habitat-gato.jpg',acuatico:'03-habitat-acuatico.jpg',reptil:'04-habitat-reptil.jpg',campo:'05-habitat-campo.jpg',aves:'06-habitat-aves.jpg',madriguera:'07-habitat-madriguera.jpg',tortuga:'08-habitat-tortuga.jpg',estanque:'09-habitat-estanque.jpg'};
+const HABNX={perro:'recortes/habitat-perro.png',gato:'recortes/habitat-gato.png',acuatico:'recortes/habitat-acuatico.png',reptil:'recortes/habitat-reptil.png',campo:'recortes/habitat-campo.png',aves:'recortes/habitat-aves.png',madriguera:'recortes/habitat-madriguera.png',tortuga:'recortes/habitat-tortuga.png',estanque:'recortes/habitat-estanque.png'};
+const MAPNX={perro:'recortes/mapa-perro.png',gato:'recortes/mapa-gato.png',acuatico:'recortes/mapa-acuatico.png',reptil:'recortes/mapa-reptil.png',campo:'recortes/mapa-campo.png',aves:'recortes/mapa-aves.png',madriguera:'recortes/mapa-madriguera.png',tortuga:'recortes/mapa-tortuga.png',estanque:'recortes/mapa-estanque.png'};
+const HABLABEL={perro:'· Jardín',gato:'· Ventana',acuatico:'· Acuático',reptil:'· Selva',campo:'· Campo',aves:'· Rama',madriguera:'· Madriguera',tortuga:'· Estanque',estanque:'· Lago'};
 const EUTNX={perro:'10-eutanasia-perro.png',gato:'11-eutanasia-gato.png',acuatico:'12-eutanasia-acuatico.png',reptil:'13-eutanasia-reptil.png',campo:'14-eutanasia-conejo.png',aves:'15-eutanasia-ave.png',madriguera:'16-eutanasia-erizo.png',tortuga:'17-eutanasia-tortuga.png',estanque:'18-eutanasia-pato.png'};
 function habitatKey(t){t=(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
  if(t.includes('pato'))return'estanque'; if(t.includes('tortuga'))return'tortuga'; if(t.includes('gallina'))return'perro';
- if(/betta|pez|guppy|ajolote/.test(t))return'acuatico'; if(/iguana|gecko|camaleon|serpiente/.test(t))return'reptil';
- if(t.includes('conejo'))return'campo'; if(/periquito|agapornis|cacatua|canario|guacamaya|loro|ninfa/.test(t))return'aves';
+ if(/betta|pez|guppy|ajolote|acuatico/.test(t))return'acuatico'; if(/iguana|gecko|camaleon|serpiente/.test(t))return'reptil';
+ if(t.includes('conejo'))return'campo'; if(/periquito|agapornis|cacatua|canario|guacamaya|loro|ninfa|\bave\b|aves/.test(t))return'aves';
  if(/cuyo|hamster|rata|chinchilla|huron|erizo/.test(t))return'madriguera';
  if(/gato|siames|persa|angora|bengal|maine|esfinge|britanico|ragdoll/.test(t))return'gato'; return'perro'}
 function getSceneAssetsByAnimal(){const k=habitatKey([state.species,state.breed,state.otherSpecies,state.animalKey].join(' '));
- return{key:k,habitat:'/images/habitat/'+HABNX[k],eutanasia:'/images/habitat/'+EUTNX[k],pet:state.animalImage||''}}
-function refreshSvc(){const a=getSceneAssetsByAnimal();document.querySelectorAll('[data-habitat]').forEach(i=>i.src=a.habitat);
+ return{key:k,habitat:'/images/habitat/'+HABNX[k],mapa:'/images/habitat/'+MAPNX[k],label:HABLABEL[k],eutanasia:'/images/habitat/'+EUTNX[k],pet:state.animalImage||''}}
+function refreshSvc(){const a=getSceneAssetsByAnimal();document.querySelectorAll('[data-habitat]').forEach(i=>{if(i.getAttribute('src')!==a.habitat)i.src=a.habitat});
+ document.querySelectorAll('[data-map-frame]').forEach(i=>{if(i.getAttribute('src')!==a.mapa)i.src=a.mapa});
+ document.querySelectorAll('[data-habitat-label]').forEach(i=>{if(i.textContent!==a.label)i.textContent=a.label});
  document.querySelectorAll('[data-eutanasia]').forEach(i=>i.src=a.eutanasia);document.querySelectorAll('[data-pet]').forEach(i=>{if(a.pet){if(i.getAttribute('src')!==a.pet)i.src=a.pet;i.hidden=false;i.style.removeProperty('visibility')}else{i.removeAttribute('src');i.hidden=true;i.style.visibility='hidden'}})}
 (function(){
  const track=document.getElementById('svcTrack'), box=document.getElementById('svcIcons');
