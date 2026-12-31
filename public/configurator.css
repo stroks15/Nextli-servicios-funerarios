@@ -183,3 +183,32 @@
 [data-step="1"] .eut-modal{z-index:40!important}
 @media(min-width:700px){[data-step="1"]>.svc-wrap{max-width:680px;margin:0 auto!important}[data-step="1"] .svc-content{padding-left:34px!important;padding-right:34px!important}[data-step="1"] .svc-tabs{left:28px!important;right:28px!important}}
 @media(max-height:680px){[data-step="1"] .svc-content{padding-top:24px!important}[data-step="1"] .svc-content h3{font-size:clamp(32px,8vw,46px)!important}[data-step="1"] .svc-tabs{bottom:86px!important}[data-step="1"] .svc-slide-progress{bottom:60px!important}[data-step="1"] .svc-actions{padding-bottom:8px!important}}
+
+/* Corrección carrusel: sin velo amarillo ni franja */
+[data-step="1"],[data-step="1"] .svc-card,[data-step="1"] .svc-media{background:transparent!important}
+[data-step="1"] .svc-media{z-index:0!important}
+[data-step="1"] .svc-bg,[data-step="1"] .svc-eut-bg{opacity:1!important;filter:none!important;mix-blend-mode:normal!important}
+[data-step="1"] .svc-pet{mix-blend-mode:normal!important;top:auto!important;bottom:150px!important;transform:translateX(-50%)!important;height:35%!important;width:auto!important;max-width:58%!important}
+[data-step="1"] .svc-urn{mix-blend-mode:normal!important;bottom:140px!important;width:27%!important;height:auto!important}
+[data-step="1"] .svc-content{position:absolute!important;top:0!important;left:0!important;right:0!important;flex:none!important;padding:52px 18px 0!important;background:none!important;text-shadow:0 1px 10px #fffdf4,0 0 3px #fffdf4}
+[data-step="1"] .svc-content h3{flex-direction:row!important;flex-wrap:wrap!important;gap:.18em!important;max-width:100%!important;margin:0!important;font-size:clamp(25px,7vw,32px)!important;line-height:1.02!important;letter-spacing:0!important}
+[data-step="1"] .svc-content p{max-width:88%!important;margin-top:5px!important;font-size:12.5px!important;line-height:1.35!important}
+[data-step="1"] .svc-content .p{display:inline-block!important;margin-top:7px!important;padding:4px 10px!important;border:1px solid #c9a45c!important;border-radius:999px!important;background:#fffdf4d9!important;font-size:12.5px!important}
+[data-step="1"] .svc-actions{position:absolute!important;left:14px!important;right:14px!important;bottom:88px!important;width:auto!important;padding:0!important;background:none!important;flex-direction:row!important}
+[data-step="1"] .svc-btn{min-height:46px!important;border:1.5px solid #c9a45c!important;font-size:13.5px!important}
+[data-step="1"] .svc-btn.wa{background:linear-gradient(135deg,#0b192c,#5f7263)!important;color:#fff!important}
+[data-step="1"] .svc-card[data-svc="eutanasia"] .svc-content{display:none!important}
+[data-step="1"] .svc-card[data-svc="eutanasia"] .svc-btn.wa{flex:1!important}
+[data-step="1"] .svc-card[data-svc="eutanasia"] .svc-secondary{flex:0 0 auto!important;width:auto!important;min-height:46px!important;background:#fffdf4e6!important}
+[data-step="1"] .svc-tabs{bottom:10px!important;left:10px!important;right:10px!important;padding:7px 4px!important}
+[data-step="1"] .svc-tab{font-size:9.5px!important;line-height:1.1!important;gap:2px!important;text-align:center!important}
+[data-step="1"] .svc-tab>span:first-child{width:38px!important;height:38px!important;font-size:19px!important}
+[data-step="1"] .svc-card[data-svc="ubicacion"] .svc-pet{top:17%!important;bottom:auto!important;height:24%!important;transform:translateX(-50%)!important}
+[data-step="1"] .svc-card[data-svc="info"] .svc-pet{left:6%!important;transform:none!important}
+[data-step="1"] .svc-map-frame{bottom:148px!important;height:36%!important}
+[data-step="1"] .svc-back{left:auto!important;right:12px!important}
+[data-step="1"] .svc-card[data-svc="eutanasia"] .svc-eut-bg{transform:scale(1.16) translateY(-5%)!important;transform-origin:center top!important}
+[data-step="1"] .svc-card[data-svc="eutanasia"] .svc-btn.wa{font-size:12px!important;padding:10px 8px!important}
+[data-step="1"] .svc-card[data-svc="eutanasia"] .svc-secondary{font-size:12px!important;padding:10px 12px!important}
+[data-step="1"] .svc-bg,[data-step="1"] .svc-eut-bg{z-index:0!important}
+[data-step="1"] .svc-pet{z-index:3!important;opacity:1!important;visibility:visible!important}
