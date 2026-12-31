@@ -1888,7 +1888,7 @@ function habitatKey(t){
  if(/gallina|gallo|cerdo|vietnamita|cabra|borrego|oveja|caballo|poni/.test(t))return'campo';
  if(/betta|pez|guppy|ajolote|acuatico|goldfish|angel|ciclido/.test(t))return'acuatico';
  if(/iguana|gecko|camaleon|serpiente|piton|boa|dragon barbado|lagarto/.test(t))return'reptil';
- if(/periquito|agapornis|cacatua|canario|guacamaya|loro|ninfa|\\bave\\b|aves|paloma/.test(t))return'aves';
+ if(/periquito|agapornis|cacatua|canario|guacamaya|loro|ninfa|ave|aves|paloma/.test(t))return'aves';
  if(/conejo|cuyo|cobaya|hamster|rata|raton|jerbo|chinchilla|huron|erizo/.test(t))return'madriguera';
  if(/gato|siames|persa|angora|bengal|maine|esfinge|sphynx|britanico|ragdoll/.test(t))return'gato';
  return'perro'
