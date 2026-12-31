@@ -231,3 +231,20 @@
 [data-step="1"] .svc-card[data-svc="individual"] .svc-urn-right{right:3%!important}
 [data-step="1"] .svc-swallows{position:absolute;z-index:2;top:29%;right:8%;width:25%;height:auto;object-fit:contain;pointer-events:none}
 @media(max-height:680px){[data-step="1"] .svc-card:not([data-svc="ubicacion"]) .svc-content{padding-top:42px!important}[data-step="1"] .svc-card:not([data-svc="ubicacion"]) .svc-content h3{font-size:26px!important}}
+
+/* NEXTLI: ajuste solicitado de encabezados y navegación inferior. */
+[data-step="1"] .svc-card:not([data-svc="ubicacion"]) .svc-content{
+  top:0!important; padding-top:14px!important; padding-left:16px!important;
+  padding-right:16px!important; pointer-events:none!important;
+}
+[data-step="1"] .svc-card:not([data-svc="ubicacion"]) .svc-content h3{margin:0!important}
+[data-step="1"] .svc-card:not([data-svc="ubicacion"]) .svc-content h3:before{margin-bottom:6px!important}
+[data-step="1"] .svc-card:not([data-svc="ubicacion"]) .svc-content p{margin-top:5px!important}
+[data-step="1"] .svc-card:not([data-svc="ubicacion"]) .svc-content .p{
+  margin-top:5px!important; text-shadow:none!important; box-shadow:none!important;
+}
+[data-step="1"] .svc-tabs .svc-tab>span:first-child{display:none!important}
+[data-step="1"] .svc-tabs .svc-tab{min-height:34px!important;justify-content:center!important;gap:0!important}
+[data-step="1"] .svc-tabs{padding:5px 4px!important}
+[data-step="1"] .svc-card:not([data-svc="ubicacion"]) .svc-actions{bottom:65px!important}
+[data-step="1"] .svc-card[data-svc="individual"] .svc-urn{bottom:15%!important}
