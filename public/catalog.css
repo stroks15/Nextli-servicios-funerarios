@@ -435,3 +435,14 @@ body:has(.step-panel[data-step="1"].active) .config-page{padding:8px 8px max(8px
 
 .step-panel[data-step="1"] .svc-media .svc-pet{grid-area:1/1}
 .step-panel[data-step="1"] .svc-media .svc-urn-inline{position:relative;inset:auto;grid-area:1/1;justify-self:end;align-self:end;width:30%;height:38%;object-fit:contain;z-index:2;pointer-events:none}
+
+/* Hábitats recortados ZIP: capas dinámicas Individual + Ubicación */
+.step-panel[data-step="1"] .svc-media .svc-urn{position:relative;inset:auto;grid-area:1/1;align-self:end;width:29%;height:40%;object-fit:contain;z-index:2;pointer-events:none;filter:drop-shadow(0 6px 8px #0003)}
+.step-panel[data-step="1"] .svc-media .svc-urn-left{justify-self:start;margin-left:2%}
+.step-panel[data-step="1"] .svc-media .svc-urn-right{justify-self:end;margin-right:2%}
+.step-panel[data-step="1"] .svc-location-media{display:block}
+.step-panel[data-step="1"] .svc-media .svc-location-pet{position:absolute;inset:auto;left:50%;top:0;transform:translateX(-50%);width:42%;height:42%;object-fit:contain;z-index:1;filter:drop-shadow(0 5px 8px #0003)}
+.step-panel[data-step="1"] .svc-map-frame{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);width:82%;height:54%;z-index:2}
+.step-panel[data-step="1"] .svc-map-frame>img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+.step-panel[data-step="1"] .svc-map-frame .svc-map{position:absolute;left:7.5%;top:8%;width:85%;height:84%;border:0;border-radius:14px}
+.step-panel[data-step="1"] .svc-content h3 em{color:#9c7a3c;font-size:.72em}
