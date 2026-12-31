@@ -1303,6 +1303,14 @@ document.querySelectorAll('[data-service]').forEach(b => b.onclick = () => {
   applyServiceUI(); renderUrns(); goTo(2);
 });
 document.querySelectorAll('[data-wa-text]').forEach(b => b.onclick = () => window.open('https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(b.dataset.waText), '_blank'));
+document.querySelectorAll('[data-service-action]').forEach(a=>{
+ const kind=a.dataset.serviceAction;
+ const lines=kind==='comunitaria'?['Hola NEXTLI, quisiera información y cotización para Cremación Sin recuperación de cenizas.']:kind==='eutanasia'?['Hola NEXTLI, quisiera solicitar información sobre Eutanasia Asistida.']:['Hola NEXTLI, necesito orientación y más información sobre sus servicios.'];
+ lines.push('Nombre: '+val('petName'),'Especie: '+speciesLabel());
+ if(state.breed&&state.breed!=='No especificada')lines.push('Raza: '+state.breed);else if(state.otherSpecies)lines.push('Animal: '+state.otherSpecies);
+ a.href='https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(lines.join('\\n'));
+});
+
 $('species').onchange = e => {
   state.species = e.target.value;
   state.breed = ''; state.otherSpecies = ''; state.animalKey = ''; state.animalImage = ''; state.petColor = ''; state.petColorOther = '';
@@ -1865,18 +1873,24 @@ const HABNX={perro:'recortes/habitat-perro.png',gato:'recortes/habitat-gato.png'
 const MAPNX={perro:'recortes/mapa-perro.png',gato:'recortes/mapa-gato.png',acuatico:'recortes/mapa-acuatico.png',reptil:'recortes/mapa-reptil.png',campo:'recortes/mapa-campo.png',aves:'recortes/mapa-aves.png',madriguera:'recortes/mapa-madriguera.png',tortuga:'recortes/mapa-tortuga.png',estanque:'recortes/mapa-estanque.png'};
 const HABLABEL={perro:'· Jardín',gato:'· Ventana',acuatico:'· Acuático',reptil:'· Selva',campo:'· Campo',aves:'· Rama',madriguera:'· Madriguera',tortuga:'· Estanque',estanque:'· Lago'};
 const EUTNX={perro:'10-eutanasia-perro.png',gato:'11-eutanasia-gato.png',acuatico:'12-eutanasia-acuatico.png',reptil:'13-eutanasia-reptil.png',campo:'14-eutanasia-conejo.png',aves:'15-eutanasia-ave.png',madriguera:'16-eutanasia-erizo.png',tortuga:'17-eutanasia-tortuga.png',estanque:'18-eutanasia-pato.png'};
-function habitatKey(t){t=(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
- if(t.includes('pato'))return'estanque'; if(t.includes('tortuga'))return'tortuga'; if(t.includes('gallina'))return'perro';
- if(/betta|pez|guppy|ajolote|acuatico/.test(t))return'acuatico'; if(/iguana|gecko|camaleon|serpiente/.test(t))return'reptil';
- if(t.includes('conejo'))return'campo'; if(/periquito|agapornis|cacatua|canario|guacamaya|loro|ninfa|\bave\b|aves/.test(t))return'aves';
- if(/cuyo|hamster|rata|chinchilla|huron|erizo/.test(t))return'madriguera';
- if(/gato|siames|persa|angora|bengal|maine|esfinge|britanico|ragdoll/.test(t))return'gato'; return'perro'}
+function habitatKey(t){
+ t=(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ if(/pato|rana|anfibio/.test(t))return'estanque';
+ if(/tortuga/.test(t))return'tortuga';
+ if(/gallina|gallo|cerdo|vietnamita|cabra|borrego|oveja|caballo|poni/.test(t))return'campo';
+ if(/betta|pez|guppy|ajolote|acuatico|goldfish|angel|ciclido/.test(t))return'acuatico';
+ if(/iguana|gecko|camaleon|serpiente|piton|boa|dragon barbado|lagarto/.test(t))return'reptil';
+ if(/periquito|agapornis|cacatua|canario|guacamaya|loro|ninfa|\\bave\\b|aves|paloma/.test(t))return'aves';
+ if(/conejo|cuyo|cobaya|hamster|rata|raton|jerbo|chinchilla|huron|erizo/.test(t))return'madriguera';
+ if(/gato|siames|persa|angora|bengal|maine|esfinge|sphynx|britanico|ragdoll/.test(t))return'gato';
+ return'perro'
+}
 function getSceneAssetsByAnimal(){const k=habitatKey([state.species,state.breed,state.otherSpecies,state.animalKey].join(' '));
  return{key:k,habitat:'/images/habitat/'+HABNX[k],mapa:'/images/habitat/'+MAPNX[k],label:HABLABEL[k],eutanasia:'/images/habitat/'+EUTNX[k],pet:state.animalImage||''}}
 function refreshSvc(){const a=getSceneAssetsByAnimal();document.querySelectorAll('[data-habitat]').forEach(i=>{if(i.getAttribute('src')!==a.habitat)i.src=a.habitat});
  document.querySelectorAll('[data-map-frame]').forEach(i=>{if(i.getAttribute('src')!==a.mapa)i.src=a.mapa});
  document.querySelectorAll('[data-habitat-label]').forEach(i=>{if(i.textContent!==a.label)i.textContent=a.label});
- document.querySelectorAll('[data-eutanasia]').forEach(i=>i.src=a.eutanasia);document.querySelectorAll('[data-pet]').forEach(i=>{if(a.pet){if(i.getAttribute('src')!==a.pet)i.src=a.pet;i.hidden=false;i.style.removeProperty('visibility')}else{i.removeAttribute('src');i.hidden=true;i.style.visibility='hidden'}})}
+ document.querySelectorAll('[data-eutanasia]').forEach(i=>{i.src=a.eutanasia;i.hidden=false});document.querySelectorAll('[data-pet]').forEach(i=>{if(a.pet){if(i.getAttribute('src')!==a.pet)i.src=a.pet;i.hidden=false;i.style.removeProperty('visibility')}else{i.removeAttribute('src');i.hidden=true;i.style.visibility='hidden'}})}
 (function(){
  const track=document.getElementById('svcTrack'), box=document.getElementById('svcIcons');
  if(!track||!box)return;
