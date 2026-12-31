@@ -760,7 +760,11 @@ function updatePersonalizationPreviews() {
 }
 function updatePriceLabels() {
   const all = getUrns().filter(u => !u.soldOut).flatMap(u => Object.values(u.prices));
-  if (all.length) $('priceIndividual').textContent = 'Desde ' + money(Math.min(...all)) + ' MXN';
+  if (all.length) {
+    const label='Continuar · Desde ' + money(Math.min(...all)) + ' MXN →';
+    $('priceIndividual').textContent = 'Desde ' + money(Math.min(...all)) + ' MXN';
+    const action=document.querySelector('[data-service="individual"]'); if(action) action.textContent=label;
+  }
   const c = Object.values(comPrice());
   $('priceCom').textContent = money(Math.min(...c)) + ' – ' + money(Math.max(...c)) + ' MXN';
 }
@@ -1304,11 +1308,15 @@ document.querySelectorAll('[data-service]').forEach(b => b.onclick = () => {
 });
 document.querySelectorAll('[data-wa-text]').forEach(b => b.onclick = () => window.open('https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(b.dataset.waText), '_blank'));
 document.querySelectorAll('[data-service-action]').forEach(a=>{
- const kind=a.dataset.serviceAction;
- const lines=kind==='comunitaria'?['Hola NEXTLI, quisiera información y cotización para Cremación Sin recuperación de cenizas.']:kind==='eutanasia'?['Hola NEXTLI, quisiera solicitar información sobre Eutanasia Asistida.']:['Hola NEXTLI, necesito orientación y más información sobre sus servicios.'];
- lines.push('Nombre: '+val('petName'),'Especie: '+speciesLabel());
- if(state.breed&&state.breed!=='No especificada')lines.push('Raza: '+state.breed);else if(state.otherSpecies)lines.push('Animal: '+state.otherSpecies);
- a.href='https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(lines.join('\\n'));
+ const buildServiceMessage=()=>{
+  const kind=a.dataset.serviceAction;
+  const lines=kind==='comunitaria'?['Hola NEXTLI, quisiera información y cotización para Cremación Sin recuperación de cenizas.']:kind==='eutanasia'?['Hola NEXTLI, quisiera solicitar información sobre Eutanasia Asistida.']:['Hola NEXTLI, necesito orientación y más información sobre sus servicios.'];
+  lines.push('Nombre: '+val('petName'),'Especie: '+speciesLabel());
+  if(state.breed&&state.breed!=='No especificada')lines.push('Raza: '+state.breed);else if(state.otherSpecies)lines.push('Animal: '+state.otherSpecies);
+  return 'https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(lines.join('\\n'));
+ };
+ a.href=buildServiceMessage();
+ a.addEventListener('click',()=>{a.href=buildServiceMessage()});
 });
 
 $('species').onchange = e => {
