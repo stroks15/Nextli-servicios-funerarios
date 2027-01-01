@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nextli-configurator-v7-servicios-ajuste';
+const CACHE_NAME = 'nextli-configurator-v8-recortes';
 const CORE = [
   '/',
   '/?modo=trabajador',
