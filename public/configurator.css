@@ -248,3 +248,21 @@
 [data-step="1"] .svc-tabs{padding:5px 4px!important}
 [data-step="1"] .svc-card:not([data-svc="ubicacion"]) .svc-actions{bottom:65px!important}
 [data-step="1"] .svc-card[data-svc="individual"] .svc-urn{bottom:15%!important}
+
+/* Calibración por especie: sólo escenas de servicios; ubicación intacta.
+   Coordenadas relativas al fondo de la tarjeta. */
+[data-step="1"] .svc-card:not([data-svc="ubicacion"])[data-scene-animal="periquito"] .svc-pet,
+[data-step="1"] .svc-card:not([data-svc="ubicacion"])[data-scene-animal="perico"] .svc-pet {
+  top:auto!important; bottom:49%!important; height:22%!important;
+  left:53%!important; max-width:62%!important;
+}
+[data-step="1"] .svc-card:not([data-svc="ubicacion"])[data-scene-animal="iguana"] .svc-pet,
+[data-step="1"] .svc-card:not([data-svc="ubicacion"])[data-scene-animal="camaleon"] .svc-pet,
+[data-step="1"] .svc-card:not([data-svc="ubicacion"])[data-scene-animal="gecko"] .svc-pet {
+  top:auto!important; bottom:54%!important; height:24%!important;
+  left:53%!important; max-width:70%!important;
+}
+[data-step="1"] .svc-card:not([data-svc="ubicacion"])[data-scene-animal="erizo"] .svc-pet {
+  top:auto!important; bottom:19%!important; height:36%!important;
+  left:48%!important; max-width:68%!important;
+}

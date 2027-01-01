@@ -56,7 +56,7 @@ const ANIMAL_LABELS = {
 };
 const ANIMAL_KIND = {
   perro:'perro', gato:'gato',
-  periquito:'ave', agapornis:'ave', cacatua:'ave', canario:'ave', guacamaya:'ave', loro:'ave', ninfa:'ave',
+  periquito:'ave', perico:'ave', agapornis:'ave', cacatua:'ave', canario:'ave', guacamaya:'ave', loro:'ave', ninfa:'ave',
   pez:'pez', guppy:'pez'
 };
 const OTHER_ANIMALS = new Set(['conejo','cuyo','hamster','rata','chinchilla','tortuga','ajolote','iguana','gecko','camaleon','serpiente','pato','gallina','huron','erizo']);
@@ -1889,7 +1889,7 @@ function habitatKey(t){
  if(/gallina|gallo|cerdo|vietnamita|cabra|borrego|oveja|caballo|poni/.test(t))return'campo';
  if(/betta|pez|guppy|ajolote|acuatico|goldfish|angel|ciclido/.test(t))return'acuatico';
  if(/iguana|gecko|camaleon|serpiente|piton|boa|dragon barbado|lagarto/.test(t))return'reptil';
- if(/periquito|agapornis|cacatua|canario|guacamaya|loro|ninfa|ave|aves|paloma/.test(t))return'aves';
+ if(/periquito|perico|agapornis|cacatua|canario|guacamaya|loro|ninfa|ave|aves|paloma/.test(t))return'aves';
  if(/conejo|cuyo|cobaya/.test(t))return'campo';
  if(/hamster|rata|raton|jerbo|chinchilla|huron|erizo|ardilla|tarantula/.test(t))return'madriguera';
  if(/gato|siames|persa|angora|bengal|maine|esfinge|sphynx|britanico|ragdoll/.test(t))return'gato';
@@ -1897,7 +1897,9 @@ function habitatKey(t){
 }
 function getSceneAssetsByAnimal(){const k=habitatKey([state.species,state.breed,state.otherSpecies,state.animalKey].join(' '));
  return{key:k,habitat:'/images/habitat/'+HABNX[k],mapa:'/images/habitat/'+MAPNX[k],label:HABLABEL[k],eutanasia:'/images/habitat/'+EUTNX[k],pet:state.animalImage||''}}
-function refreshSvc(){const a=getSceneAssetsByAnimal();document.querySelectorAll('.svc-card:not([data-svc="ubicacion"])').forEach(c=>c.dataset.habitatKey=a.key);document.querySelectorAll('[data-habitat]').forEach(i=>{if(i.getAttribute('src')!==a.habitat)i.src=a.habitat});
+function refreshSvc(){const a=getSceneAssetsByAnimal();document.querySelectorAll('.svc-card:not([data-svc="ubicacion"])').forEach(c=>{c.dataset.habitatKey=a.key;
+ const animal=(state.animalKey||'').split('|')[0]||'';
+ c.dataset.sceneAnimal=animal.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');});document.querySelectorAll('[data-habitat]').forEach(i=>{if(i.getAttribute('src')!==a.habitat)i.src=a.habitat});
  document.querySelectorAll('[data-map-frame]').forEach(i=>{if(i.getAttribute('src')!==a.mapa)i.src=a.mapa});
  document.querySelectorAll('[data-habitat-label]').forEach(i=>{if(i.textContent!==a.label)i.textContent=a.label});
  document.querySelectorAll('[data-eutanasia]').forEach(i=>{i.src=a.eutanasia;i.hidden=false});document.querySelectorAll('[data-pet]').forEach(i=>{if(a.pet){if(i.getAttribute('src')!==a.pet)i.src=a.pet;i.hidden=false;i.style.removeProperty('visibility')}else{i.removeAttribute('src');i.hidden=true;i.style.visibility='hidden'}})}
